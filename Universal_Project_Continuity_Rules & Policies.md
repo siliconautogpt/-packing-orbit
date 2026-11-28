@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.43.0` (FY Custom Dropdown + Short Format)
+- **Current Version:** `v0.44.0` (Compact Login Cards)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -312,10 +312,24 @@ Packing Orbit/
 | `v0.41.0` | **Completed** | Login card title per role (Admin/Employees/Customer/Subscribers), CSS/JS v99 | 2026-11-28 |
 | `v0.42.0` | **Completed** | FY/Week fields hidden on Subscriber login card only, CSS/JS v100 | 2026-11-28 |
 | `v0.43.0` | **Completed** | FY custom dropdown like Firm select, short format 2024-25, CSS/JS v101 | 2026-11-28 |
+| `v0.44.0` | **Completed** | Compact login cards — reduced padding/gaps/input heights to fit screen without scrolling, CSS/JS v102 | 2026-11-28 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-28 23:52:37 IST] - v0.44.0
+- **Session:** Compact Login Cards.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Admin / Employees / Customer (aur Subscribers) login cards ko compact kiya taake poora card screen ke center me aa jaye aur scroll na karna pade.
+  - Card padding 1.35rem -> 0.9rem, max-width 350 -> 340px, header margin 1.25rem -> 0.55rem.
+  - Form gaps 0.75rem -> 0.45rem, field gaps 0.28rem -> 0.14rem.
+  - Input/custom-select height ~32px, font 0.78rem, labels 0.7rem, buttons/hints bhi chhote.
+  - Role tabs aur header bar ke margins bhi kam kiye.
+  - Cache-busted `style.css?v=102` / `app.js?v=102`; package.json `0.44.0`.
+  - Updated DB `system_info.version` to `v0.44.0`.
+  - Bumped version to `v0.44.0`.
 
 ### [2026-11-28 21:23:20 IST] - v0.43.0
 - **Session:** Financial Year — Custom Dropdown + Short Format.

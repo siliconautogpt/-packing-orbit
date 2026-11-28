@@ -2603,3 +2603,73 @@ a.info-contact-row:hover {
     font-size: 0.65rem;
   }
 }
+
+/* ===== COMPACT LOGIN CARDS (fit on screen without scrolling) ===== */
+.auth-gate-container {
+  padding: 0.5rem 0.5rem;
+}
+
+.auth-card {
+  max-width: 340px;
+  padding: 0.9rem 0.9rem;
+}
+
+.auth-card-header {
+  margin-bottom: 0.55rem;
+}
+
+.auth-title {
+  font-size: 0.95rem;
+}
+
+.modal-form {
+  gap: 0.45rem;
+}
+
+.modal-form .form-group {
+  gap: 0.14rem;
+}
+
+.modal-form .form-label {
+  font-size: 0.7rem;
+}
+
+.modal-form .form-input,
+.modal-form .form-input-plain {
+  padding: 0.42rem 0.6rem;
+  font-size: 0.78rem;
+  min-height: 32px;
+}
+
+.modal-form .form-input {
+  padding: 0.42rem 0.6rem 0.42rem 2rem;
+}
+
+.modal-form .custom-select-trigger {
+  padding: 0.42rem 2rem 0.42rem 2.2rem;
+  font-size: 0.78rem;
+  min-height: 32px;
+}
+
+.modal-form .btn-primary-block {
+  padding: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.modal-form .form-hint {
+  font-size: 0.65rem;
+  margin-top: 0;
+}
+
+.login-header-bar {
+  margin-bottom: 0.6rem;
+}
+
+.login-role-tabs {
+  margin: -0.25rem 0 0.6rem;
+}
+
+.login-role-tab {
+  font-size: 0.65rem;
+  padding: 0.28rem 0.1rem;
+}
