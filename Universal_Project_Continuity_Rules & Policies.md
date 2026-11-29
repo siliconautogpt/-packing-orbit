@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.46.0` (Support & Help Merged Menu)
+- **Current Version:** `v0.47.0` (Compact Ledger Create Card)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -315,10 +315,23 @@ Packing Orbit/
 | `v0.44.0` | **Completed** | Compact login cards — reduced padding/gaps/input heights to fit screen without scrolling, CSS/JS v102 | 2026-11-28 |
 | `v0.45.0` | **Completed** | Header tab menu removed; Download + Contacts moved to left sidebar, CSS/JS v103 | 2026-11-29 |
 | `v0.46.0` | **Completed** | Download + Contacts merged into Support & Help above Admin Control Panel, CSS/JS v104 | 2026-11-29 |
+| `v0.47.0` | **Completed** | Compact Ledger Create card — reduced padding/gaps/heights to fit screen, CSS/JS v105 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 11:24:39 IST] - v0.47.0
+- **Session:** Ledger Create — Compact Card.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger → Create card ko compact kiya — ab screen ke center me aa jata hai, scroll karne ki zarurat nahi.
+  - Card padding 2rem -> 0.75rem, max-width 420px; icon/title/subtitle chhote.
+  - Form gaps, labels, inputs, custom-select triggers, bale boxes aur buttons ki heights/fonts ghata diye.
+  - Baaki functionality (searchable dropdowns, bale boxes, save) waise hi.
+  - Cache-busted `style.css?v=105` / `app.js?v=105`; package.json `0.47.0`.
+  - Updated DB `system_info.version` to `v0.47.0`.
+  - Bumped version to `v0.47.0`.
 
 ### [2026-11-29 10:54:18 IST] - v0.46.0
 - **Session:** Support & Help — Merged Menu.
