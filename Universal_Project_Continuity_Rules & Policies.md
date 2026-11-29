@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.49.0` (Type Spelling — Roto)
+- **Current Version:** `v0.50.0` (Compact Inward Card)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -318,10 +318,22 @@ Packing Orbit/
 | `v0.47.0` | **Completed** | Compact Ledger Create card — reduced padding/gaps/heights to fit screen, CSS/JS v105 | 2026-11-29 |
 | `v0.48.0` | **Completed** | Ledger Create top-left badge, small plus icon, inline Type chips, CSS/JS v106 | 2026-11-29 |
 | `v0.49.0` | **Completed** | Type spelling Roti -> Roto (UI), server normalization for DB compatibility, CSS/JS v107 | 2026-11-29 |
+| `v0.50.0` | **Completed** | Compact Inward card — reduced padding/gaps/heights to fit screen, CSS/JS v108 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 12:17:44 IST] - v0.50.0
+- **Session:** Compact Inward Card.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward form card ko compact kiya — padding, icon, title, gaps, labels, inputs, dropdowns, bale boxes aur buttons chhote.
+  - Ab poora inward form screen ke center me aa jata hai, scroll karne ki zarurat nahi.
+  - Saari functionality (searchable dropdowns, bale boxes, save) waise hi.
+  - Cache-busted `style.css?v=108` / `app.js?v=108`; package.json `0.50.0`.
+  - Updated DB `system_info.version` to `v0.50.0`.
+  - Bumped version to `v0.50.0`.
 
 ### [2026-11-29 12:05:21 IST] - v0.49.0
 - **Session:** Type Spelling — Roto.
