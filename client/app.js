@@ -625,39 +625,47 @@ function renderNavMenus(menus) {
     navList.appendChild(li);
   });
 
-  // Download + Contacts in left sidebar (visible to all logged-in users)
-  const infoMenus = [
-    { key: 'download', label: 'Download', path: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>' },
-    { key: 'contacts', label: 'Contacts', path: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path>' }
-  ];
-  infoMenus.forEach((item) => {
-    const li = document.createElement('li');
-    li.className = 'nav-item';
-    li.setAttribute('data-menu', item.key);
-    li.innerHTML = `
-      <a href="#${item.key}" class="nav-link">
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">${item.path}</svg>
-        </span>
-        <span class="nav-label">${item.label}</span>
-      </a>
-    `;
-    li.addEventListener('click', (e) => {
-      e.preventDefault();
-      document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
-      li.classList.add('active');
-      switchTab(item.key);
-    });
-    navList.appendChild(li);
-  });
-
-  // Ledger is admin-only — injected by syncLedgerNavItem() based on role
+  // Download + Contacts merged into "Support & Help" (added after other menus)
 
   // Admin-only sidebar entry (never rendered for employees/customers/guests)
   syncAdminNavItem();
-  // Admin-only Ledger placeholder (Dashboard → Ledger → Pricing)
+  // Admin-only Ledger placeholder
   syncLedgerNavItem();
   syncOpsNavItems();
+  syncSupportNavItem();
+}
+
+// Support & Help — directly above Admin Control Panel
+function syncSupportNavItem() {
+  const navList = document.getElementById('navList');
+  if (!navList) return;
+  if (navList.querySelector('.nav-item[data-menu="support"]')) return;
+
+  const li = document.createElement('li');
+  li.className = 'nav-item';
+  li.setAttribute('data-menu', 'support');
+  li.innerHTML = `
+    <a href="#support" class="nav-link">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </span>
+      <span class="nav-label">Support &amp; Help</span>
+    </a>
+  `;
+  li.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+    li.classList.add('active');
+    switchTab('contacts');
+  });
+
+  const adminLi = navList.querySelector('.nav-item[data-menu="admin-control"]');
+  if (adminLi) navList.insertBefore(li, adminLi);
+  else navList.appendChild(li);
 }
 
 // Ledger and all its future sub-menus are ADMIN ONLY

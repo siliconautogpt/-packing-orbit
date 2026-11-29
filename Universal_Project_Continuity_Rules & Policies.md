@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.45.0` (Header Tabs Removed — Sidebar Download/Contacts)
+- **Current Version:** `v0.46.0` (Support & Help Merged Menu)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -314,10 +314,23 @@ Packing Orbit/
 | `v0.43.0` | **Completed** | FY custom dropdown like Firm select, short format 2024-25, CSS/JS v101 | 2026-11-28 |
 | `v0.44.0` | **Completed** | Compact login cards — reduced padding/gaps/input heights to fit screen without scrolling, CSS/JS v102 | 2026-11-28 |
 | `v0.45.0` | **Completed** | Header tab menu removed; Download + Contacts moved to left sidebar, CSS/JS v103 | 2026-11-29 |
+| `v0.46.0` | **Completed** | Download + Contacts merged into Support & Help above Admin Control Panel, CSS/JS v104 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 10:54:18 IST] - v0.46.0
+- **Session:** Support & Help — Merged Menu.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Alag **Download** aur **Contacts** sidebar menus hata kar ek hi **"Support & Help"** menu banaya.
+  - Ye menu **Admin Control Panel ke exact upar** insert hota hai (`insertBefore` adminLi).
+  - Click par Contacts/Support page (phone, email, location details) khulti hai.
+  - Sidebar order (admin): Dashboard → Ledger → Inward → Outward → **Support & Help** → Admin Control Panel.
+  - Cache-busted `style.css?v=104` / `app.js?v=104`; package.json `0.46.0`.
+  - Updated DB `system_info.version` to `v0.46.0`.
+  - Bumped version to `v0.46.0`.
 
 ### [2026-11-29 10:40:57 IST] - v0.45.0
 - **Session:** Header Tabs Removed — Download/Contacts Moved To Sidebar.
