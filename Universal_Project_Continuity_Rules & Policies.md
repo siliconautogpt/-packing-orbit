@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.44.0` (Compact Login Cards)
+- **Current Version:** `v0.45.0` (Header Tabs Removed — Sidebar Download/Contacts)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -313,10 +313,23 @@ Packing Orbit/
 | `v0.42.0` | **Completed** | FY/Week fields hidden on Subscriber login card only, CSS/JS v100 | 2026-11-28 |
 | `v0.43.0` | **Completed** | FY custom dropdown like Firm select, short format 2024-25, CSS/JS v101 | 2026-11-28 |
 | `v0.44.0` | **Completed** | Compact login cards — reduced padding/gaps/input heights to fit screen without scrolling, CSS/JS v102 | 2026-11-28 |
+| `v0.45.0` | **Completed** | Header tab menu removed; Download + Contacts moved to left sidebar, CSS/JS v103 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 10:40:57 IST] - v0.45.0
+- **Session:** Header Tabs Removed — Download/Contacts Moved To Sidebar.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Header ke neeche wala tab menu (**Home, Download, Help, Contacts**) poora remove kiya.
+  - Ab sirf **Download** aur **Contacts** left sidebar me dikhte hain (baaki logged-in users ke liye bhi).
+  - Sidebar order: Dashboard → Download → Contacts → Ledger → Inward → Outward → Admin Control Panel.
+  - Dono nav items apne placeholder pages (downloadPage / contactsPage) kholte hain.
+  - Cache-busted `style.css?v=103` / `app.js?v=103`; package.json `0.45.0`.
+  - Updated DB `system_info.version` to `v0.45.0`.
+  - Bumped version to `v0.45.0`.
 
 ### [2026-11-28 23:52:37 IST] - v0.44.0
 - **Session:** Compact Login Cards.
