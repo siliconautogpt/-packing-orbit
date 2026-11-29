@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=126">
+  <link rel="stylesheet" href="style.css?v=127">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -348,9 +348,6 @@
           <p class="info-page-sub"><strong>Groups</strong> — Customer · Labour · Transport. Naya entry isi group se banayein.</p>
 
           <div class="create-hub-grid">
-            <button type="button" class="create-hub-tile" onclick="openCreateTarget('customer')">New Customer</button>
-            <button type="button" class="create-hub-tile admin-only-tile" onclick="openCreateTarget('labour')">New Labour</button>
-            <button type="button" class="create-hub-tile admin-only-tile" onclick="openCreateTarget('transport')">New Transport</button>
           </div>
         </div>
       </section>
@@ -745,38 +742,6 @@
           </div>
 
           <div class="admin-panel-section">
-          <!-- Labour Staff Management Card (Capacity: Max 3 Active) -->
-          <div class="admin-card collapsible-card" id="labourCard">
-            <div class="admin-card-header card-header-clickable" onclick="toggleCard('labourCard', event)">
-              <div class="header-left">
-                <h3 class="admin-card-title">Labour Staff Management (Bale Packing Labours)</h3>
-                <p class="admin-card-sub">Active Capacity: <span id="labourCountBadge" class="count-pill">0 / 3 Active</span></p>
-              </div>
-              <div class="header-actions">
-                <svg class="card-toggle-arrow" id="labourCardArrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-            <div class="card-content" id="labourCardContent">
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Labour Name</th>
-                      <th>Mobile (PIN)</th>
-                      <th>Job Status</th>
-                      <th>Admin Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="labourTableBody">
-                    <!-- Populated by JS -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
           <!-- Login Audit Activity Logs Card (IST Timestamps) -->
           <div class="admin-card collapsible-card" id="auditCard" style="margin-top: 1rem;">
             <div class="admin-card-header card-header-clickable" onclick="toggleCard('auditCard', event)">
@@ -841,63 +806,6 @@
                 </table>
               </div>
 
-              <!-- FIRM CUSTOMERS (Admin-registered, PIN visible to Admin) -->
-              <div id="customerListWrap" style="margin-top: 1.25rem;">
-                <h4 class="admin-card-title">Firm Customers (Admin Registered)</h4>
-                <div class="table-responsive">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Login ID (Mobile)</th>
-                        <th>Party / Weaver</th>
-                        <th>Firm</th>
-                        <th>PIN (Admin View)</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="customerListBody">
-                      <tr><td colspan="6" style="text-align:center; color:#9ca3af;">Loading customers...</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Transportation Details Card (Outward requirements) -->
-          <div class="admin-card collapsible-card" id="transportCard" style="margin-top: 1rem;">
-            <div class="admin-card-header card-header-clickable" onclick="toggleCard('transportCard', event)">
-              <div class="header-left">
-                <h3 class="admin-card-title">Transportation Details (Outward)</h3>
-                <p class="admin-card-sub">Outward bale dispatch ke liye transport register karein</p>
-              </div>
-              <div class="header-actions">
-                <svg class="card-toggle-arrow" id="transportCardArrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-            <div class="card-content" id="transportCardContent">
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Transport Name</th>
-                      <th>Mobile</th>
-                      <th>Vehicle No.</th>
-                      <th>GSTIN</th>
-                      <th>Address</th>
-                    </tr>
-                  </thead>
-                  <tbody id="transportTableBody">
-                    <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Loading transports...</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
         </div>
         </section>
 
@@ -936,43 +844,6 @@
     <span class="brand-footer-sep">·</span>
     <span>Original Brand — License Protected</span>
   </footer>
-
-  <!-- ADMIN ONLY: ADD NEW LABOUR MODAL -->
-  <div class="modal-backdrop" id="addLabourModal">
-    <div class="modal-dialog-box">
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <h3 class="modal-title">Naya Packing Labour Add Karein</h3>
-          <p class="modal-sub">Labour team limit: Maximum 3 active packing labours</p>
-        </div>
-        <button class="modal-close-btn" id="addLabourModalCloseBtn" aria-label="Close">&times;</button>
-      </div>
-
-      <form id="addLabourForm" class="modal-form">
-        <div class="form-group">
-          <label for="labourName" class="form-label">Labour Ka Naam</label>
-          <input type="text" id="labourName" class="form-input-plain" placeholder="e.g. Aslam Bhai (Baling)" required>
-        </div>
-
-        <div class="form-group">
-          <label for="labourMobile" class="form-label">Mobile Number (Login ID)</label>
-          <input type="tel" id="labourMobile" class="form-input-plain" placeholder="e.g. 9812345678" required>
-        </div>
-
-        <div class="form-group">
-          <label for="labourPin" class="form-label">Simple 4-digit PIN</label>
-          <input type="text" id="labourPin" class="form-input-plain" placeholder="e.g. 1234" maxlength="6" required>
-        </div>
-
-        <div class="login-error-msg" id="labourErrorMsg"></div>
-
-        <div class="modal-btn-row">
-          <button type="button" class="btn-secondary" id="addLabourCancelBtn">Cancel / Back</button>
-          <button type="submit" class="btn-primary">Save & Add Labour</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- ADMIN ONLY: CREATE FIRM / LICENSE MODAL -->
   <div class="modal-backdrop" id="createFirmModal">
@@ -1080,126 +951,6 @@
     </div>
   </div>
 
-  <!-- REGISTER FIRM CUSTOMER MODAL (Admin only — banking-style, PIN auto-generated) -->
-  <div class="modal-backdrop" id="registerCustomerModal">
-    <div class="modal-dialog-box">
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <h3 class="modal-title">Register Firm Customer</h3>
-          <p class="modal-sub">Sirf Admin register kar sakta hai · Mobile hi Login ID hoga</p>
-        </div>
-        <button class="modal-close-btn" id="registerCustomerModalCloseBtn" aria-label="Close">&times;</button>
-      </div>
-
-      <form id="registerCustomerForm" class="modal-form" autocomplete="off">
-        <div class="form-group">
-          <label for="customerMobile" class="form-label">Customer Mobile Number (10 digit) *</label>
-          <input type="tel" id="customerMobile" class="form-input-plain" placeholder="e.g. 9812345678" maxlength="10" required>
-        </div>
-        <div class="form-group">
-          <label for="customerPartyName" class="form-label">Party / Weaver Name (optional)</label>
-          <input type="text" id="customerPartyName" class="form-input-plain" placeholder="e.g. Ramesh Kumar" maxlength="80">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Licensed Firm</label>
-          <div class="brand-lock-field">
-            <span id="customerFirmName">—</span>
-            <span class="brand-lock-tag">LICENSED</span>
-          </div>
-          <p class="form-hint">Customer isi firm se linked hoga. PIN system khud generate karega aur admin list mein dekh sakta hai.</p>
-        </div>
-
-        <div class="login-error-msg" id="customerErrorMsg"></div>
-
-        <div class="modal-btn-row">
-          <button type="button" class="btn-secondary" id="registerCustomerCancelBtn">Cancel / Back</button>
-          <button type="submit" class="btn-primary">Register &amp; Generate PIN</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ADD TRANSPORT MODAL (Outward transportation detail) -->
-  <div class="modal-backdrop" id="addTransportModal">
-    <div class="modal-dialog-box">
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <h3 class="modal-title">Add Transport</h3>
-          <p class="modal-sub">Outward dispatch ke liye transport detail save karein</p>
-        </div>
-        <button class="modal-close-btn" id="addTransportModalCloseBtn" aria-label="Close">&times;</button>
-      </div>
-
-      <form id="addTransportForm" class="modal-form" autocomplete="off">
-        <div class="form-group">
-          <label for="transportName" class="form-label">Transport Name *</label>
-          <input type="text" id="transportName" class="form-input-plain" placeholder="e.g. Patel Transport" maxlength="80" required>
-        </div>
-        <div class="form-group">
-          <label for="transportMobile" class="form-label">Mobile Number (10 digit) *</label>
-          <input type="tel" id="transportMobile" class="form-input-plain" placeholder="e.g. 9812345678" maxlength="10" required>
-        </div>
-        <div class="form-group">
-          <label for="transportVehicle" class="form-label">Vehicle Number</label>
-          <input type="text" id="transportVehicle" class="form-input-plain" placeholder="e.g. MH-41-AB-1234" maxlength="20">
-        </div>
-        <div class="form-group">
-          <label for="transportGstin" class="form-label">GSTIN (optional)</label>
-          <input type="text" id="transportGstin" class="form-input-plain" placeholder="27XXXXXXXXXXX" maxlength="15">
-        </div>
-        <div class="form-group">
-          <label for="transportAddress" class="form-label">Address (optional)</label>
-          <input type="text" id="transportAddress" class="form-input-plain" placeholder="Transport office / godown address" maxlength="150">
-        </div>
-
-        <div class="brand-lock-field">
-          <span>Firm: <strong id="transportFirmName">—</strong></span>
-        </div>
-
-        <div class="login-error-msg" id="transportErrorMsg"></div>
-
-        <div class="modal-btn-row">
-          <button type="button" class="btn-secondary" id="addTransportCancelBtn">Cancel / Back</button>
-          <button type="submit" class="btn-primary">Add Transport</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- EDIT FIRM CUSTOMER MODAL (Admin only) -->
-  <div class="modal-backdrop" id="editCustomerModal">
-    <div class="modal-dialog-box">
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <h3 class="modal-title">Edit / Alter Customer</h3>
-          <p class="modal-sub">Firm ke registered customer ki details badalein</p>
-        </div>
-        <button class="modal-close-btn" id="editCustomerCloseBtn" aria-label="Close">&times;</button>
-      </div>
-
-      <form id="editCustomerForm" class="modal-form" autocomplete="off">
-        <input type="hidden" id="editCustomerId">
-        <div class="form-group">
-          <label for="editCustomerMobile" class="form-label">Mobile Number / Login ID (10 digit) *</label>
-          <input type="tel" id="editCustomerMobile" class="form-input-plain" maxlength="10" required>
-        </div>
-        <div class="form-group">
-          <label for="editCustomerParty" class="form-label">Party / Weaver Name *</label>
-          <input type="text" id="editCustomerParty" class="form-input-plain" maxlength="80" required>
-        </div>
-        <div class="form-group">
-          <label for="editCustomerPin" class="form-label">PIN (4-6 digit, blank = unchanged)</label>
-          <input type="text" id="editCustomerPin" class="form-input-plain" maxlength="6" placeholder="Blank chhodlein to purana PIN rahega">
-        </div>
-        <div class="login-error-msg" id="editCustomerErrorMsg"></div>
-        <div class="modal-btn-row">
-          <button type="button" class="btn-secondary" id="editCustomerCancelBtn">Cancel / Back</button>
-          <button type="submit" class="btn-primary">Save Changes</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- LICENSE COPY / CERTIFICATE MODAL -->
   <div class="modal-backdrop" id="licenseCertificateModal">
     <div class="modal-dialog-box modal-dialog-wide">
@@ -1223,6 +974,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=126"></script>
+  <script src="app.js?v=127"></script>
 </body>
 </html>

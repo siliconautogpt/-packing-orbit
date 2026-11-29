@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.66.0` (Create Hub Tiles = Groups)
+- **Current Version:** `v0.67.0` (All Current Groups Removed)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 23:16:18 IST] - v0.67.0
+- **Session:** S Groups (Customer, Labour, Transport) Poori Tarah Remove.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Create hub se **teeno tiles** hataye — ab hub empty (naye Groups user batayega to add honge).
+  - Teeno ke **modals + form fields** HTML se delete: `addLabourModal`, `registerCustomerModal`, `addTransportModal`, `editCustomerModal`.
+  - Admin Control Panel se **Labour card**, **Firm Customers section**, **Transport card** hataye; unke JS handlers/list loaders/delete helpers bhi delete.
+  - DB: customer/employee rows delete; **`transports` table drop** + `db.js` se CREATE TABLE statement bhi hata diya (server restart par wapas na ban jaye).
+  - Server se transport endpoints bhi hata diye (dropped table reference nahi).
+  - `users` table aur **admin seed intact** — login SUCCESS verify (Hans Packing Firm).
+  - Section 15.20 ab Groups list **empty** dikhata hai; removal rule Section 15.21 me record.
+  - Cache-busted `style.css?v=127` / `app.js?v=127`; DB version `v0.67.0`.
+  - Bumped version to `v0.67.0`.
+
 ### [2026-11-29 23:04:56 IST] - v0.66.0
 - **Session:** Create Hub Tiles = Accounting-Style Groups.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +358,7 @@ Packing Orbit/
   - Create hub subtitle me **"Groups"** label dikhaya gaya; tile labels/permissions waise hi (Labour/Transport admin-only).
   - Rule: naye Groups **sirf user ki explicit instruction par** add karne hain — khud se naye group NA banayein.
   - Ye model **Section 15.20** me mandatory record kiya.
-  - Cache-busted `style.css?v=126` / `app.js?v=126`; DB version `v0.66.0`.
+  - Cache-busted `style.css?v=127` / `app.js?v=127`; DB version `v0.67.0`.
   - Bumped version to `v0.66.0`.
 
 ### [2026-11-29 22:47:10 IST] - v0.65.1
@@ -2405,7 +2419,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.66.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.67.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2600,7 +2614,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.20 MANDATORY — Create Hub Tiles = Application Groups (v0.66.0)
 - Accounting software ki tarah is app me bhi **Group** ka concept hai — lekin ye **hamare custom application ke according** hain (standard accounting groups jaise Sundry Creditors/Debtors, Bank, Cash, Expenses, Incomes, Loans, Assets se **milte-julte**, par unki jagah hamare apne groups).
 - **Create hub (Ledger → Create) ke tiles hi Groups hain.**
-- **Current Groups (final for now):**
+- **Current Groups (REMOVED in v0.67.0 — see Section 15.21; pehle ye the):**
   1. **Customer** — tile `New Customer` → customer register (PIN auto-generate, firm-bound).
   2. **Labour** — tile `New Labour` (admin-only) → packing labour/employee.
   3. **Transport** — tile `New Transport` (admin-only) → transporter for Outward.
@@ -2608,3 +2622,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Naya Group sirf tab add karein jab user khud batayein** — khud se standard accounting groups (Bank, Cash, Suspense, etc.) add NA karein.
 - Naya Group add karne ka tarika: Create hub me naya tile + `openCreateTarget()` mapping (agar modal ho) + is section ki list update + DB fields (Section 15.17) touch NA karein.
 - Platform-wide naming: UI me word **"Groups"** Create hub par dikhta hai; tile labels `New <Group>` format me rehte hain.
+
+### 15.21 MANDATORY — Current Groups Removed (v0.67.0)
+- User ki instruction par **Customer, Labour, Transport** teeno Groups poori tarah remove kiye gaye:
+  - Create hub tiles ❌ · modals/form fields ❌ · Admin panel cards ❌ · JS handlers ❌ · DB rows ❌ · `transports` table ❌ (db.js se bhi).
+- **Current Groups list: EMPTY** — ab Create hub khaali hai.
+- **Naya Group sirf user ki explicit instruction par add karein** (Section 15.20) — khud se koi group NA banayein.
+- `users` table schema **`admin` ke liye zaroori hai**, isliye intact hai; isme customer/employee role ke koi rows nahi hain. Kabhi bhi `users` table drop NA karein.
+- Login role tabs (Employees/Customer) ab bhi UI me placeholders ke taur par hain — unke liye koi data/group nahi hai jab tak user naya group na batayein.

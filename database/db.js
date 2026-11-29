@@ -132,22 +132,6 @@ db.exec(`
     FOREIGN KEY(firm_id) REFERENCES firms(id) ON DELETE CASCADE
   );
 
-  -- Transports for Outward dispatch (firm-scoped, admin-managed)
-  CREATE TABLE IF NOT EXISTS transports (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    firm_id INTEGER NOT NULL,
-    name TEXT NOT NULL,
-    mobile TEXT NOT NULL,
-    vehicle_no TEXT DEFAULT NULL,
-    gstin TEXT DEFAULT NULL,
-    address TEXT DEFAULT NULL,
-    is_active INTEGER NOT NULL DEFAULT 1,
-    created_by INTEGER DEFAULT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(firm_id) REFERENCES firms(id) ON DELETE CASCADE,
-    FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
-  );
-
   -- Inward entries (one inward = 1 bale, max 30 at a time)
   CREATE TABLE IF NOT EXISTS inward_entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

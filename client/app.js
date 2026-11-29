@@ -12,12 +12,9 @@ let currentUser = null;
 let selectedFinancialYear = null;
 let firmCache = [];
 // Firm attached to the customer currently being registered (resolved from logged-in firm)
-let registerCustomerFirmId = null;
-let activeFirmsCache = [];
 let firmBrandCache = 'Packing Orbit';
 let selectedFirmId = null;
 let ledgerCustomers = [];
-let adminCustomers = [];
 let selectedLedgerCustomer = null;
 let selectedLedgerType = null;
 let ledgerEntries = [];
@@ -267,18 +264,15 @@ function openPricingCreateFirm() {
 }
 
 // Universal Create hub — every creation action starts here
-async function openCreateTarget(target) {
+function openCreateTarget(target) {
   const pageTargets = ['ledgerCreate', 'inward', 'outward'];
   if (pageTargets.includes(target)) {
     switchTab(target);
     return;
   }
 
-  const modalIds = {
-    customer: 'registerCustomerModal',
-    labour: 'addLabourModal',
-    transport: 'addTransportModal'
-  };
+  // Future Groups with modals will be registered here
+  const modalIds = {};
   const modal = document.getElementById(modalIds[target]);
   if (!modal) return;
   const form = modal.querySelector('form');
@@ -286,33 +280,7 @@ async function openCreateTarget(target) {
 
   // Customer registration must know which licensed firm to link — resolve it here
   // (the old Admin-panel "+ Register Customer" button was removed in v0.61.0).
-  if (target === 'customer') await prepareCustomerRegistrationFirm();
-
   modal.classList.add('open');
-}
-
-// Resolve and display the logged-in firm for customer registration.
-// Fallback order: logged-in firm -> active firms list.
-async function prepareCustomerRegistrationFirm() {
-  let firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : null;
-  let firmName = (currentUser && currentUser.firmName) ? currentUser.firmName : null;
-
-  try {
-    const res = await fetch('/api/firms/active');
-    const result = await res.json();
-    if (result.success && Array.isArray(result.data)) activeFirmsCache = result.data;
-  } catch (err) { /* offline — use cache */ }
-
-  if (!firmId && activeFirmsCache.length) firmId = activeFirmsCache[0].id;
-  if (!firmName) {
-    const match = activeFirmsCache.find((f) => f.id === firmId);
-    if (match) firmName = match.firm_name || match.firmName;
-  }
-
-  registerCustomerFirmId = firmId || null;
-  const firmEl = document.getElementById('customerFirmName');
-  if (firmEl) firmEl.textContent = firmName || (firmId ? 'Firm #' + firmId : '—');
-  return registerCustomerFirmId;
 }
 
 // ===== ADMIN CONTROL PANEL (all admin cards in one place) =====
@@ -339,11 +307,8 @@ function openAdminControlPanel() {
     dashboard.classList.add('panel-open');
   }
   if (panel) panel.style.display = 'block';
-  loadAdminLabourList();
   loadAdminLoginLogs();
   loadAdminFirmList();
-  loadAdminCustomerList();
-  loadAdminTransportList();
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -353,84 +318,7 @@ function closeAdminControlPanel() {
 }
 
 // Admin-only customer list (PIN shown to admin; firm-scoped)
-async function loadAdminCustomerList() {
-  const token = sessionStorage.getItem('packing_orbit_session');
-  const tbody = document.getElementById('customerListBody');
-  if (!token || !tbody) return;
-
-  const firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : (firmCache[0] ? firmCache[0].id : null);
-  const query = firmId ? `?firmId=${encodeURIComponent(firmId)}` : '';
-
-  try {
-    const res = await fetch(`/api/admin/customers${query}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const result = await res.json();
-    if (!result.success) return;
-
-    const customers = result.data || [];
-    adminCustomers = customers;
-    if (!customers.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9ca3af;">Is firm ka koi customer register nahi hua.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = '';
-    customers.forEach((c) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${escapeHtml(c.identifier)}</td>
-        <td>${escapeHtml(c.party_name || c.full_name)}</td>
-        <td>${escapeHtml(c.firm_name || '—')}</td>
-        <td><strong>${escapeHtml(c.pin)}</strong></td>
-        <td><span class="status-tag ${c.is_active ? 'status-active' : 'status-inactive'}">${c.is_active ? 'Active' : 'Inactive'}</span></td>
-        <td><button class="btn-action-reinstate" onclick="openCustomerEdit(${c.id})">Edit</button>
-            <button class="btn-action-remove" onclick="deleteCustomer(${c.id}, ${JSON.stringify(String(c.identifier || ''))})">Delete</button></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  } catch (err) {
-    console.error('Error loading firm customers:', err);
-  }
-}
-
 // Admin-only transport list for Outward
-async function loadAdminTransportList() {
-  const token = sessionStorage.getItem('packing_orbit_session');
-  const tbody = document.getElementById('transportTableBody');
-  if (!token || !tbody) return;
-
-  const firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : (firmCache[0] ? firmCache[0].id : null);
-  const query = firmId ? `?firmId=${encodeURIComponent(firmId)}` : '';
-
-  try {
-    const res = await fetch(`/api/admin/transports${query}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const result = await res.json();
-    if (!result.success) return;
-    const transports = result.data || [];
-    if (!transports.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Koi transport add nahi kiya gaya.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = '';
-    transports.forEach((t) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${escapeHtml(t.name)}</td>
-        <td>${escapeHtml(t.mobile)}</td>
-        <td>${escapeHtml(t.vehicle_no || '—')}</td>
-        <td>${escapeHtml(t.gstin || '—')}</td>
-        <td>${escapeHtml(t.address || '—')}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  } catch (err) {
-    console.error('Error loading transports:', err);
-  }
-}
-
 // Login page — Financial Year + Week data fields (loaded from server)
 function shortFinancialYear(fy) {
   const parts = String(fy || '').split('-');
@@ -2368,20 +2256,6 @@ window.shareInwardOnWhatsApp = async function(id) {
   }, 'image/png');
 };
 
-window.openCustomerEdit = function(id) {
-  const customer = adminCustomers.find((c) => c.id === id);
-  const modal = document.getElementById('editCustomerModal');
-  if (!customer || !modal) return;
-
-  document.getElementById('editCustomerId').value = customer.id;
-  document.getElementById('editCustomerMobile').value = customer.identifier || '';
-  document.getElementById('editCustomerParty').value = customer.party_name || customer.full_name || '';
-  document.getElementById('editCustomerPin').value = '';
-  const errBox = document.getElementById('editCustomerErrorMsg');
-  if (errBox) errBox.style.display = 'none';
-  modal.classList.add('open');
-};
-
 // RENDER APP STATE BASED ON LOGIN STATUS
 function renderAppUI(user) {
   const authGateContainer = document.getElementById('authGateContainer');
@@ -2463,7 +2337,6 @@ function renderAppUI(user) {
     // Role-based Dashboard Views
     if (user.role === 'admin') {
       if (labourControlSection) labourControlSection.style.display = 'none';
-      loadAdminLabourList();
       loadAdminLoginLogs();
       loadAdminFirmList();
     } else if (user.role === 'employee') {
@@ -2637,71 +2510,7 @@ window.autoFillMainLogin = function(identifier, password) {
 
 // 5. Admin Exclusive Features
 function initAdminFeatures() {
-  const addLabourBtn = document.getElementById('addLabourModalOpenBtn');
-  const addLabourCloseBtn = document.getElementById('addLabourModalCloseBtn');
-  const addLabourCancelBtn = document.getElementById('addLabourCancelBtn');
-  const addLabourModal = document.getElementById('addLabourModal');
-  const addLabourForm = document.getElementById('addLabourForm');
   const refreshLogsBtn = document.getElementById('refreshLogsBtn');
-
-  if (addLabourBtn) addLabourBtn.addEventListener('click', () => {
-    if (addLabourModal) addLabourModal.classList.add('open');
-  });
-
-  if (addLabourCloseBtn) addLabourCloseBtn.addEventListener('click', () => {
-    if (addLabourModal) addLabourModal.classList.remove('open');
-  });
-
-  if (addLabourCancelBtn) addLabourCancelBtn.addEventListener('click', () => {
-    if (addLabourModal) addLabourModal.classList.remove('open');
-  });
-
-  if (addLabourModal) {
-    addLabourModal.addEventListener('click', (e) => {
-      if (e.target === addLabourModal) addLabourModal.classList.remove('open');
-    });
-  }
-
-  if (addLabourForm) {
-    addLabourForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const token = sessionStorage.getItem('packing_orbit_session');
-      const fullName = document.getElementById('labourName').value;
-      const mobileNumber = document.getElementById('labourMobile').value;
-      const pin = document.getElementById('labourPin').value;
-      const errBox = document.getElementById('labourErrorMsg');
-
-      errBox.style.display = 'none';
-
-      try {
-        const res = await fetch('/api/admin/employees/add', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({ fullName, mobileNumber, pin })
-        });
-
-        const data = await res.json();
-        if (data.success) {
-          addLabourModal.classList.remove('open');
-          addLabourForm.reset();
-          loadAdminLabourList();
-        } else {
-          errBox.textContent = data.message || 'Labour add karne me error.';
-          errBox.style.display = 'block';
-        }
-      } catch (err) {
-        errBox.textContent = 'Server error: ' + err.message;
-        errBox.style.display = 'block';
-      }
-    });
-  }
-
-  if (refreshLogsBtn) {
-    refreshLogsBtn.addEventListener('click', () => loadAdminLoginLogs());
-  }
 
   // ===== FIRM & LICENSE MANAGEMENT =====
   const createFirmBtn = document.getElementById('createFirmModalOpenBtn');
@@ -2809,212 +2618,6 @@ function initAdminFeatures() {
           errBox.textContent = 'Server error: ' + err.message;
           errBox.style.display = 'block';
         }
-      }
-    });
-  }
-
-  // ===== REGISTER FIRM CUSTOMER (Admin only, system-generated PIN) =====
-  const registerCustomerBtn = document.getElementById('registerCustomerModalOpenBtn');
-  const registerCustomerModal = document.getElementById('registerCustomerModal');
-  const registerCustomerCloseBtn = document.getElementById('registerCustomerModalCloseBtn');
-  const registerCustomerCancelBtn = document.getElementById('registerCustomerCancelBtn');
-  const registerCustomerForm = document.getElementById('registerCustomerForm');
-  const customerErrorMsg = document.getElementById('customerErrorMsg');
-
-  const closeRegisterCustomerModal = () => { if (registerCustomerModal) registerCustomerModal.classList.remove('open'); };
-
-  // Kept for any legacy shortcut; Create hub uses openCreateTarget() instead.
-  if (registerCustomerBtn && registerCustomerModal) {
-    registerCustomerBtn.addEventListener('click', async () => {
-      await prepareCustomerRegistrationFirm();
-      if (registerCustomerForm) registerCustomerForm.reset();
-      if (customerErrorMsg) customerErrorMsg.style.display = 'none';
-      registerCustomerModal.classList.add('open');
-    });
-  }
-  if (registerCustomerCloseBtn) registerCustomerCloseBtn.addEventListener('click', closeRegisterCustomerModal);
-  if (registerCustomerCancelBtn) registerCustomerCancelBtn.addEventListener('click', closeRegisterCustomerModal);
-  if (registerCustomerModal) {
-    registerCustomerModal.addEventListener('click', (e) => {
-      if (e.target === registerCustomerModal) closeRegisterCustomerModal();
-    });
-  }
-
-  if (registerCustomerForm) {
-    registerCustomerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const token = sessionStorage.getItem('packing_orbit_session');
-      const errBox = customerErrorMsg;
-      if (errBox) errBox.style.display = 'none';
-
-      const mobile = document.getElementById('customerMobile').value.trim();
-      const partyName = document.getElementById('customerPartyName').value.trim();
-      if (!/^\d{10}$/.test(mobile)) {
-        if (errBox) { errBox.textContent = 'Valid 10-digit mobile number daalein.'; errBox.style.display = 'block'; }
-        return;
-      }
-
-      // Last-resort guard: firm must be resolved before hitting the API
-      if (!registerCustomerFirmId) await prepareCustomerRegistrationFirm();
-      if (!registerCustomerFirmId) {
-        if (errBox) {
-          errBox.textContent = 'Active licensed firm nahi mila. Pehle Subscription se firm license banayein ya dobara login karein.';
-          errBox.style.display = 'block';
-        }
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/admin/customers/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ mobileNumber: mobile, partyName, firmId: registerCustomerFirmId })
-        });
-        const data = await res.json();
-        if (data.success) {
-          closeRegisterCustomerModal();
-          registerCustomerForm.reset();
-          loadAdminCustomerList();
-          alert(data.message || `Customer registered. PIN: ${data.pin}`);
-        } else if (errBox) {
-          errBox.textContent = data.message || 'Customer register nahi ho paya.';
-          errBox.style.display = 'block';
-        }
-      } catch (err) {
-        if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
-      }
-    });
-  }
-
-  // ===== ADD TRANSPORT (Outward transportation detail) =====
-  const addTransportBtn = document.getElementById('addTransportModalOpenBtn');
-  const addTransportModal = document.getElementById('addTransportModal');
-  const addTransportCloseBtn = document.getElementById('addTransportModalCloseBtn');
-  const addTransportCancelBtn = document.getElementById('addTransportCancelBtn');
-  const addTransportForm = document.getElementById('addTransportForm');
-  const transportErrorMsg = document.getElementById('transportErrorMsg');
-
-  const closeAddTransportModal = () => { if (addTransportModal) addTransportModal.classList.remove('open'); };
-
-  if (addTransportBtn && addTransportModal) {
-    addTransportBtn.addEventListener('click', () => {
-      if (addTransportForm) addTransportForm.reset();
-      if (transportErrorMsg) transportErrorMsg.style.display = 'none';
-      const firmEl = document.getElementById('transportFirmName');
-      if (firmEl) firmEl.textContent = (currentUser && currentUser.firmName) ? currentUser.firmName : '—';
-      addTransportModal.classList.add('open');
-    });
-  }
-  if (addTransportCloseBtn) addTransportCloseBtn.addEventListener('click', closeAddTransportModal);
-  if (addTransportCancelBtn) addTransportCancelBtn.addEventListener('click', closeAddTransportModal);
-  if (addTransportModal) {
-    addTransportModal.addEventListener('click', (e) => {
-      if (e.target === addTransportModal) closeAddTransportModal();
-    });
-  }
-
-  if (addTransportForm) {
-    addTransportForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const token = sessionStorage.getItem('packing_orbit_session');
-      const errBox = transportErrorMsg;
-      if (errBox) errBox.style.display = 'none';
-
-      const name = document.getElementById('transportName').value.trim();
-      const mobile = document.getElementById('transportMobile').value.trim();
-      if (!name || !/^\d{10}$/.test(mobile)) {
-        if (errBox) { errBox.textContent = 'Transport name aur 10-digit mobile zaroori hai.'; errBox.style.display = 'block'; }
-        return;
-      }
-
-      const payload = {
-        firmId: (currentUser && currentUser.firmId) ? currentUser.firmId : null,
-        name,
-        mobile,
-        vehicleNo: document.getElementById('transportVehicle').value.trim(),
-        gstin: document.getElementById('transportGstin').value.trim(),
-        address: document.getElementById('transportAddress').value.trim()
-      };
-
-      try {
-        const res = await fetch('/api/admin/transports/add', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.success) {
-          closeAddTransportModal();
-          addTransportForm.reset();
-          loadAdminTransportList();
-          alert(data.message || 'Transport add ho gaya!');
-        } else if (errBox) {
-          errBox.textContent = data.message || 'Transport add nahi ho paya.';
-          errBox.style.display = 'block';
-        }
-      } catch (err) {
-        if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
-      }
-    });
-  }
-
-  // ===== EDIT / ALTER FIRM CUSTOMER (Admin only) =====
-  const editCustomerModal = document.getElementById('editCustomerModal');
-  const editCustomerCloseBtn = document.getElementById('editCustomerCloseBtn');
-  const editCustomerCancelBtn = document.getElementById('editCustomerCancelBtn');
-  const editCustomerForm = document.getElementById('editCustomerForm');
-  const editCustomerErrorMsg = document.getElementById('editCustomerErrorMsg');
-
-  const closeEditCustomerModal = () => { if (editCustomerModal) editCustomerModal.classList.remove('open'); };
-  if (editCustomerCloseBtn) editCustomerCloseBtn.addEventListener('click', closeEditCustomerModal);
-  if (editCustomerCancelBtn) editCustomerCancelBtn.addEventListener('click', closeEditCustomerModal);
-  if (editCustomerModal) {
-    editCustomerModal.addEventListener('click', (e) => {
-      if (e.target === editCustomerModal) closeEditCustomerModal();
-    });
-  }
-
-  if (editCustomerForm) {
-    editCustomerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const token = sessionStorage.getItem('packing_orbit_session');
-      const errBox = editCustomerErrorMsg;
-      if (errBox) errBox.style.display = 'none';
-
-      const mobile = document.getElementById('editCustomerMobile').value.trim();
-      const partyName = document.getElementById('editCustomerParty').value.trim();
-      const pin = document.getElementById('editCustomerPin').value.trim();
-      if (!/^\d{10}$/.test(mobile) || !partyName) {
-        if (errBox) { errBox.textContent = '10-digit mobile aur party name zaroori hai.'; errBox.style.display = 'block'; }
-        return;
-      }
-
-      const payload = {
-        id: document.getElementById('editCustomerId').value,
-        firmId: (currentUser && currentUser.firmId) ? currentUser.firmId : null,
-        mobileNumber: mobile,
-        partyName,
-        pin
-      };
-
-      try {
-        const res = await fetch('/api/admin/customers/update', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.success) {
-          closeEditCustomerModal();
-          editCustomerForm.reset();
-          loadAdminCustomerList();
-          alert(data.message || 'Customer update ho gaya!');
-        } else if (errBox) {
-          errBox.textContent = data.message || 'Update nahi ho paya.';
-          errBox.style.display = 'block';
-        }
-      } catch (err) {
-        if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
       }
     });
   }
@@ -3180,128 +2783,6 @@ window.toggleFirmStatus = async function(firmId, newStatus) {
     } else {
       alert(result.message || 'Operation failed');
     }
-  } catch (err) {
-    alert('Server error: ' + err.message);
-  }
-};
-
-async function loadAdminLabourList() {
-  const token = sessionStorage.getItem('packing_orbit_session');
-  if (!token) return;
-
-  try {
-    const res = await fetch('/api/admin/employees', {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const result = await res.json();
-    if (result.success) {
-      const tbody = document.getElementById('labourTableBody');
-      const countBadge = document.getElementById('labourCountBadge');
-      if (countBadge) countBadge.textContent = `${result.activeCount} / 3 Active`;
-
-      if (tbody) {
-        tbody.innerHTML = '';
-        if (result.data.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Koi labour employee nahi mila.</td></tr>';
-          return;
-        }
-
-        result.data.forEach(labour => {
-          const tr = document.createElement('tr');
-          const isActive = labour.is_active === 1;
-
-          tr.innerHTML = `
-            <td><strong>${labour.full_name}</strong></td>
-            <td><code>${labour.identifier}</code></td>
-            <td>
-              <span class="status-tag ${isActive ? 'status-active' : 'status-inactive'}">
-                ${isActive ? 'Active' : 'Left Job'}
-              </span>
-            </td>
-            <td>
-              ${isActive ? `
-                <button class="btn-action-remove" onclick="toggleLabourStatus(${labour.id}, 0)">
-                  Remove / Left
-                </button>
-              ` : `
-                <button class="btn-action-reinstate" onclick="toggleLabourStatus(${labour.id}, 1)">
-                  Re-activate
-                </button>
-              `}
-              <button class="btn-action-remove" onclick="deleteLabour(${labour.id}, ${JSON.stringify(String(labour.full_name || ''))})">Delete</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      }
-    }
-  } catch (err) {
-    console.error('Error loading labours:', err);
-  }
-}
-
-window.toggleLabourStatus = async function(employeeId, newStatus) {
-  const token = sessionStorage.getItem('packing_orbit_session');
-  if (!token) return;
-
-  try {
-    const res = await fetch('/api/admin/employees/toggle-status', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ employeeId, newStatus })
-    });
-    const result = await res.json();
-    if (result.success) {
-      loadAdminLabourList();
-    } else {
-      alert(result.message || 'Operation failed');
-    }
-  } catch (err) {
-    alert('Server error: ' + err.message);
-  }
-};
-
-// Permanently delete an employee from Admin panel. Re-create only via Create hub.
-window.deleteLabour = async function(employeeId, fullName) {
-  if (!confirm(`"${fullName}" ko permanently delete karna hai?\n\nYe sirf record hatayega. Naya labour Create hub → New Labour se banayein.`)) return;
-  const token = sessionStorage.getItem('packing_orbit_session');
-  if (!token) return;
-
-  try {
-    const res = await fetch('/api/admin/employees/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ employeeId })
-    });
-    const result = await res.json();
-    alert(result.message || (result.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
-    if (result.success) loadAdminLabourList();
-  } catch (err) {
-    alert('Server error: ' + err.message);
-  }
-};
-
-// Permanently delete a firm customer from Admin panel. Re-create only via Create hub.
-window.deleteCustomer = async function(customerId, identifier) {
-  if (!confirm(`Customer "${identifier}" ko permanently delete karna hai?\n\nIs customer ka PIN aur login band ho jayega. Naya customer Create hub → New Customer se register karein.`)) return;
-  const token = sessionStorage.getItem('packing_orbit_session');
-  if (!token) return;
-
-  const firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : (firmCache[0] ? firmCache[0].id : null);
-  if (!firmId) { alert('Pehle firm select karein / login karein.'); return; }
-
-  try {
-    const res = await fetch('/api/admin/customers/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ customerId, firmId })
-    });
-    const result = await res.json();
-    alert(result.message || (result.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
-    if (result.success) loadAdminCustomerList();
   } catch (err) {
     alert('Server error: ' + err.message);
   }
