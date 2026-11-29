@@ -2895,3 +2895,12 @@ a.info-contact-row:hover {
   padding: 0.4rem 0.55rem;
   font-size: 0.72rem;
 }
+
+/* Inward — tighter top spacing with badge header */
+#inwardPage {
+  padding-top: 0.25rem;
+}
+
+#inwardPage .info-page-sub {
+  margin: 0 0 0.3rem;
+}

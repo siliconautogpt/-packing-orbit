@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=108">
+  <link rel="stylesheet" href="style.css?v=109">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -492,14 +492,16 @@
       <!-- 2.6 INWARD ENTRY (Admin + Employee) -->
       <section class="info-page" id="inwardPage" style="display: none;">
         <div class="info-page-card ledger-create-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <path d="M5 21h14"></path>
-            </svg>
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Inward</span>
+            <span class="ledger-plus-icon">
+              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none">
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <path d="M5 21h14"></path>
+              </svg>
+            </span>
           </div>
-          <h2 class="info-page-title">Inward</h2>
           <p class="info-page-sub">Ledger Create se customer details choose karke inward entry karein.</p>
 
           <form id="inwardForm" class="ledger-form" autocomplete="off">
@@ -1200,6 +1202,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=108"></script>
+  <script src="app.js?v=109"></script>
 </body>
 </html>

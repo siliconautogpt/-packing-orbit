@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.50.0` (Compact Inward Card)
+- **Current Version:** `v0.51.0` (Inward Header Like Ledger Create)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -319,10 +319,21 @@ Packing Orbit/
 | `v0.48.0` | **Completed** | Ledger Create top-left badge, small plus icon, inline Type chips, CSS/JS v106 | 2026-11-29 |
 | `v0.49.0` | **Completed** | Type spelling Roti -> Roto (UI), server normalization for DB compatibility, CSS/JS v107 | 2026-11-29 |
 | `v0.50.0` | **Completed** | Compact Inward card — reduced padding/gaps/heights to fit screen, CSS/JS v108 | 2026-11-29 |
+| `v0.51.0` | **Completed** | Inward top-left badge + small icon like Ledger Create, reduced top space, CSS/JS v109 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 12:31:29 IST] - v0.51.0
+- **Session:** Inward Header Like Ledger Create.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward card ka bada centered icon + heading hata kar **top-left green badge "Inward"** + chhota icon lagaya — bilkul Ledger-Create jaisa.
+  - Card ke upar ki empty space kam ki (`padding-top: 0.25rem`, sub-margin 0.3rem).
+  - Cache-busted `style.css?v=109` / `app.js?v=109`; package.json `0.51.0`.
+  - Updated DB `system_info.version` to `v0.51.0`.
+  - Bumped version to `v0.51.0`.
 
 ### [2026-11-29 12:17:44 IST] - v0.50.0
 - **Session:** Compact Inward Card.
