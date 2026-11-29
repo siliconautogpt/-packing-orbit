@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.57.0` (Transactions Parent Active Bar)
+- **Current Version:** `v0.58.0` (Toggle Defaults + Page Overlap Fix)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -327,10 +327,21 @@ Packing Orbit/
 | `v0.55.0` | **Completed** | Left blue accent bar on active sub-menu items (Ledger + Transactions), CSS/JS v113 | 2026-11-29 |
 | `v0.56.0` | **Completed** | All Soon/Coming Soon placeholder texts and nav-soon CSS removed, CSS/JS v114 | 2026-11-29 |
 | `v0.57.0` | **Completed** | Transactions parent active state (left blue bar) on tap, CSS/JS v115 | 2026-11-29 |
+| `v0.58.0` | **Completed** | Sub-menus default collapsed; Admin panel hides all other pages to avoid overlap, CSS/JS v116 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 17:34:55 IST] - v0.58.0
+- **Session:** Sidebar Toggle Defaults + Page Overlap Fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger aur Transactions parent menus ab **default collapsed** hain — hamburger tap karne par sab toggle ON nahi hote. Parent menu par tap karne par hi expand/collapse hota hai.
+  - **Overlap fix:** `openAdminControlPanel()` ab pehle saare doosre pages (Support & Help/contacts, pricing, ledger, inward, outward, etc.) chhupata hai, phir Admin Control Panel dikhata hai — ek hi screen par do cards nahi dikhte.
+  - Cache-busted `style.css?v=116` / `app.js?v=116`; package.json `0.58.0`.
+  - Updated DB `system_info.version` to `v0.58.0`.
+  - Bumped version to `v0.58.0`.
 
 ### [2026-11-29 16:37:20 IST] - v0.57.0
 - **Session:** Transactions Parent Active Bar.

@@ -170,6 +170,13 @@ function openAdminControlPanel() {
 
   const dashboard = document.getElementById('protectedDashboard');
   const panel = document.getElementById('adminControlPanelPage');
+  // Pehle saare doosre pages chhupayein — warna Support & Help jaise pages overlap kar jate hain
+  ['authGateContainer', 'adminControlPanelPage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage',
+   'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
+    .forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
   if (dashboard) {
     dashboard.style.display = 'block';
     dashboard.classList.add('panel-open');
@@ -684,7 +691,7 @@ function syncLedgerNavItem() {
   if (existing) return;
 
   const ledgerLi = document.createElement('li');
-  ledgerLi.className = 'nav-item ledger-parent expanded';
+  ledgerLi.className = 'nav-item ledger-parent';
   ledgerLi.setAttribute('data-menu', 'ledger');
   ledgerLi.innerHTML = `
     <a href="#ledger" class="nav-link">
@@ -762,7 +769,7 @@ function syncOpsNavItems() {
   if (existing) return;
 
   const li = document.createElement('li');
-  li.className = 'nav-item ledger-parent expanded';
+  li.className = 'nav-item ledger-parent';
   li.setAttribute('data-menu', 'transactions');
   li.innerHTML = `
     <a href="#transactions" class="nav-link">
