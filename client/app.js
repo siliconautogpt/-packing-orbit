@@ -140,6 +140,7 @@ function switchTab(tab) {
       if (dashboard) {
         dashboard.classList.remove('panel-open');
         dashboard.style.display = 'block';
+        setDashboardChromeVisible(true);
       }
     } else {
       const authGate = document.getElementById('authGateContainer');
@@ -159,6 +160,15 @@ function switchTab(tab) {
 }
 
 // Origin-aware Back: return to the exact page/menu this card was opened from
+function setDashboardChromeVisible(visible) {
+  const dashboard = document.getElementById('protectedDashboard');
+  if (!dashboard) return;
+  Array.from(dashboard.children).forEach((child) => {
+    if (child.id === 'adminControlPanelPage') return;
+    child.style.display = visible ? '' : 'none';
+  });
+}
+
 function goBack() {
   if (viewHistory.length) {
     const prev = viewHistory.pop();
@@ -279,7 +289,17 @@ function openCreateTarget(target) {
 // ===== ADMIN CONTROL PANEL (all admin cards in one place) =====
 function openAdminControlPanel() {
   if (!currentUser || currentUser.role !== 'admin') return;
+  showAdminPanel('Admin Control Panel');
+}
 
+// Admin Control Panel → "Create Group" sub-menu opens the same panel
+// showing only the Group Name card (no dashboard placeholder overlap).
+function openCreateGroupCard() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  showAdminPanel('Create Group');
+}
+
+function showAdminPanel(viewName) {
   if (!navigatingBack && currentViewKey !== 'adminControlPanel') {
     viewHistory.push(currentViewKey);
     if (viewHistory.length > 30) viewHistory.shift();
@@ -288,20 +308,26 @@ function openAdminControlPanel() {
 
   const dashboard = document.getElementById('protectedDashboard');
   const panel = document.getElementById('adminControlPanelPage');
-  // Pehle saare doosre pages chhupayein — warna Support & Help jaise pages overlap kar jate hain
+
+  // Saare doosre pages chhupayein — overlap na ho
   ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage',
    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
+
   if (dashboard) {
     dashboard.style.display = 'block';
     dashboard.classList.add('panel-open');
+    // Dashboard ke placeholder cards chhupayein — sirf admin panel dikhe
+    setDashboardChromeVisible(false);
   }
   if (panel) panel.style.display = 'block';
-  loadAdminLoginLogs();
-  loadAdminFirmList();
+
+  const currentView = document.getElementById('currentViewName');
+  if (currentView) currentView.textContent = viewName;
+
   loadGroupsList();
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -964,15 +990,39 @@ function syncAdminNavItem() {
         </svg>
       </span>
       <span class="nav-label">Admin Control Panel</span>
+      <svg class="ledger-chevron" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
     </a>
+    <ul class="nav-sublist">
+      <li class="nav-subitem" data-sub-menu="createGroup">
+        <a href="#create-group" class="nav-link">
+          <span class="nav-label">Create Group</span>
+        </a>
+      </li>
+    </ul>
   `;
+  adminLi.classList.add('ledger-parent');
   adminLi.addEventListener('click', (e) => {
+    if (e.target.closest('.nav-subitem')) return;
     e.preventDefault();
+    e.stopPropagation();
+    adminLi.classList.toggle('expanded');
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     adminLi.classList.add('active');
-    const currentView = document.getElementById('currentViewName');
-    if (currentView) currentView.textContent = 'Admin Control Panel';
-    openAdminControlPanel();
+  });
+
+  adminLi.querySelectorAll('.nav-subitem').forEach((sub) => {
+    sub.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.nav-item, .nav-subitem').forEach(el => el.classList.remove('active'));
+      adminLi.classList.add('active');
+      sub.classList.add('active');
+      const currentView = document.getElementById('currentViewName');
+      if (currentView) currentView.textContent = 'Create Group';
+      openCreateGroupCard();
+    });
   });
   navList.appendChild(adminLi);
 }

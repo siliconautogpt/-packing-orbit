@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.69.0` (Default Group Create in Admin Panel)
+- **Current Version:** `v0.70.0` (Create Group Sub-menu + Overlap Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 23:52:57 IST] - v0.70.0
+- **Session:** Admin Panel Overlap Fix + "Create Group" Sub-menu.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Wajah: `openAdminControlPanel()` dashboard ko `display:block` karta tha aur uske andar admin panel bhi — isliye **Dashboard placeholder + Admin card dono dikhte the**.
+  - Fix: nayi `setDashboardChromeVisible()` — panel khulte waqt dashboard ke placeholder children chhupe jate hain (panel khud chhod kar); `switchTab('home')` par wapas dikh jate hain.
+  - Admin Control Panel sidebar item ab **parent menu** hai jisme **"Create Group"** sub-menu hai (Ledger/Transactions ki tarah toggle pattern).
+  - `openCreateGroupCard()` → `showAdminPanel('Create Group')` — sirf Group Name card dikhta hai, overlap nahi.
+  - Naye sub-menu ka accent colour rose `#fb7185` (Section 15.9 table me add).
+  - Verify: served JS/CSS v130 OK, hooks present, server 200.
+  - Rule **Section 15.24** me mandatory record.
+  - Cache-busted `style.css?v=130` / `app.js?v=130`; DB version `v0.70.0`.
+  - Bumped version to `v0.70.0`.
+
 ### [2026-11-29 23:43:47 IST] - v0.69.0
 - **Session:** Default Groups Create — Admin Control Panel.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +360,7 @@ Packing Orbit/
   - Client: `initGroupCreate()` + `loadGroupsList()`, origin-aware back buttons waise hi (Section 15.14).
   - Verify: create ✅, duplicate error ✅, list ✅, IST timestamp ✅; test group + logs cleanup.
   - Ye feature **Section 15.23** me mandatory record; Section 15.22 me exception mention.
-  - Cache-busted `style.css?v=129` / `app.js?v=129`; DB version `v0.69.0`.
+  - Cache-busted `style.css?v=130` / `app.js?v=130`; DB version `v0.70.0`.
   - Bumped version to `v0.69.0`.
 
 ### [2026-11-29 23:30:16 IST] - v0.68.0
@@ -2447,7 +2461,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.69.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.70.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2549,6 +2563,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 | Transactions → Inward / Outward | Yellow | `#fbbf24` |
 | Support & Help | Cyan | `#06b6d4` |
 | Admin Control Panel | Red | `#ef4444` |
+| Admin → Create Group | Rose | `#fb7185` |
 
 - Non-active items par `border-left: 3px solid transparent` — active hone par layout shift nahi.
 - Ye colour coding **mandatory** hai; koi nayi menu add kare to uska apna alag colour choose karke is table me record karein.
@@ -2670,10 +2685,18 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
 
 ### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
-- **Access:** sirf **Admin Control Panel** (admin-only). Koi aur menu/tile se group create nahi.
+- **Access:** sirf **Admin Control Panel → Create Group** sub-menu (admin-only). Koi aur menu/tile se group create nahi (Section 15.24).
 - **Field:** **sirf "Group Name"** — koi doosra input/field nahi rakhein.
 - DB: `groups` table = `id`, `group_name` (UNIQUE), `created_at` (IST). Koi extra column add NA karein.
 - API: `GET /api/admin/groups` (list), `POST /api/admin/groups` `{ groupName }` (create). Duplicate name → friendly error.
 - UI: Default Groups card me Group Name input + `Create Group` button + list of created groups.
 - Groups khud se seed NA karein — user batayega to admin panel se create honge.
 - Ye **Section 15.22 ka single exception** hai: login ke baad yahi ek working card hai, baaki sab placeholder.
+
+### 15.24 MANDATORY — Admin Panel → Create Group Sub-menu (v0.70.0)
+- **Sidebar:** `Admin Control Panel` ab **parent menu** hai (chevron ke saath) aur usme **ek hi sub-menu: "Create Group"**.
+- Parent par tap = expand/collapse (switchTab nahi — sidebar open rehta hai). Sub-menu par tap = `openCreateGroupCard()`.
+- **Overlap rule (mandatory):** Admin panel khulte waqt `protectedDashboard` ke placeholder children **hidden** hone chahiye (`setDashboardChromeVisible(false)`). Sirf `#adminControlPanelPage` dikhega. Home par wapas jane par children wapas visible.
+- `showAdminPanel(viewName)` single entry point hai — dono `openAdminControlPanel()` aur `openCreateGroupCard()` isi ko call karte hain.
+- Create Group card ka **sirf ek field: "Group Name"** + Create button + groups list (Section 15.23).
+- Accent colour: Admin parent `#ef4444`, Create Group sub-menu `#fb7185`.
