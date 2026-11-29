@@ -1177,8 +1177,14 @@ const server = http.createServer(async (req, res) => {
         data: { entry, bales: bales.map((b) => b.bale_number) }
       }));
     } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
+      const isUnique = String(err.message || '').includes('UNIQUE constraint failed');
+      res.writeHead(isUnique ? 400 : 500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: isUnique
+          ? 'Duplicate inward number ya is inward me bale number pehle se maujood hai.'
+          : err.message
+      }));
     }
     return;
   }

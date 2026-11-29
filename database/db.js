@@ -207,6 +207,15 @@ ensureColumn('login_logs', 'financial_year', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_start', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 
+// Uniqueness: inward number is globally unique; bale numbers may repeat across
+// different inward entries/dates but must be unique inside one inward entry.
+db.exec(`
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_inward_entries_inward_no
+    ON inward_entries(inward_no);
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_inward_bales_inward_bale
+    ON inward_bales(inward_id, bale_number);
+`);
+
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 
 

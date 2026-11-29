@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.63.0` (Create Hub — New Tiles Only)
+- **Current Version:** `v0.64.0` (Universal Origin-Aware Back Buttons)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,33 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 21:26:36 IST] - v0.64.0
+- **Session:** Universal Origin-Aware Card Back Buttons.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Har working card par ab **do Back buttons**: top-right (`← Back`) aur bottom-left (`← Back`).
+  - Purane hardcoded "← Back to Home" / "← Back to Ledger" / "← Back to Dashboard" buttons remove kiye — ab sirf origin-aware `goBack()`.
+  - `viewHistory` stack: button jis page se card khula tha usi par wapas jata hai (sirf "Home" nahi).
+  - `openAdminControlPanel()` bhi history track karta hai; `closePricingPage()` / `closeAdminControlPanel()` ab `goBack()` call karte hain.
+  - `installCardBackButtons()` har `switchTab()` par + DOMContentLoaded par chalta hai — naye cards par bhi automatically back buttons milenge.
+  - CSS: `.card-back-btn`, `.card-back-top` (absolute top-right), `.card-back-bottom` (bottom-left).
+  - Naya card add karne par koi extra back button code likhne ki zarurat nahi.
+  - Cache-busted `style.css?v=123` / `app.js?v=123`; DB version `v0.64.0`.
+  - Bumped version to `v0.64.0`.
+
+### [2026-11-29 21:12:58 IST] - v0.63.1
+- **Session:** DB Unique Indexes — Inward No + Per-Inward Bale Numbers.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Full DB verification: no duplicate column names, all required fields present, no duplicate users.identifier / firms.license_key / auth_sessions.token / inward_entries.inward_no.
+  - Added unique indexes:
+    - `idx_inward_entries_inward_no` → `inward_entries(inward_no)` (globally unique).
+    - `idx_inward_bales_inward_bale` → `inward_bales(inward_id, bale_number)` — bale numbers may repeat across different inward entries/dates, but not inside one inward.
+  - Server `POST /api/inward/add` ab UNIQUE violation par friendly 400 message deta hai.
+  - Verified: indexes created, 0 existing duplicates, version `v0.63.1`.
+  - Cache/code unchanged (CSS/JS v122); DB version bumped.
+  - Bumped version to `v0.63.1`.
+
 ### [2026-11-29 20:58:58 IST] - v0.63.0
 - **Session:** Create Hub — Only New Creation Tiles.
 - **Agent:** OpenCode AI Assistant
@@ -342,7 +369,7 @@ Packing Orbit/
   - Create hub se **Ledger Entry, Inward, Outward** tiles remove kiye (ye apne apne sidebar sub-menus se accessible hain).
   - Ab sirf 3 tiles: **New Customer, New Labour, New Transport** — clear "New" prefix taake pata chale ye sirf naye creation ke liye hain.
   - Section 15.10 documentation update.
-  - Cache-busted `style.css?v=122` / `app.js?v=122`; DB version `v0.63.0`.
+  - Cache-busted `style.css?v=123` / `app.js?v=123`; DB version `v0.64.0`.
 
 ### [2026-11-29 20:47:52 IST] - v0.62.1
 - **Session:** Firm/License Removed From Create Hub.
@@ -2305,7 +2332,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.63.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.64.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2437,3 +2464,18 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   - `POST /api/admin/firms` → non-owner aur unpaid hone par **403**.
 - Client: `loadLicenseStatus()` message/button state set karta hai; `openPricingCreateFirm()` allowed hone par hi `#createFirmModal` kholta hai.
 - Ye rule **server-side** enforce hai — client hide karne se nahi chalta.
+
+
+### 15.13 MANDATORY — Inward Uniqueness Rules (v0.63.1)
+- `inward_entries.inward_no` → **globally unique** (index `idx_inward_entries_inward_no`).
+- `inward_bales.bale_number` → **repeat allowed across different inward entries / dates**, but **must be unique within one inward entry** (index `idx_inward_bales_inward_bale`).
+- Server rejects duplicate inward number / duplicate bale inside same inward with a friendly 400 message.
+
+
+### 15.14 MANDATORY — Universal Origin-Aware Back Buttons (v0.64.0)
+- **Har working card** par do Back buttons: **top-right** (`.card-back-top`) aur **bottom-left** (`.card-back-bottom`), dono ka text `← Back`.
+- **Direct "← Back to Home" nahi** — button jis page/menu se card khula hai usi par wapas jata hai (origin-aware).
+- Implementation: `viewHistory` stack + `goBack()`; `switchTab()` aur `openAdminControlPanel()` history me origin push karte hain.
+- `installCardBackButtons()` har `switchTab()` par + DOMContentLoaded par chalta hai aur purane hardcoded back buttons hata deta hai.
+- **Naya card** add karne par ye system automatically lagoo hota hai — alag se back button code NA likhein.
+- Ye rule mandatory hai; koi bhi naya page/card is format ka follow karega.

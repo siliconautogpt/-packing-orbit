@@ -104,6 +104,13 @@ function switchTab(tab) {
     tab = 'home';
   }
 
+  // Track where this page was opened from (origin-aware Back)
+  if (!navigatingBack && tab !== currentViewKey) {
+    viewHistory.push(currentViewKey);
+    if (viewHistory.length > 30) viewHistory.shift();
+  }
+  currentViewKey = tab;
+
   const pageMap = {
     pricing: 'pricingPage',
     ledger: 'ledgerPage',
@@ -153,11 +160,69 @@ function switchTab(tab) {
     loadLedgerEntries();
   }
 
+  installCardBackButtons();
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Origin-aware Back: return to the exact page/menu this card was opened from
+function goBack() {
+  if (viewHistory.length) {
+    const prev = viewHistory.pop();
+    navigatingBack = true;
+    if (prev === 'adminControlPanel') {
+      openAdminControlPanel();
+    } else if (switchTab && typeof switchTab === 'function') {
+      switchTab(prev);
+    }
+    navigatingBack = false;
+  } else {
+    switchTab('home');
+  }
+}
+
+// Install standard ← Back buttons on every card: top-right + bottom-left.
+// Safe to call repeatedly — also used by newly created cards in the future.
+function installCardBackButtons() {
+  // Remove older hardcoded back buttons so we never show two
+  document.querySelectorAll('.info-back-btn, .pricing-back-btn').forEach((el) => el.remove());
+  document.querySelectorAll('button').forEach((btn) => {
+    if (!btn.classList.contains('card-back-btn') && (btn.textContent || '').includes('← Back')) {
+      btn.remove();
+    }
+  });
+
+  const targets = [
+    ...document.querySelectorAll('.info-page-card, #pricingPage, #adminControlPanelPage')
+  ];
+
+  targets.forEach((card) => {
+    if (card.querySelector('.card-back-top')) return;
+    card.style.position = card.style.position || 'relative';
+
+    const top = document.createElement('button');
+    top.type = 'button';
+    top.className = 'card-back-btn card-back-top';
+    top.textContent = '← Back';
+    top.addEventListener('click', goBack);
+    card.insertBefore(top, card.firstChild);
+
+    const bottom = document.createElement('button');
+    bottom.type = 'button';
+    bottom.className = 'card-back-btn card-back-bottom';
+    bottom.textContent = '← Back';
+    bottom.addEventListener('click', goBack);
+    card.appendChild(bottom);
+  });
 }
 
 // Open / close the standalone Pricing page (visible to everyone)
 let licenseStatusCache = null;
+
+// Universal origin-aware back navigation
+let viewHistory = [];
+let currentViewKey = 'home';
+let navigatingBack = false;
 
 function openPricingPage() {
   switchTab('pricing');
@@ -165,7 +230,7 @@ function openPricingPage() {
 }
 
 function closePricingPage() {
-  switchTab('home');
+  goBack();
 }
 
 async function loadLicenseStatus() {
@@ -222,6 +287,12 @@ function openCreateTarget(target) {
 function openAdminControlPanel() {
   if (!currentUser || currentUser.role !== 'admin') return;
 
+  if (!navigatingBack && currentViewKey !== 'adminControlPanel') {
+    viewHistory.push(currentViewKey);
+    if (viewHistory.length > 30) viewHistory.shift();
+  }
+  currentViewKey = 'adminControlPanel';
+
   const dashboard = document.getElementById('protectedDashboard');
   const panel = document.getElementById('adminControlPanelPage');
   // Pehle saare doosre pages chhupayein — warna Support & Help jaise pages overlap kar jate hain
@@ -246,14 +317,7 @@ function openAdminControlPanel() {
 }
 
 function closeAdminControlPanel() {
-  const panel = document.getElementById('adminControlPanelPage');
-  const dashboard = document.getElementById('protectedDashboard');
-  if (panel) panel.style.display = 'none';
-  if (dashboard && currentUser) {
-    dashboard.classList.remove('panel-open');
-    dashboard.style.display = 'block';
-  }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  goBack();
 }
 
 // Admin-only customer list (PIN shown to admin; firm-scoped)
@@ -600,6 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLedgerCreateForm();
   initLedgerEditDelete();
   initInwardForm();
+  installCardBackButtons();
 });
 
 // 1. Fetch system information from backend API

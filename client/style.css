@@ -2995,3 +2995,35 @@ a.info-contact-row:hover {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ===== UNIVERSAL CARD BACK BUTTONS (top-right + bottom-left) ===== */
+.card-back-btn {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-back-btn:hover {
+  background: rgba(59, 130, 246, 0.24);
+  color: #ffffff;
+}
+
+.card-back-top {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 5;
+}
+
+.card-back-bottom {
+  display: block;
+  margin-top: 1rem;
+  margin-right: auto;
+}
