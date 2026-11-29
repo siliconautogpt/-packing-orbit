@@ -157,12 +157,45 @@ function switchTab(tab) {
 }
 
 // Open / close the standalone Pricing page (visible to everyone)
+let licenseStatusCache = null;
+
 function openPricingPage() {
   switchTab('pricing');
+  loadLicenseStatus();
 }
 
 function closePricingPage() {
   switchTab('home');
+}
+
+async function loadLicenseStatus() {
+  const msgEl = document.getElementById('pricingFirmLicenseMsg');
+  const btn = document.getElementById('pricingCreateFirmBtn');
+  try {
+    const res = await fetch('/api/license/status');
+    const result = await res.json();
+    if (!result.success || !result.data) return;
+    licenseStatusCache = result.data;
+    if (msgEl) {
+      msgEl.textContent = result.data.message;
+      msgEl.classList.toggle('locked', !result.data.allowed);
+    }
+    if (btn) btn.disabled = !result.data.allowed;
+  } catch (err) {
+    if (msgEl) msgEl.textContent = 'License status load nahi ho paya.';
+  }
+}
+
+function openPricingCreateFirm() {
+  if (!licenseStatusCache || !licenseStatusCache.allowed) {
+    alert(licenseStatusCache ? licenseStatusCache.message : 'License status abhi load nahi hua.');
+    return;
+  }
+  const modal = document.getElementById('createFirmModal');
+  if (!modal) return;
+  const form = modal.querySelector('form');
+  if (form) form.reset();
+  modal.classList.add('open');
 }
 
 // Universal Create hub — every creation action starts here

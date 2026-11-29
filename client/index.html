@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=119">
+  <link rel="stylesheet" href="style.css?v=120">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -289,6 +289,13 @@
             </ul>
             <button class="btn-primary-block pricing-cta pricing-cta-outline" onclick="contactPricing()">Ask AMC Details</button>
           </div>
+        </div>
+
+        <!-- FIRM / LICENSE — protected until lifetime license is paid (owner exempt) -->
+        <div class="pricing-firm-license" id="pricingFirmLicense">
+          <h3 class="pricing-firm-title">Firm / License</h3>
+          <p class="pricing-firm-msg" id="pricingFirmLicenseMsg">License status check ho raha hai...</p>
+          <button type="button" class="btn-primary-block" id="pricingCreateFirmBtn" onclick="openPricingCreateFirm()" disabled>Create Firm / License</button>
         </div>
 
         <div class="pricing-note">
@@ -1220,6 +1227,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=119"></script>
+  <script src="app.js?v=120"></script>
 </body>
 </html>

@@ -207,6 +207,8 @@ ensureColumn('login_logs', 'financial_year', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_start', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 
+ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
+
 
 // Seed default firm metadata if not already seeded
 const checkInfo = db.prepare('SELECT COUNT(*) as count FROM system_info').get();

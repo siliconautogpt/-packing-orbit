@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.61.0` (Single Creation Entry Point)
+- **Current Version:** `v0.62.0` (Firm/License On Subscription Page)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -171,7 +171,7 @@ Packing Orbit/
    37. **Feature (v0.12.0):** Customer Registration — admin-only `/api/customers/register` (with firm binding), new `/api/admin/customers` list, Admin UI **+ Register Customer** modal + customer list inside Firm & License Management card. Cache-busted `style.css?v=21` / `app.js?v=21`; DB version `v0.12.0`.
    38. **Feature/Polish (v0.13.0 - v0.29.0):** Ledger Create/Edit/Delete + child-record checks; Inward module (searchable dropdowns, bale boxes, DD-MM-YYYY date, auto serial Inward No., Total Takha, WhatsApp direct-share via APK native bridge); Inward/Outward placeholders; Transportation Details (Add Transport); Firm Customer Edit/Alter; Inward Badge final design (638x1011 300 DPI, dark-green header + full-width footer, black QR, hollow bale boxes, cyan Bales + green Total Takha, real JPG signature, 7-point Terms & Conditions). Cache-busted style.css?v=77 / app.js?v=77; DB version v0.29.0.
    39. **Feature/Polish (v0.30.0 - v0.51.0):** Login redesign (role tabs, FY/Week real fields, Subscriptions, compact cards), sidebar rebuild (Support & Help), Ledger/Inward badge-style compact cards, Roto spelling, rectangle ink stamp with tilt and dots, APK native direct WhatsApp share + GitHub build, local-mode API routing. Cache-busted style.css?v=109 / app.js?v=109; DB version v0.51.0.
-   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=119 / app.js?v=119; DB version v0.61.0.
+   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=120 / app.js?v=120; DB version v0.62.0.
 - **Exact Resume Point:** Phase 5 - Malegaon Grey Cloth Taka Entry & Bale Packing Workflow.
 
 ---
@@ -334,6 +334,20 @@ Packing Orbit/
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 20:38:17 IST] - v0.62.0
+- **Session:** Firm/License On Subscription Page — Payment Protection.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Pricing page me Lifetime/AMC cards ke baad **Firm / License** section add kiya (Subscriptions button se khulta hai).
+  - Non-owner ke liye section locked — Lifetime License Amount paid hone tak create nahi kar sakte. **Owner (admin) exempt**.
+  - DB migration: `firms.payment_status` (default `unpaid`).
+  - Naya `GET /api/license/status` endpoint; `POST /api/admin/firms` par server-side 403 guard (owner ya paid hi create kar sakta hai).
+  - Verified: guest locked, owner allowed, non-owner create attempt 403.
+  - Ye rule Section 15.12 me mandatory record.
+  - Cache-busted `style.css?v=120` / `app.js?v=120`; package.json `0.62.0`.
+  - Updated DB `system_info.version` to `v0.62.0`.
+  - Bumped version to `v0.62.0`.
 
 ### [2026-11-29 19:37:21 IST] - v0.61.0
 - **Session:** Single Creation Entry Point — Admin Panel Add Buttons Removed.
@@ -2273,7 +2287,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.61.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.62.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2394,3 +2408,14 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Hata diye gaye buttons: `+ Add Labour`, `+ Add Transport`, `+ Register Customer`, `+ Create Firm`.
 - Unke modals (`#addLabourModal`, `#addTransportModal`, `#registerCustomerModal`, `#createFirmModal`) ab **Create hub tiles** se khulte hain (`openCreateTarget()`).
 - Nayi creation feature aaye to uska tile Create hub me add karein — Admin Control Panel me button add NA karein.
+
+### 15.12 MANDATORY — Firm/License On Subscription Page (v0.62.0)
+- Login page ka **Subscriptions** button Pricing page kholta hai; **Pricing cards ke baad** ek **Firm / License** section dikhta hai.
+- Ye section **protected** hai: non-owner ke liye tab tak locked hai jab tak **Lifetime License Amount paid** karke application nahi kharidi jati.
+- **Owner (`admin`) ko ye band nahi** — wo free me firm/license create kar sakta hai.
+- DB: `firms.payment_status` (default `unpaid`). Payment hone par `paid` set karna hota hai; tab non-owner bhi allow.
+- Server endpoints/rules:
+  - `GET /api/license/status` → `{ isOwner, paid, allowed, message }`.
+  - `POST /api/admin/firms` → non-owner aur unpaid hone par **403**.
+- Client: `loadLicenseStatus()` message/button state set karta hai; `openPricingCreateFirm()` allowed hone par hi `#createFirmModal` kholta hai.
+- Ye rule **server-side** enforce hai — client hide karne se nahi chalta.

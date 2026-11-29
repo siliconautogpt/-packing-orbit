@@ -2962,3 +2962,36 @@ a.info-contact-row:hover {
   background: rgba(139, 92, 246, 0.1);
   border-color: rgba(139, 92, 246, 0.3);
 }
+
+/* ===== PRICING → FIRM / LICENSE (protected) ===== */
+.pricing-firm-license {
+  margin-top: 1.25rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  text-align: left;
+}
+
+.pricing-firm-title {
+  font-family: var(--font-family-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.4rem;
+}
+
+.pricing-firm-msg {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin: 0 0 0.75rem;
+}
+
+.pricing-firm-msg.locked {
+  color: #fca5a5;
+}
+
+.pricing-firm-license button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

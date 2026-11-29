@@ -35,6 +35,32 @@ function generateLicenseKey() {
   return key;
 }
 
+const OWNER_IDENTIFIERS = ['admin'];
+
+function isOwnerUser(user) {
+  return !!(user && OWNER_IDENTIFIERS.includes(String(user.identifier || '').toLowerCase()));
+}
+
+function getLicenseStatus(user) {
+  const isOwner = isOwnerUser(user);
+  const paidRow = db.prepare(`
+    SELECT id, firm_name, license_type, license_fee, amc_fee, payment_status, brand_name
+    FROM firms WHERE payment_status = 'paid' ORDER BY id DESC LIMIT 1
+  `).get();
+  const paid = !!paidRow;
+  return {
+    isOwner,
+    paid,
+    allowed: isOwner || paid,
+    firm: paidRow || null,
+    message: isOwner
+      ? 'Owner access — aap firm/license free me create kar sakte hain.'
+      : paid
+        ? 'Lifetime license paid — ab aap firm/license create kar sakte hain.'
+        : 'Firm / License tab tak locked hai jab tak Lifetime License Amount paid karke application nahi kharidi jati.'
+  };
+}
+
 function getOriginalBrandName() {
   const info = db.prepare('SELECT app_name FROM system_info ORDER BY id DESC LIMIT 1').get();
   return (info && info.app_name) ? info.app_name : 'Packing Orbit';
@@ -153,6 +179,13 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
     res.end();
+    return;
+  }
+
+  // --- API: License status (owner exempt, others need lifetime payment) ---
+  if (pathname === '/api/license/status' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: getLicenseStatus(getAuthUser(req)) }));
     return;
   }
 
@@ -1304,6 +1337,17 @@ const server = http.createServer(async (req, res) => {
       if (!authUser || authUser.role !== 'admin') {
         res.writeHead(403, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Only Admins can create firm licenses.' }));
+        return;
+      }
+
+      // Fir/license creation is locked until the lifetime license is paid — owner is exempt
+      const licenseStatus = getLicenseStatus(authUser);
+      if (!licenseStatus.allowed) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          message: 'Firm / License create karne ke liye pehle Lifetime License Amount pay karke application kharidein. (Owner ko ye band nahi hai.)'
+        }));
         return;
       }
 
