@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.51.0` (Inward Header Like Ledger Create)
+- **Current Version:** `v0.52.0` (Sidebar Close On Outside Tap)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -169,6 +169,7 @@ Packing Orbit/
    36. **Fix (v0.11.0):** Refresh par logout na ho — silent session restore via `/api/auth/me` (with firm info) added in `initMandatoryAuthGate`; server `/api/auth/me` updated to return firmName/licenseType. Cache-busted `style.css?v=20` / `app.js?v=20`; DB version `v0.11.0`.
    37. **Feature (v0.12.0):** Customer Registration — admin-only `/api/customers/register` (with firm binding), new `/api/admin/customers` list, Admin UI **+ Register Customer** modal + customer list inside Firm & License Management card. Cache-busted `style.css?v=21` / `app.js?v=21`; DB version `v0.12.0`.
    38. **Feature/Polish (v0.13.0 - v0.29.0):** Ledger Create/Edit/Delete + child-record checks; Inward module (searchable dropdowns, bale boxes, DD-MM-YYYY date, auto serial Inward No., Total Takha, WhatsApp direct-share via APK native bridge); Inward/Outward placeholders; Transportation Details (Add Transport); Firm Customer Edit/Alter; Inward Badge final design (638x1011 300 DPI, dark-green header + full-width footer, black QR, hollow bale boxes, cyan Bales + green Total Takha, real JPG signature, 7-point Terms & Conditions). Cache-busted style.css?v=77 / app.js?v=77; DB version v0.29.0.
+   39. **Feature/Polish (v0.30.0 - v0.51.0):** Login redesign (role tabs, FY/Week real fields, Subscriptions, compact cards), sidebar rebuild (Support & Help), Ledger/Inward badge-style compact cards, Roto spelling, rectangle ink stamp with tilt and dots, APK native direct WhatsApp share + GitHub build, local-mode API routing. Cache-busted style.css?v=109 / app.js?v=109; DB version v0.51.0.
 - **Exact Resume Point:** Phase 5 - Malegaon Grey Cloth Taka Entry & Bale Packing Workflow.
 
 ---
@@ -320,10 +321,22 @@ Packing Orbit/
 | `v0.49.0` | **Completed** | Type spelling Roti -> Roto (UI), server normalization for DB compatibility, CSS/JS v107 | 2026-11-29 |
 | `v0.50.0` | **Completed** | Compact Inward card — reduced padding/gaps/heights to fit screen, CSS/JS v108 | 2026-11-29 |
 | `v0.51.0` | **Completed** | Inward top-left badge + small icon like Ledger Create, reduced top space, CSS/JS v109 | 2026-11-29 |
+| `v0.52.0` | **Completed** | Sidebar closes on tap anywhere outside (right-side empty area), CSS/JS v110 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 14:48:28 IST] - v0.52.0
+- **Session:** Sidebar Close On Outside Tap.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Sidebar open hone par ab **right side kahin bhi empty area me click/touch** karne se sidebar band ho jata hai.
+  - Document-level capture `pointerdown` handler — target sidebar ke andar ya menu toggle button na ho to `closeSidebar()` chal jati hai (header area par bhi kaam karta hai).
+  - Purana backdrop click handler bhi waise hi hai.
+  - Cache-busted `style.css?v=110` / `app.js?v=110`; package.json `0.52.0`.
+  - Updated DB `system_info.version` to `v0.52.0`.
+  - Bumped version to `v0.52.0`.
 
 ### [2026-11-29 12:31:29 IST] - v0.51.0
 - **Session:** Inward Header Like Ledger Create.
@@ -2098,3 +2111,44 @@ Packing Orbit/
 ### 13.9 Inward Number & Date
 - Inward No: `IN-DDMMYYYY-NNNN` (per-day sequential serial, server-generated, unique).
 - Date/Time: `DD-MM-YYYY hh:mm:ss AM/PM` (IST), server-generated.
+
+---
+
+## 14. Development Summary — v0.30.0 to v0.51.0
+
+**Recorded:** 2026-11-29 12:35 IST  
+**Status:** All items implemented, DB version `v0.51.0`, cache `style.css?v=109` / `app.js?v=109`.
+
+### 14.1 Login Page
+- Header + tab menu removed from login page; only the login card shows.
+- Login header bar: brand `Packing Orbit` left, **Subscriptions** button right (opens Pricing page); Pricing menu removed from tabs/sidebar.
+- Four role tabs: **Admin / Employees / Customer / Subscribers** — each with its own card title and filtered quick-login list.
+- Fields inside card: Select Firm → Select Financial Year (custom dropdown, short format `2024-25`) → Week Starts / Week Ends (disabled; admin-only pencil edit for festival-extended weeks).
+- Subscriber card: FY/Week fields hidden (subscriber only buys a license).
+- Financial Year + Week are **real data fields** — stored in `login_logs` and `inward_entries`.
+- Login cards compacted to fit screen without scrolling.
+- Week: Monday → Saturday, Indian FY April–March.
+
+### 14.2 Sidebar / Navigation
+- Header tabs removed. Sidebar: Dashboard → Ledger → Inward → Outward → **Support & Help** → Admin Control Panel.
+- Download + Contacts merged into one **Support & Help** menu directly above Admin Control Panel.
+- Ledger + sub-menus (Create / Edit-Alter / Delete) admin-only. Inward + Outward admin + employee.
+
+### 14.3 Ledger & Inward Cards
+- Ledger Create: compact card, top-left green badge title with small plus icon, **Type** as inline chips (Cotton / **Roto** / PC).
+- Type spelling corrected to **Roto** in UI; server normalizes to stored `Roti` for DB CHECK compatibility.
+- Inward: compact card, same badge-style header as Ledger Create, top spacing reduced.
+- All searchable dropdowns, bale boxes and save flows unchanged.
+
+### 14.4 Inward Badge Final Additions
+- Stamp seal: rectangle, red ink-pad colour, right-edge pivot 16° rotation, fine ink-spread speckles, lower border raised.
+- Terms & Conditions in bottom-left (7 conditions incl. godown charge for >10 days late dispatch).
+- Real handwritten JPG signature (`client/signature.jpg`) between firm placeholder and Authorised Signatory.
+- Quality line shows Type + Quality (e.g. `Roto 62 x 42`).
+- Full-width borderless dark-green footer with white text.
+
+### 14.5 APK / Cloud
+- Capacitor Android project + native `PackingOrbitNative.shareImageToWhatsApp` bridge → badge PNG goes directly to the registered customer's WhatsApp chat (`jid`), no contact search.
+- GitHub Actions `.github/workflows/build-apk.yml` builds signed debug APK and publishes direct release link on `v*` tags.
+- APK runs in local-assets mode; API calls routed to phone server `http://127.0.0.1:3000` via native fetch wrapper.
+- Latest release: `https://github.com/siliconautogpt/-packing-orbit/releases/download/v0.51.0/app-debug.apk`

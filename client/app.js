@@ -862,6 +862,15 @@ function initSidebarDrawer() {
   });
   if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
   if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+  // Tap/click ANYWHERE outside the sidebar (right-side empty area) closes it
+  document.addEventListener('pointerdown', (e) => {
+    const sidebarEl = document.getElementById('sidebar');
+    if (!sidebarEl || !sidebarEl.classList.contains('open')) return;
+    if (sidebarEl.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('#menuToggleBtn')) return;
+    closeSidebar();
+  }, true);
 }
 
 function openSidebar() {
