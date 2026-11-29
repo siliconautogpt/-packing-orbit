@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.64.1` (Customer Firm Binding Fix)
+- **Current Version:** `v0.65.0` (Admin Panel Delete + Create Hub Re-create)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,43 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 22:37:32 IST] - v0.65.0
+- **Session:** Admin Panel Delete + Re-create Flow.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya: **delete Admin Control Panel se, naya creation Create hub se** (v0.61.0 ka single-creation rule qayam).
+  - Naye server endpoints: `POST /api/admin/employees/delete` aur `POST /api/admin/customers/delete` (customer firm-scoped) — delete ke saath auth_sessions bhi hatate hain.
+  - Admin panel ki Labour/Customer tables me **Delete** button add (confirm dialog ke saath). Suspend/Activate aur Edit waise hi.
+  - Message me re-create ka rasta bataya jata hai: "Create hub → New Labour / New Customer".
+  - Verify: test employee add→delete ✅, test customer register→delete ✅, DB phir se clean (users 1, firms 1).
+  - Rule **Section 15.18** me mandatory record.
+  - Cache-busted `style.css?v=125` / `app.js?v=125`; DB version `v0.65.0`.
+  - Bumped version to `v0.65.0`.
+
+### [2026-11-29 22:28:10 IST] - v0.64.3
+- **Session:** Role Fields Locked — Same As It Is.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya ki **Admin / Employee / Customer / Subscriber** ke DB fields **same as it is** rahenge (DB requirements ke liye zaroori hain).
+  - Backup (`packing_orbit_before_full_wipe_20261129_222141.db`) se current DB ka **poora schema compare** kiya — saare 12 tables ke columns identical, **koi field change nahi**.
+  - `users` table ke role fields: `id, identifier, full_name, role, password_hash, party_name, is_active, created_at, firm_id` — waise hi.
+  - Ye policy **Section 15.17** me mandatory record kiya.
+  - Koi code/CSS/JS change nahi — cache `v124` same; APK rebuild zaroori nahi.
+  - Bumped version to `v0.64.3`.
+
+### [2026-11-29 22:22:39 IST] - v0.64.2
+- **Session:** Poora Database Wipe + Fresh Seed.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki confirmation ke baad **poora DB wipe** kiya (server band karke): saare 12 tables ke entries delete, sqlite_sequence reset.
+  - Backup pehle le liya: `database/backups/packing_orbit_before_full_wipe_20261129_222141.db`.
+  - **Fresh seed** kiya: sirf `admin` / `admin123` (Owner Admin, id 1) + Owner firm `Hans Packing Firm` (lifetime, free, active, brand locked, license key preserved) + `system_info` (Packing Orbit, v0.64.2) + `nav_menus` (dashboard).
+  - Unique indexes (`idx_inward_entries_inward_no`, `idx_inward_bales_inward_bale`) intact rahe.
+  - Server restart + verify: login **SUCCESS**, active firms = Hans Packing Firm, `/api/info` = v0.64.2.
+  - Verification se bani login_logs/auth_sessions bhi hata dii — DB ab bilkul clean hai.
+  - Koi CSS/JS change nahi — cache `v124` same; APK rebuild zaroori nahi.
+  - Bumped version to `v0.64.2`.
+
 ### [2026-11-29 21:42:01 IST] - v0.64.1
 - **Session:** Fix — New Customer Register "Active License Firm Nahi Mila".
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +380,7 @@ Packing Orbit/
   - Fix: nayi `prepareCustomerRegistrationFirm()` helper — logged-in firm (`currentUser.firmId/firmName`) ko resolve karke "Licensed Firm" field me dikhata hai aur `registerCustomerFirmId` set karta hai; fallback `/api/firms/active`.
   - `openCreateTarget('customer')` ab is helper ko await karke modal kholta hai; submit par bhi last-resort guard.
   - Verify: active firm API → Hans Packing Firm (id 1); test customer register successful (test user cleanup kar diya).
-  - Cache-busted `style.css?v=124` / `app.js?v=124`; DB version `v0.64.1`.
+  - Cache-busted `style.css?v=125` / `app.js?v=125`; DB version `v0.65.0`.
   - Bumped version to `v0.64.1`.
 
 ### [2026-11-29 21:26:36 IST] - v0.64.0
@@ -2343,7 +2380,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.64.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.65.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2496,3 +2533,34 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - `prepareCustomerRegistrationFirm()` se firm resolve hoti hai: `currentUser.firmId/firmName` → `/api/firms/active` fallback.
 - Create hub se `openCreateTarget('customer')` modal opening se **pehle** ye helper await karta hai; submit par bhi guard hai ki `firmId` kabhi null na jaye.
 - Koi bhi naya customer-creation entry point add kare to ye helper zaroor call karein, warna "Active license firm nahi mila" error aayega.
+
+### 15.16 MANDATORY — Database Full Wipe / Fresh Seed Procedure (v0.64.2)
+- Kabhi bhi poora DB clear karne se **pehle backup** lein: `database/backups/packing_orbit_before_full_wipe_<timestamp>.db`.
+- Server **band** karke wipe karein, phir fresh seed karein, phir server restart karein.
+- Wipe order (children first): `inward_bales, inward_entries, ledger_records, ledger_entries, login_logs, auth_sessions, transports, firm_settings, users, firms, nav_menus, system_info` + `sqlite_sequence` reset.
+- **Fresh seed required** (auto-seed nahi hai — agar seed na kiya to koi login nahi kar payega):
+  1. `users` → `admin` / `admin123`, role `admin`, `is_active=1`, `firm_id=NULL`.
+  2. `firms` → Owner ki `Hans Packing Firm`, `license_type='lifetime'`, `license_fee=0`, `amc_fee=0`, `status='active'`, `brand_locked=1`, `brand_name='Packing Orbit'`, `created_by=1`.
+  3. `system_info` → app name `Packing Orbit`, current version, industry `Malegaon Powerloom Textile Industry`.
+  4. `nav_menus` → `dashboard`.
+  5. Unique indexes dobara check karein (CREATE UNIQUE INDEX IF NOT EXISTS db.js me already hai).
+- Seed ke baad verify: `POST /api/auth/login` (`admin`/`admin123`, `firmId=1`) SUCCESS hona chahiye.
+
+### 15.17 MANDATORY — Role Fields Locked (v0.64.3)
+- **Admin / Employee / Customer / Subscriber** ke DB fields **same as it is** rakhe jaate hain — inka DB me requirement hai, isliye koi column rename/remove/add NA karein.
+- `users` table sab roles ke liye common hai, fields (exact order):
+  `id, identifier, full_name, role, password_hash, party_name, is_active, created_at, firm_id`.
+- Role values: `admin`, `employee`, `customer`. **Subscriber** ka apna alag data table nahi — wo login tab/license purchase flow hai (Sirf license kharidna, app data login nahi).
+- Firm-scoped data ke liye `users.firm_id` oracle hai; customer hamesha apni firm se bind.
+- Kabhi DB wipe/clean karein to schema untouched chhodna hai — sirf rows clear karein, phir fresh seed (Section 15.16).
+
+### 15.18 MANDATORY — Delete From Admin Panel, Create From Hub (v0.65.0)
+- **Delete** sirf **Admin Control Panel** se: Labour table me `Delete`, Customer table me `Delete` (dono confirm dialog ke saath).
+- **Re-create** sirf **Create hub** se: `New Labour`, `New Customer` (v0.61.0 single-creation rule).
+- Suspend/Activate (`toggle-status`) aur Customer `Edit` bhi Admin panel me hi rahte hain — ye permanent delete se alag hain.
+- Server rules:
+  - `POST /api/admin/employees/delete` → `{ employeeId }`, admin-only, `role='employee'` hi delete.
+  - `POST /api/admin/customers/delete` → `{ customerId, firmId }`, admin-only, **firm-scoped** (doosri firm ka customer delete nahi ho sakta).
+  - Dono delete ke saath `auth_sessions` bhi hatate hain (session turant invalid).
+- Delete message me hamesha batayein ki naya account Create hub se banana hai.
+- Admin (owner) account ka apna delete nahi hai — wipe/seed ke liye Section 15.16 follow karein.

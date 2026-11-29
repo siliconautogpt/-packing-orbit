@@ -384,7 +384,8 @@ async function loadAdminCustomerList() {
         <td>${escapeHtml(c.firm_name || '—')}</td>
         <td><strong>${escapeHtml(c.pin)}</strong></td>
         <td><span class="status-tag ${c.is_active ? 'status-active' : 'status-inactive'}">${c.is_active ? 'Active' : 'Inactive'}</span></td>
-        <td><button class="btn-action-reinstate" onclick="openCustomerEdit(${c.id})">Edit</button></td>
+        <td><button class="btn-action-reinstate" onclick="openCustomerEdit(${c.id})">Edit</button>
+            <button class="btn-action-remove" onclick="deleteCustomer(${c.id}, ${JSON.stringify(String(c.identifier || ''))})">Delete</button></td>
       `;
       tbody.appendChild(tr);
     });
@@ -3227,6 +3228,7 @@ async function loadAdminLabourList() {
                   Re-activate
                 </button>
               `}
+              <button class="btn-action-remove" onclick="deleteLabour(${labour.id}, ${JSON.stringify(String(labour.full_name || ''))})">Delete</button>
             </td>
           `;
           tbody.appendChild(tr);
@@ -3257,6 +3259,49 @@ window.toggleLabourStatus = async function(employeeId, newStatus) {
     } else {
       alert(result.message || 'Operation failed');
     }
+  } catch (err) {
+    alert('Server error: ' + err.message);
+  }
+};
+
+// Permanently delete an employee from Admin panel. Re-create only via Create hub.
+window.deleteLabour = async function(employeeId, fullName) {
+  if (!confirm(`"${fullName}" ko permanently delete karna hai?\n\nYe sirf record hatayega. Naya labour Create hub → New Labour se banayein.`)) return;
+  const token = sessionStorage.getItem('packing_orbit_session');
+  if (!token) return;
+
+  try {
+    const res = await fetch('/api/admin/employees/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ employeeId })
+    });
+    const result = await res.json();
+    alert(result.message || (result.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
+    if (result.success) loadAdminLabourList();
+  } catch (err) {
+    alert('Server error: ' + err.message);
+  }
+};
+
+// Permanently delete a firm customer from Admin panel. Re-create only via Create hub.
+window.deleteCustomer = async function(customerId, identifier) {
+  if (!confirm(`Customer "${identifier}" ko permanently delete karna hai?\n\nIs customer ka PIN aur login band ho jayega. Naya customer Create hub → New Customer se register karein.`)) return;
+  const token = sessionStorage.getItem('packing_orbit_session');
+  if (!token) return;
+
+  const firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : (firmCache[0] ? firmCache[0].id : null);
+  if (!firmId) { alert('Pehle firm select karein / login karein.'); return; }
+
+  try {
+    const res = await fetch('/api/admin/customers/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ customerId, firmId })
+    });
+    const result = await res.json();
+    alert(result.message || (result.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
+    if (result.success) loadAdminCustomerList();
   } catch (err) {
     alert('Server error: ' + err.message);
   }

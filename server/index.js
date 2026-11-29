@@ -535,6 +535,87 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: ADMIN ONLY - Permanently delete an employee (re-create via Create hub) ---
+  if (pathname === '/api/admin/employees/delete' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+        return;
+      }
+
+      const { employeeId } = await parseJsonBody(req);
+      const id = parseInt(employeeId, 10);
+      if (!id) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Valid employee ID zaroori hai.' }));
+        return;
+      }
+
+      const target = db.prepare("SELECT id, full_name FROM users WHERE id = ? AND role = 'employee'").get(id);
+      if (!target) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Employee nahi mila.' }));
+        return;
+      }
+
+      db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(id);
+      db.prepare("DELETE FROM users WHERE id = ? AND role = 'employee'").run(id);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Labour "${target.full_name}" permanently delete ho gaya. Ab Create hub → New Labour se naya banayein.`
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
+  // --- API: ADMIN ONLY - Permanently delete a firm customer (firm-scoped) ---
+  if (pathname === '/api/admin/customers/delete' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Only Admins can delete customers.' }));
+        return;
+      }
+
+      const { customerId, firmId } = await parseJsonBody(req);
+      const id = parseInt(customerId, 10);
+      const fid = parseInt(firmId, 10);
+      if (!id || !fid) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer aur Firm ID zaroori hain.' }));
+        return;
+      }
+
+      const target = db.prepare("SELECT id, identifier FROM users WHERE id = ? AND role = 'customer' AND firm_id = ?").get(id, fid);
+      if (!target) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Is firm ka customer nahi mila.' }));
+        return;
+      }
+
+      db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(id);
+      db.prepare("DELETE FROM users WHERE id = ? AND role = 'customer'").run(id);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Customer ${target.identifier} delete ho gaya. Ab Create hub → New Customer se naya register karein.`
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
   // --- API: ADMIN ONLY - Register Firm Customer (banking-style, PIN auto-generated) ---
   if (pathname === '/api/admin/customers/register' && req.method === 'POST') {
     try {
