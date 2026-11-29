@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.64.0` (Universal Origin-Aware Back Buttons)
+- **Current Version:** `v0.64.1` (Customer Firm Binding Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 21:42:01 IST] - v0.64.1
+- **Session:** Fix — New Customer Register "Active License Firm Nahi Mila".
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Wajah: `+ Register Customer` button Admin panel se hata diya gaya tha (v0.61.0), aur Create hub `openCreateTarget('customer')` modal to kholta tha par **`registerCustomerFirmId` set nahi karta tha** — isliye API ko `firmId: null` jata tha.
+  - Fix: nayi `prepareCustomerRegistrationFirm()` helper — logged-in firm (`currentUser.firmId/firmName`) ko resolve karke "Licensed Firm" field me dikhata hai aur `registerCustomerFirmId` set karta hai; fallback `/api/firms/active`.
+  - `openCreateTarget('customer')` ab is helper ko await karke modal kholta hai; submit par bhi last-resort guard.
+  - Verify: active firm API → Hans Packing Firm (id 1); test customer register successful (test user cleanup kar diya).
+  - Cache-busted `style.css?v=124` / `app.js?v=124`; DB version `v0.64.1`.
+  - Bumped version to `v0.64.1`.
+
 ### [2026-11-29 21:26:36 IST] - v0.64.0
 - **Session:** Universal Origin-Aware Card Back Buttons.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +357,7 @@ Packing Orbit/
   - `installCardBackButtons()` har `switchTab()` par + DOMContentLoaded par chalta hai — naye cards par bhi automatically back buttons milenge.
   - CSS: `.card-back-btn`, `.card-back-top` (absolute top-right), `.card-back-bottom` (bottom-left).
   - Naya card add karne par koi extra back button code likhne ki zarurat nahi.
-  - Cache-busted `style.css?v=123` / `app.js?v=123`; DB version `v0.64.0`.
+  - Cache-busted `style.css?v=124` / `app.js?v=124`; DB version `v0.64.1`.
   - Bumped version to `v0.64.0`.
 
 ### [2026-11-29 21:12:58 IST] - v0.63.1
@@ -2332,7 +2343,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.64.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.64.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2479,3 +2490,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - `installCardBackButtons()` har `switchTab()` par + DOMContentLoaded par chalta hai aur purane hardcoded back buttons hata deta hai.
 - **Naya card** add karne par ye system automatically lagoo hota hai — alag se back button code NA likhein.
 - Ye rule mandatory hai; koi bhi naya page/card is format ka follow karega.
+
+### 15.15 MANDATORY — Customer Registration Firm Binding (v0.64.1)
+- Customer hamesha **logged-in admin ki active licensed firm** se linked hota hai — read-only "Licensed Firm" field me wo firm dikhti hai.
+- `prepareCustomerRegistrationFirm()` se firm resolve hoti hai: `currentUser.firmId/firmName` → `/api/firms/active` fallback.
+- Create hub se `openCreateTarget('customer')` modal opening se **pehle** ye helper await karta hai; submit par bhi guard hai ki `firmId` kabhi null na jaye.
+- Koi bhi naya customer-creation entry point add kare to ye helper zaroor call karein, warna "Active license firm nahi mila" error aayega.

@@ -11,6 +11,9 @@ window.fetch = function (input, init) {
 let currentUser = null;
 let selectedFinancialYear = null;
 let firmCache = [];
+// Firm attached to the customer currently being registered (resolved from logged-in firm)
+let registerCustomerFirmId = null;
+let activeFirmsCache = [];
 let firmBrandCache = 'Packing Orbit';
 let selectedFirmId = null;
 let ledgerCustomers = [];
@@ -264,7 +267,7 @@ function openPricingCreateFirm() {
 }
 
 // Universal Create hub — every creation action starts here
-function openCreateTarget(target) {
+async function openCreateTarget(target) {
   const pageTargets = ['ledgerCreate', 'inward', 'outward'];
   if (pageTargets.includes(target)) {
     switchTab(target);
@@ -280,7 +283,36 @@ function openCreateTarget(target) {
   if (!modal) return;
   const form = modal.querySelector('form');
   if (form) form.reset();
+
+  // Customer registration must know which licensed firm to link — resolve it here
+  // (the old Admin-panel "+ Register Customer" button was removed in v0.61.0).
+  if (target === 'customer') await prepareCustomerRegistrationFirm();
+
   modal.classList.add('open');
+}
+
+// Resolve and display the logged-in firm for customer registration.
+// Fallback order: logged-in firm -> active firms list.
+async function prepareCustomerRegistrationFirm() {
+  let firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : null;
+  let firmName = (currentUser && currentUser.firmName) ? currentUser.firmName : null;
+
+  try {
+    const res = await fetch('/api/firms/active');
+    const result = await res.json();
+    if (result.success && Array.isArray(result.data)) activeFirmsCache = result.data;
+  } catch (err) { /* offline — use cache */ }
+
+  if (!firmId && activeFirmsCache.length) firmId = activeFirmsCache[0].id;
+  if (!firmName) {
+    const match = activeFirmsCache.find((f) => f.id === firmId);
+    if (match) firmName = match.firm_name || match.firmName;
+  }
+
+  registerCustomerFirmId = firmId || null;
+  const firmEl = document.getElementById('customerFirmName');
+  if (firmEl) firmEl.textContent = firmName || (firmId ? 'Firm #' + firmId : '—');
+  return registerCustomerFirmId;
 }
 
 // ===== ADMIN CONTROL PANEL (all admin cards in one place) =====
@@ -2787,19 +2819,13 @@ function initAdminFeatures() {
   const registerCustomerCancelBtn = document.getElementById('registerCustomerCancelBtn');
   const registerCustomerForm = document.getElementById('registerCustomerForm');
   const customerErrorMsg = document.getElementById('customerErrorMsg');
-  let registerCustomerFirmId = null;
 
   const closeRegisterCustomerModal = () => { if (registerCustomerModal) registerCustomerModal.classList.remove('open'); };
 
+  // Kept for any legacy shortcut; Create hub uses openCreateTarget() instead.
   if (registerCustomerBtn && registerCustomerModal) {
-    registerCustomerBtn.addEventListener('click', () => {
-      registerCustomerFirmId = (currentUser && currentUser.firmId) ? currentUser.firmId : (firmCache[0] ? firmCache[0].id : null);
-      const firmEl = document.getElementById('customerFirmName');
-      if (firmEl) {
-        firmEl.textContent = (currentUser && currentUser.firmName)
-          ? currentUser.firmName
-          : (firmCache[0] ? (firmCache[0].firm_name || firmCache[0].firmName) : '—');
-      }
+    registerCustomerBtn.addEventListener('click', async () => {
+      await prepareCustomerRegistrationFirm();
       if (registerCustomerForm) registerCustomerForm.reset();
       if (customerErrorMsg) customerErrorMsg.style.display = 'none';
       registerCustomerModal.classList.add('open');
@@ -2824,6 +2850,16 @@ function initAdminFeatures() {
       const partyName = document.getElementById('customerPartyName').value.trim();
       if (!/^\d{10}$/.test(mobile)) {
         if (errBox) { errBox.textContent = 'Valid 10-digit mobile number daalein.'; errBox.style.display = 'block'; }
+        return;
+      }
+
+      // Last-resort guard: firm must be resolved before hitting the API
+      if (!registerCustomerFirmId) await prepareCustomerRegistrationFirm();
+      if (!registerCustomerFirmId) {
+        if (errBox) {
+          errBox.textContent = 'Active licensed firm nahi mila. Pehle Subscription se firm license banayein ya dobara login karein.';
+          errBox.style.display = 'block';
+        }
         return;
       }
 
