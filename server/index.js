@@ -603,7 +603,8 @@ const server = http.createServer(async (req, res) => {
       const customerId = parseInt(body.customerId, 10);
       const customerCode = String(body.customerCode || '').trim();
       const token = String(body.token || '').trim();
-      const type = String(body.type || '').trim();
+      let type = String(body.type || '').trim();
+      if (type === 'Roto') type = 'Roti'; // UI spelling 'Roto', stored value kept for DB CHECK
       const quality = String(body.quality || '').trim();
       const takhaBales = parseInt(body.takhaBales, 10);
       const firmId = parseInt(body.firmId, 10);
@@ -615,7 +616,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (!['Cotton', 'Roti', 'PC'].includes(type)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Type sirf Cotton, Roti ya PC ho sakta hai.' }));
+        res.end(JSON.stringify({ success: false, message: 'Type sirf Cotton, Roto ya PC ho sakta hai.' }));
         return;
       }
 
@@ -709,7 +710,8 @@ const server = http.createServer(async (req, res) => {
       const customerId = parseInt(body.customerId, 10);
       const customerCode = String(body.customerCode || '').trim();
       const token = String(body.token || '').trim();
-      const type = String(body.type || '').trim();
+      let type = String(body.type || '').trim();
+      if (type === 'Roto') type = 'Roti'; // UI spelling 'Roto', stored value kept for DB CHECK
       const quality = String(body.quality || '').trim();
       const takhaBales = parseInt(body.takhaBales, 10);
 
@@ -720,7 +722,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (!['Cotton', 'Roti', 'PC'].includes(type)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Type sirf Cotton, Roti ya PC ho sakta hai.' }));
+        res.end(JSON.stringify({ success: false, message: 'Type sirf Cotton, Roto ya PC ho sakta hai.' }));
         return;
       }
 
@@ -1069,7 +1071,8 @@ const server = http.createServer(async (req, res) => {
       const customerId = parseInt(body.customerId, 10);
       const customerCode = String(body.customerCode || '').trim();
       const token = String(body.token || '').trim();
-      const type = String(body.type || '').trim();
+      let type = String(body.type || '').trim();
+      if (type === 'Roto') type = 'Roti'; // UI spelling 'Roto', stored value kept for DB CHECK
       const quality = String(body.quality || '').trim();
       const baleList = Array.isArray(body.baleNumbers)
         ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean)

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.48.0` (Ledger Badge Title + Inline Type)
+- **Current Version:** `v0.49.0` (Type Spelling — Roto)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -317,10 +317,22 @@ Packing Orbit/
 | `v0.46.0` | **Completed** | Download + Contacts merged into Support & Help above Admin Control Panel, CSS/JS v104 | 2026-11-29 |
 | `v0.47.0` | **Completed** | Compact Ledger Create card — reduced padding/gaps/heights to fit screen, CSS/JS v105 | 2026-11-29 |
 | `v0.48.0` | **Completed** | Ledger Create top-left badge, small plus icon, inline Type chips, CSS/JS v106 | 2026-11-29 |
+| `v0.49.0` | **Completed** | Type spelling Roti -> Roto (UI), server normalization for DB compatibility, CSS/JS v107 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 12:05:21 IST] - v0.49.0
+- **Session:** Type Spelling — Roto.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Type field me **"Roti"** ki jagah **"Roto"** spelling (Ledger Create chip, Edit dropdown, error messages).
+  - DB check constraint `('Cotton','Roti','PC')` ke karan stored value `Roti` hi rakha gaya; server par `Roto` ko `Roti` me normalize kiya jata hai (create/update/inward teeno endpoints).
+  - Inward badge me Quality line me type `Roto` dikhta hai (`Roto 62 x 42`).
+  - Cache-busted `style.css?v=107` / `app.js?v=107`; package.json `0.49.0`.
+  - Updated DB `system_info.version` to `v0.49.0`.
+  - Bumped version to `v0.49.0`.
 
 ### [2026-11-29 11:43:45 IST] - v0.48.0
 - **Session:** Ledger Create — Badge Title, Small Plus, Inline Type.

@@ -1978,7 +1978,7 @@ function buildInwardBadgeCanvas(e) {
     ['Mobile', e.mobile],
     ['Customer Code', e.customer_code],
     ['Token', e.token],
-    ['Quality', `${e.type || ''} ${e.quality || ''}`.trim()]
+    ['Quality', `${e.type === 'Roti' ? 'Roto' : (e.type || '')} ${e.quality || ''}`.trim()]
   ];
 
   let y = 368;
