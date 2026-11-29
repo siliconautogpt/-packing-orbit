@@ -109,6 +109,7 @@ function switchTab(tab) {
     ledger: 'ledgerPage',
     inward: 'inwardPage',
     outward: 'outwardPage',
+    create: 'universalCreatePage',
     ledgerCreate: 'ledgerCreatePage',
     ledgerEdit: 'ledgerEditPage',
     ledgerDelete: 'ledgerDeletePage',
@@ -117,7 +118,7 @@ function switchTab(tab) {
     contacts: 'contactsPage'
   };
 
-  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -164,6 +165,27 @@ function closePricingPage() {
   switchTab('home');
 }
 
+// Universal Create hub — every creation action starts here
+function openCreateTarget(target) {
+  const pageTargets = ['ledgerCreate', 'inward', 'outward'];
+  if (pageTargets.includes(target)) {
+    switchTab(target);
+    return;
+  }
+
+  const modalIds = {
+    customer: 'registerCustomerModal',
+    labour: 'addLabourModal',
+    transport: 'addTransportModal',
+    firm: 'createFirmModal'
+  };
+  const modal = document.getElementById(modalIds[target]);
+  if (!modal) return;
+  const form = modal.querySelector('form');
+  if (form) form.reset();
+  modal.classList.add('open');
+}
+
 // ===== ADMIN CONTROL PANEL (all admin cards in one place) =====
 function openAdminControlPanel() {
   if (!currentUser || currentUser.role !== 'admin') return;
@@ -171,7 +193,7 @@ function openAdminControlPanel() {
   const dashboard = document.getElementById('protectedDashboard');
   const panel = document.getElementById('adminControlPanelPage');
   // Pehle saare doosre pages chhupayein — warna Support & Help jaise pages overlap kar jate hain
-  ['authGateContainer', 'adminControlPanelPage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage',
+  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage',
    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
@@ -709,10 +731,15 @@ function syncLedgerNavItem() {
       </svg>
     </a>
     <ul class="nav-sublist">
+      <li class="nav-subitem" data-sub-menu="create">
+        <a href="#create" class="nav-link">
+          <span class="nav-label">Create</span>
+        </a>
+      </li>
       <li class="nav-subitem" data-sub-menu="ledgerCreate">
         <a href="#ledger-create" class="nav-link">
-          <span class="nav-label">Create</span>
-            </a>
+          <span class="nav-label">Ledger Entry</span>
+        </a>
       </li>
       <li class="nav-subitem" data-sub-menu="ledgerEdit">
         <a href="#ledger-edit" class="nav-link">
@@ -2237,7 +2264,7 @@ function renderAppUI(user) {
   const headerTabs = document.getElementById('headerTabs');
 
   // Any auth state change should return to the Home tab
-  ['pricingPage', 'ledgerPage', 'ledgerCreatePage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
+  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });

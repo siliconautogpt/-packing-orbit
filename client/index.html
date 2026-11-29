@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=117">
+  <link rel="stylesheet" href="style.css?v=118">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -326,6 +326,32 @@
       </section>
 
       <!-- 2.5.1 LEDGER > CREATE (Admin only) -->
+      <!-- UNIVERSAL CREATE HUB -->
+      <section class="info-page" id="universalCreatePage" style="display: none;">
+        <div class="info-page-card ledger-create-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Create</span>
+            <span class="ledger-plus-icon">
+              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </span>
+          </div>
+          <p class="info-page-sub">Poori application mein kisi bhi cheez ki creation yahan se karein.</p>
+
+          <div class="create-hub-grid">
+            <button type="button" class="create-hub-tile" onclick="openCreateTarget('ledgerCreate')">Ledger Entry</button>
+            <button type="button" class="create-hub-tile" onclick="openCreateTarget('customer')">Customer</button>
+            <button type="button" class="create-hub-tile" onclick="openCreateTarget('inward')">Inward</button>
+            <button type="button" class="create-hub-tile" onclick="openCreateTarget('outward')">Outward</button>
+            <button type="button" class="create-hub-tile admin-only-tile" onclick="openCreateTarget('labour')">Labour</button>
+            <button type="button" class="create-hub-tile admin-only-tile" onclick="openCreateTarget('transport')">Transport</button>
+            <button type="button" class="create-hub-tile admin-only-tile" onclick="openCreateTarget('firm')">Firm / License</button>
+          </div>
+        </div>
+      </section>
+
       <section class="info-page" id="ledgerCreatePage" style="display: none;">
         <div class="info-page-card ledger-create-card">
           <div class="ledger-card-top">
@@ -1198,6 +1224,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=117"></script>
+  <script src="app.js?v=118"></script>
 </body>
 </html>

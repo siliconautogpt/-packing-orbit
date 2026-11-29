@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.59.0` (Per-Menu Accent Bar Colours)
+- **Current Version:** `v0.60.0` (Universal Create Hub)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -171,7 +171,7 @@ Packing Orbit/
    37. **Feature (v0.12.0):** Customer Registration — admin-only `/api/customers/register` (with firm binding), new `/api/admin/customers` list, Admin UI **+ Register Customer** modal + customer list inside Firm & License Management card. Cache-busted `style.css?v=21` / `app.js?v=21`; DB version `v0.12.0`.
    38. **Feature/Polish (v0.13.0 - v0.29.0):** Ledger Create/Edit/Delete + child-record checks; Inward module (searchable dropdowns, bale boxes, DD-MM-YYYY date, auto serial Inward No., Total Takha, WhatsApp direct-share via APK native bridge); Inward/Outward placeholders; Transportation Details (Add Transport); Firm Customer Edit/Alter; Inward Badge final design (638x1011 300 DPI, dark-green header + full-width footer, black QR, hollow bale boxes, cyan Bales + green Total Takha, real JPG signature, 7-point Terms & Conditions). Cache-busted style.css?v=77 / app.js?v=77; DB version v0.29.0.
    39. **Feature/Polish (v0.30.0 - v0.51.0):** Login redesign (role tabs, FY/Week real fields, Subscriptions, compact cards), sidebar rebuild (Support & Help), Ledger/Inward badge-style compact cards, Roto spelling, rectangle ink stamp with tilt and dots, APK native direct WhatsApp share + GitHub build, local-mode API routing. Cache-busted style.css?v=109 / app.js?v=109; DB version v0.51.0.
-   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=117 / app.js?v=117; DB version v0.59.0.
+   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=118 / app.js?v=118; DB version v0.60.0.
 - **Exact Resume Point:** Phase 5 - Malegaon Grey Cloth Taka Entry & Bale Packing Workflow.
 
 ---
@@ -334,6 +334,19 @@ Packing Orbit/
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 18:27:04 IST] - v0.60.0
+- **Session:** Universal Create Hub.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger → **Create** ko universal creation hub banaya — poori application ki saari creations yahan se.
+  - Hub tiles: Ledger Entry, Customer, Inward, Outward, Labour, Transport, Firm/License.
+  - Ledger ke under alag **Ledger Entry** sub-item add (purana ledger form ab bhi accessible).
+  - `openCreateTarget()` helper: page targets → `switchTab()`, modal targets → modal open + reset.
+  - Nayi creation feature add karne par hub me tile add karna mandatory — Section 15.10 me record.
+  - Cache-busted `style.css?v=118` / `app.js?v=118`; package.json `0.60.0`.
+  - Updated DB `system_info.version` to `v0.60.0`.
+  - Bumped version to `v0.60.0`.
 
 ### [2026-11-29 17:49:50 IST] - v0.59.0
 - **Session:** Per-Menu Sidebar Accent Bar Colours.
@@ -2248,7 +2261,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.59.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.60.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2354,3 +2367,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Non-active items par `border-left: 3px solid transparent` — active hone par layout shift nahi.
 - Ye colour coding **mandatory** hai; koi nayi menu add kare to uska apna alag colour choose karke is table me record karein.
 - Sirf colour badla gaya hai — toggle behaviour, permissions aur navigation waise hi (Section 15.3).
+
+### 15.10 Universal Create Hub (v0.60.0)
+- **Ledger → Create** ab global creation hub hai — poori application mein koi bhi creation isi se hoti hai.
+- Hub tiles: **Ledger Entry, Customer, Inward, Outward, Labour, Transport, Firm/License**.
+- Ledger ke under alag **"Ledger Entry"** sub-item se bhi ledger form khulta hai (backward compatibility).
+- `openCreateTarget(target)` page targets ke liye `switchTab()`, modal targets ke liye modal open karta hai.
+- Labour / Transport / Firm tiles admin-only (purple tint); baaki roles ke liye available.
+- Nayi creation features add karein to hub me naya tile add karna mandatory hai.
