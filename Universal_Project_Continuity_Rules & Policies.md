@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.65.0` (Admin Panel Delete + Create Hub Re-create)
+- **Current Version:** `v0.66.0` (Create Hub Tiles = Groups)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,31 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 23:04:56 IST] - v0.66.0
+- **Session:** Create Hub Tiles = Accounting-Style Groups.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne concept define kiya: jis tarah accounting me **Group** hota hai (Sundry Creditors, Sundry Debtors, Bank, Cash In Hand, Direct/Indirect Expenses, Incomes, Loans, Assets...), waise hi **Create hub ke tiles hamare custom app ke Groups hain**.
+  - Current Groups: **Customer, Labour, Transport** (tiles: New Customer, New Labour, New Transport).
+  - Create hub subtitle me **"Groups"** label dikhaya gaya; tile labels/permissions waise hi (Labour/Transport admin-only).
+  - Rule: naye Groups **sirf user ki explicit instruction par** add karne hain — khud se naye group NA banayein.
+  - Ye model **Section 15.20** me mandatory record kiya.
+  - Cache-busted `style.css?v=126` / `app.js?v=126`; DB version `v0.66.0`.
+  - Bumped version to `v0.66.0`.
+
+### [2026-11-29 22:47:10 IST] - v0.65.1
+- **Session:** Data/Values Clear — UI Placeholders Retained.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya: **sirf data/values clear**, saare working cards/UI aur empty-state placeholders waise hi rahein.
+  - DB se `login_logs` (1) aur `auth_sessions` (1) clear kiye — baaki sab transactional tables pehle se 0 thin.
+  - **Seed intact** rakha: `admin` (id 1) + `Hans Packing Firm` (id 1) — login kaam karta rahe.
+  - Form fields me koi persistent value nahi thi (modals `form.reset()` karte hain) — browser me sirf `sessionStorage` auth token hai, jo ab invalid ho gaya (dobara login karna hoga).
+  - Verify: saare UI pages/cards served HTML me maujood (pricing, ledger, inward, outward, admin, create hub, modals).
+  - Koi CSS/JS change nahi — cache `v125` same; APK rebuild zaroori nahi.
+  - DB version `v0.65.1`.
+  - Bumped version to `v0.65.1`.
+
 ### [2026-11-29 22:37:32 IST] - v0.65.0
 - **Session:** Admin Panel Delete + Re-create Flow.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +370,7 @@ Packing Orbit/
   - Message me re-create ka rasta bataya jata hai: "Create hub → New Labour / New Customer".
   - Verify: test employee add→delete ✅, test customer register→delete ✅, DB phir se clean (users 1, firms 1).
   - Rule **Section 15.18** me mandatory record.
-  - Cache-busted `style.css?v=125` / `app.js?v=125`; DB version `v0.65.0`.
+  - Cache-busted `style.css?v=126` / `app.js?v=126`; DB version `v0.66.0`.
   - Bumped version to `v0.65.0`.
 
 ### [2026-11-29 22:28:10 IST] - v0.64.3
@@ -2380,7 +2405,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.65.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.66.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2564,3 +2589,22 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   - Dono delete ke saath `auth_sessions` bhi hatate hain (session turant invalid).
 - Delete message me hamesha batayein ki naya account Create hub se banana hai.
 - Admin (owner) account ka apna delete nahi hai — wipe/seed ke liye Section 15.16 follow karein.
+
+### 15.19 MANDATORY — Data Clear Keeps UI Shell (v0.65.1)
+- Jab bhi "sab data clear karo" kaha jaye: **sirf rows/values clear** karein, **UI cards, pages, fields aur empty-state placeholders hatayein nahi**.
+- Hamesha **seed intact** rakhein: `admin` user + owner firm — warna login band ho jata hai (Section 15.16).
+- Clear hone wale tables: `login_logs`, `auth_sessions`, `inward_bales`, `inward_entries`, `ledger_records`, `ledger_entries`, `transports`, `firm_settings` (plus users/firms sirf tab jab full wipe + reseed chahiye).
+- Form fields persistent nahi hote — modals `form.reset()` karte hain; browser me sirf `sessionStorage` auth token hota hai (clear karne par dobara login hoga).
+- Verify karte waqt dhyan dein ki verification se naya login_log/session ban jata hai — usse bhi hata dena taaki DB clean rahe.
+
+### 15.20 MANDATORY — Create Hub Tiles = Application Groups (v0.66.0)
+- Accounting software ki tarah is app me bhi **Group** ka concept hai — lekin ye **hamare custom application ke according** hain (standard accounting groups jaise Sundry Creditors/Debtors, Bank, Cash, Expenses, Incomes, Loans, Assets se **milte-julte**, par unki jagah hamare apne groups).
+- **Create hub (Ledger → Create) ke tiles hi Groups hain.**
+- **Current Groups (final for now):**
+  1. **Customer** — tile `New Customer` → customer register (PIN auto-generate, firm-bound).
+  2. **Labour** — tile `New Labour` (admin-only) → packing labour/employee.
+  3. **Transport** — tile `New Transport` (admin-only) → transporter for Outward.
+- Group ka matlab: ye **master category** hain jinke andar entries/ledgers banate hain. Future me Ledger/Voucher development in groups ko reference karegi.
+- **Naya Group sirf tab add karein jab user khud batayein** — khud se standard accounting groups (Bank, Cash, Suspense, etc.) add NA karein.
+- Naya Group add karne ka tarika: Create hub me naya tile + `openCreateTarget()` mapping (agar modal ho) + is section ki list update + DB fields (Section 15.17) touch NA karein.
+- Platform-wide naming: UI me word **"Groups"** Create hub par dikhta hai; tile labels `New <Group>` format me rehte hain.
