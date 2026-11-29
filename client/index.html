@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=127">
+  <link rel="stylesheet" href="style.css?v=128">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -317,523 +317,139 @@
 
       <!-- 2.5 LEDGER PAGE (PLACEHOLDER) -->
       <section class="info-page" id="ledgerPage" style="display: none;">
-        <div class="info-page-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              <line x1="9" y1="7" x2="16" y2="7"></line>
-              <line x1="9" y1="11" x2="16" y2="11"></line>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
           <h2 class="info-page-title">Ledger</h2>
-          <p class="info-page-sub">Firm ka hisaab-kitab, daily entries aur payments ka ledger yahan develop hoga.</p>
-          <button class="btn-secondary info-back-btn" onclick="switchTab('home')">← Back to Home</button>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 2.5.1 LEDGER > CREATE (Admin only) -->
       <!-- UNIVERSAL CREATE HUB -->
       <section class="info-page" id="universalCreatePage" style="display: none;">
-        <div class="info-page-card ledger-create-card">
+        <div class="info-page-card placeholder-card">
           <div class="ledger-card-top">
-            <span class="ledger-card-badge">Create</span>
-            <span class="ledger-plus-icon">
-              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </span>
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
-          <p class="info-page-sub"><strong>Groups</strong> — Customer · Labour · Transport. Naya entry isi group se banayein.</p>
-
-          <div class="create-hub-grid">
-          </div>
+          <h2 class="info-page-title">Create — Groups</h2>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <section class="info-page" id="ledgerCreatePage" style="display: none;">
-        <div class="info-page-card ledger-create-card">
+        <div class="info-page-card placeholder-card">
           <div class="ledger-card-top">
-            <span class="ledger-card-badge">Ledger — Create</span>
-            <span class="ledger-plus-icon">
-              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </span>
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
-          <p class="info-page-sub">Firm ke registered customer ki nayi ledger entry banayein.</p>
-
-          <form id="ledgerCreateForm" class="ledger-form" autocomplete="off">
-            <div class="form-group">
-              <label class="form-label">Customer (Mobile — Party / Weaver) *</label>
-              <div class="custom-select" id="ledgerCustomerSelect">
-                <div class="custom-select-trigger" id="ledgerCustomerTrigger">
-                  <span class="select-placeholder" id="ledgerCustomerPlaceholder">Customer select karein...</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </div>
-                <div class="custom-select-options ledger-customer-options" id="ledgerCustomerOptions">
-                  <input type="text" id="ledgerCustomerSearch" class="ledger-customer-search" placeholder="Mobile ya party name search..." autocomplete="off">
-                  <div id="ledgerCustomerList"></div>
-                </div>
-              </div>
-              <p class="form-hint" id="ledgerCustomerHint">Sirf is firm ke registered customers dikhte hain.</p>
-            </div>
-
-            <div class="form-group">
-              <label for="ledgerCustomerCode" class="form-label">Customer Code *</label>
-              <input type="text" id="ledgerCustomerCode" class="form-input-plain" placeholder="e.g. CUST-001" maxlength="40" required>
-            </div>
-
-            <div class="form-group">
-              <label for="ledgerToken" class="form-label">Token *</label>
-              <input type="text" id="ledgerToken" class="form-input-plain" placeholder="Token number" maxlength="40" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Type *</label>
-              <div class="ledger-type-options" id="ledgerTypeOptions">
-                <button type="button" class="ledger-type-chip" data-value="Cotton">Cotton</button>
-                <button type="button" class="ledger-type-chip" data-value="Roti">Roto</button>
-                <button type="button" class="ledger-type-chip" data-value="PC">PC</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="ledgerQuality" class="form-label">Quality *</label>
-              <input type="text" id="ledgerQuality" class="form-input-plain" placeholder="e.g. Fine / Medium" maxlength="80" required>
-            </div>
-
-            <div class="form-group">
-              <label for="ledgerTakhaBales" class="form-label">No. of Takha / Bales *</label>
-              <input type="number" id="ledgerTakhaBales" class="form-input-plain" placeholder="e.g. 12" min="1" step="1" required>
-            </div>
-
-            <div class="login-error-msg" id="ledgerErrorMsg"></div>
-
-            <div class="modal-btn-row">
-              <button type="button" class="btn-secondary" onclick="switchTab('ledger')">← Back to Ledger</button>
-              <button type="submit" class="btn-primary">Create Ledger Entry</button>
-            </div>
-          </form>
+          <h2 class="info-page-title">Ledger — Create</h2>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 2.5.2 LEDGER > EDIT / ALTER -->
       <section class="info-page" id="ledgerEditPage" style="display: none;">
-        <div class="info-page-card ledger-list-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
           <h2 class="info-page-title">Ledger — Edit / Alter</h2>
-          <p class="info-page-sub">Firm ki ledger entries dekhein aur edit karein.</p>
-
-          <div id="ledgerEditList" class="table-responsive ledger-list">
-            <p style="color:#9ca3af;">Entries load ho rahi hain...</p>
-          </div>
-
-          <div id="ledgerEditFormWrap" style="display: none; margin-top: 1.25rem;">
-            <h3 class="admin-card-title">Edit Ledger Entry</h3>
-            <form id="ledgerEditForm" class="ledger-form" autocomplete="off">
-              <input type="hidden" id="editLedgerId">
-              <div class="form-group">
-                <label class="form-label">Customer (Mobile — Party / Weaver) *</label>
-                <div class="custom-select" id="editLedgerCustomerSelect">
-                  <div class="custom-select-trigger" id="editLedgerCustomerTrigger">
-                    <span class="select-placeholder" id="editLedgerCustomerPlaceholder">Customer select karein...</span>
-                    <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </div>
-                  <div class="custom-select-options ledger-customer-options" id="editLedgerCustomerOptions">
-                    <input type="text" id="editLedgerCustomerSearch" class="ledger-customer-search" placeholder="Mobile ya party name search..." autocomplete="off">
-                    <div id="editLedgerCustomerList"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="editLedgerCustomerCode" class="form-label">Customer Code *</label>
-                <input type="text" id="editLedgerCustomerCode" class="form-input-plain" maxlength="40" required>
-              </div>
-              <div class="form-group">
-                <label for="editLedgerToken" class="form-label">Token *</label>
-                <input type="text" id="editLedgerToken" class="form-input-plain" maxlength="40" required>
-              </div>
-              <div class="form-group">
-                <label for="editLedgerType" class="form-label">Type *</label>
-                <select id="editLedgerType" class="form-input-plain" required>
-                  <option value="">-- Type select karein --</option>
-                  <option value="Cotton">Cotton</option>
-                  <option value="Roti">Roto</option>
-                  <option value="PC">PC</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="editLedgerQuality" class="form-label">Quality *</label>
-                <input type="text" id="editLedgerQuality" class="form-input-plain" maxlength="80" required>
-              </div>
-              <div class="form-group">
-                <label for="editLedgerTakhaBales" class="form-label">No. of Takha / Bales *</label>
-                <input type="number" id="editLedgerTakhaBales" class="form-input-plain" min="1" step="1" required>
-              </div>
-              <div class="login-error-msg" id="editLedgerErrorMsg"></div>
-              <div class="modal-btn-row">
-                <button type="button" class="btn-secondary" id="editLedgerCancelBtn">Cancel</button>
-                <button type="submit" class="btn-primary">Save Changes</button>
-              </div>
-            </form>
-          </div>
-
-          <button class="btn-secondary info-back-btn" onclick="switchTab('ledger')">← Back to Ledger</button>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 2.5.3 LEDGER > DELETE -->
       <section class="info-page" id="ledgerDeletePage" style="display: none;">
-        <div class="info-page-card ledger-list-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
           <h2 class="info-page-title">Ledger — Delete</h2>
-          <p class="info-page-sub">Firm ki ledger entries dekhein aur delete karein.</p>
-
-          <div id="ledgerDeleteList" class="table-responsive ledger-list">
-            <p style="color:#9ca3af;">Entries load ho rahi hain...</p>
-          </div>
-
-          <button class="btn-secondary info-back-btn" onclick="switchTab('ledger')">← Back to Ledger</button>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 2.6 INWARD ENTRY (Admin + Employee) -->
       <section class="info-page" id="inwardPage" style="display: none;">
-        <div class="info-page-card ledger-create-card">
+        <div class="info-page-card placeholder-card">
           <div class="ledger-card-top">
-            <span class="ledger-card-badge">Inward</span>
-            <span class="ledger-plus-icon">
-              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none">
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <path d="M5 21h14"></path>
-              </svg>
-            </span>
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
-          <p class="info-page-sub">Ledger Create se customer details choose karke inward entry karein.</p>
-
-          <form id="inwardForm" class="ledger-form" autocomplete="off">
-            <div class="form-group">
-              <label class="form-label">1. Register Customer Name *</label>
-              <div class="custom-select" id="inwardCustomerSelect">
-                <div class="custom-select-trigger" id="inwardCustomerTrigger">
-                  <span class="select-placeholder" id="inwardCustomerPlaceholder">Customer select karein...</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
-                <div class="custom-select-options ledger-customer-options" id="inwardCustomerOptions">
-                  <input type="text" id="inwardCustomerSearch" class="ledger-customer-search" placeholder="Mobile ya party name search..." autocomplete="off">
-                  <div id="inwardCustomerList"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">2. Customer Code *</label>
-              <div class="custom-select" id="inwardCodeSelect">
-                <div class="custom-select-trigger" id="inwardCodeTrigger">
-                  <span class="select-placeholder" id="inwardCodePlaceholder">Pehle customer select karein</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
-                <div class="custom-select-options ledger-customer-options" id="inwardCodeOptions">
-                  <input type="text" id="inwardCodeSearch" class="ledger-customer-search" placeholder="Code search..." autocomplete="off">
-                  <div id="inwardCodeList"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">3. Token *</label>
-              <div class="custom-select" id="inwardTokenSelect">
-                <div class="custom-select-trigger" id="inwardTokenTrigger">
-                  <span class="select-placeholder" id="inwardTokenPlaceholder">Pehle code select karein</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
-                <div class="custom-select-options ledger-customer-options" id="inwardTokenOptions">
-                  <input type="text" id="inwardTokenSearch" class="ledger-customer-search" placeholder="Token search..." autocomplete="off">
-                  <div id="inwardTokenList"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">4. Type *</label>
-              <div class="custom-select" id="inwardTypeSelect">
-                <div class="custom-select-trigger" id="inwardTypeTrigger">
-                  <span class="select-placeholder" id="inwardTypePlaceholder">Pehle token select karein</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
-                <div class="custom-select-options ledger-customer-options" id="inwardTypeOptions">
-                  <input type="text" id="inwardTypeSearch" class="ledger-customer-search" placeholder="Type search..." autocomplete="off">
-                  <div id="inwardTypeList"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">5. Quality *</label>
-              <div class="custom-select" id="inwardQualitySelect">
-                <div class="custom-select-trigger" id="inwardQualityTrigger">
-                  <span class="select-placeholder" id="inwardQualityPlaceholder">Pehle type select karein</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </div>
-                <div class="custom-select-options ledger-customer-options" id="inwardQualityOptions">
-                  <input type="text" id="inwardQualitySearch" class="ledger-customer-search" placeholder="Quality search..." autocomplete="off">
-                  <div id="inwardQualityList"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Bale Numbers * (minimum 1, maximum 30)</label>
-              <div id="inwardBaleRows">
-                <div class="bale-row">
-                  <input type="text" inputmode="numeric" class="form-input-plain inward-bale-input" placeholder="Bale 1" maxlength="12">
-                  <button type="button" class="btn-action-remove bale-remove" title="Remove">&times;</button>
-                </div>
-              </div>
-              <button type="button" class="btn-secondary" id="inwardAddBaleBtn">+ Add Bale</button>
-              <p class="form-hint" id="inwardBaleCount">1 / 30 bales</p>
-            </div>
-
-            <div class="form-group">
-              <label for="inwardTotalTakhaInput" class="form-label">Total Takha</label>
-              <input type="text" id="inwardTotalTakhaInput" class="form-input-plain" value="0" readonly style="font-weight:700;">
-            </div>
-
-            <div id="inwardResult" class="inward-result" style="display: none;">
-              <p><strong>Inward No:</strong> <span id="inwardNoValue">—</span></p>
-              <p><strong>Date &amp; Time (DDMMYYYY, AM/PM):</strong> <span id="inwardAtValue">—</span></p>
-              <button type="button" class="btn-primary" id="shareNewInwardBtn" style="margin-top:0.5rem;">Share Image Badge</button>
-            </div>
-
-            <div class="login-error-msg" id="inwardErrorMsg"></div>
-
-            <div class="modal-btn-row">
-              <button type="button" class="btn-secondary" onclick="switchTab('home')">← Back to Home</button>
-              <button type="submit" class="btn-primary">Save Inward Entry</button>
-            </div>
-          </form>
-
-          <div id="inwardListWrap" style="margin-top: 1.5rem;">
-            <h3 class="admin-card-title">Saved Inward Entries</h3>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead><tr><th>Inward No.</th><th>Date &amp; Time</th><th>Customer</th><th>Code</th><th>Token</th><th>Bales</th><th>Total Takha</th><th>Bale Numbers</th><th>Share</th></tr></thead>
-                <tbody id="inwardListBody">
-                  <tr><td colspan="9" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <h2 class="info-page-title">Inward</h2>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 2.7 OUTWARD PAGE (PLACEHOLDER) -->
       <section class="info-page" id="outwardPage" style="display: none;">
-        <div class="info-page-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-              <polyline points="7 8 12 3 17 8"></polyline>
-              <path d="M5 21h14"></path>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
           <h2 class="info-page-title">Outward</h2>
-          <p class="info-page-sub">Firm se jaane wale bale / material ki outward entry yahan develop hogi.</p>
-          <button class="btn-secondary info-back-btn" onclick="switchTab('home')">← Back to Home</button>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 3. DOWNLOAD PAGE (PLACEHOLDER) -->
       <section class="info-page" id="downloadPage" style="display: none;">
-        <div class="info-page-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
           <h2 class="info-page-title">Download</h2>
-          <p class="info-page-sub">Packing Orbit ka desktop app / installer aur user guide yahan se download kar sakte hain.</p>
-          <button class="btn-secondary info-back-btn" onclick="switchTab('home')">← Back to Home</button>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 4. HELP PAGE (PLACEHOLDER) -->
       <section class="info-page" id="helpPage" style="display: none;">
-        <div class="info-page-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
           <h2 class="info-page-title">Help</h2>
-          <p class="info-page-sub">Setup guide, FAQ, Taka/Bale packing workflow help aur troubleshooting yahan milega.</p>
-          <button class="btn-secondary info-back-btn" onclick="switchTab('home')">← Back to Home</button>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 5. CONTACTS PAGE -->
       <section class="info-page" id="contactsPage" style="display: none;">
-        <div class="info-page-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path>
-            </svg>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
           </div>
-          <h2 class="info-page-title">Contacts</h2>
-          <p class="info-page-sub">Sales, support aur AMC renewal ke liye humse raabta karein.</p>
-          <div class="info-contact-list">
-            <a class="info-contact-row" id="contactsPhoneLink" href="tel:+91XXXXXXXXXX">
-              <span class="info-contact-label">Phone / WhatsApp</span>
-              <span class="info-contact-value" id="contactsPhoneValue">+91 XXXXX XXXXX</span>
-            </a>
-            <a class="info-contact-row" id="contactsEmailLink" href="mailto:support@packingorbit.in">
-              <span class="info-contact-label">Email</span>
-              <span class="info-contact-value" id="contactsEmailValue">support@packingorbit.in</span>
-            </a>
-            <div class="info-contact-row">
-              <span class="info-contact-label">Location</span>
-              <span class="info-contact-value">Malegaon, Nashik, Maharashtra</span>
-            </div>
-          </div>
-          <button class="btn-secondary info-back-btn" onclick="switchTab('home')">← Back to Home</button>
+          <h2 class="info-page-title">Support &amp; Help</h2>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
         </div>
       </section>
 
       <!-- 6. PROTECTED DASHBOARD VIEW (ONLY VISIBLE AFTER SUCCESSFUL LOGIN) -->
       <div class="dashboard-wrapper" id="protectedDashboard" style="display: none;">
-        <!-- RUNNING FIRM HEADING (top of dashboard, above user banner) -->
         <h2 class="firm-run-status" id="firmRunStatus" style="display: none;">
           <span class="firm-run-dot"></span>
           <strong class="firm-run-name" id="firmRunName">—</strong>
           <span class="firm-run-type" id="firmRunType" style="display: none;"></span>
         </h2>
+        <div class="info-page-card placeholder-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Placeholder</span>
+          </div>
+          <h2 class="info-page-title">Dashboard</h2>
+          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
+        </div>
 
-        <!-- FIRM OWNER (MAIN ADMIN) BANNER REMOVED AS REQUESTED — Dashboard clean now -->
-
-        <!-- ADMIN CONTROL PANEL is accessed from the left sidebar (admin only) -->
-
-        <!-- ADMIN CONTROL PANEL PAGE (All three admin cards live here) -->
         <section class="admin-control-panel-page" id="adminControlPanelPage" style="display: none;">
-          <div class="admin-control-panel-header">
-            <button class="pricing-back-btn" onclick="closeAdminControlPanel()">← Back to Dashboard</button>
-            <h2 class="admin-control-panel-title">Admin Control Panel</h2>
+          <div class="info-page-card placeholder-card">
+            <div class="ledger-card-top">
+              <span class="ledger-card-badge">Placeholder</span>
+            </div>
+            <h2 class="info-page-title">Admin Control Panel</h2>
+            <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
           </div>
 
-          <div class="admin-panel-section">
-          <!-- Login Audit Activity Logs Card (IST Timestamps) -->
-          <div class="admin-card collapsible-card" id="auditCard" style="margin-top: 1rem;">
-            <div class="admin-card-header card-header-clickable" onclick="toggleCard('auditCard', event)">
-              <div class="header-left">
-                <h3 class="admin-card-title">User Login Audit Logs (IST Time)</h3>
-                <p class="admin-card-sub">Real-time tracking of all Admins, Labours & Customers logins</p>
-              </div>
-              <div class="header-actions">
-                <button class="btn-refresh-logs" id="refreshLogsBtn" onclick="event.stopPropagation();">↻ Refresh</button>
-                <svg class="card-toggle-arrow" id="auditCardArrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-            <div class="card-content" id="auditCardContent">
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>User / Party</th>
-                      <th>Role</th>
-                      <th>Login Date & Time (IST)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="loginLogsTableBody">
-                    <!-- Populated by JS -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- Firm & License Management Card (Owner / Testing / Lifetime) -->
-          <div class="admin-card collapsible-card" id="firmCard" style="margin-top: 1rem;">
-            <div class="admin-card-header card-header-clickable" onclick="toggleCard('firmCard', event)">
-              <div class="header-left">
-                <h3 class="admin-card-title">Firm &amp; License Management</h3>
-                <p class="admin-card-sub">Owner &amp; Testing firms FREE (₹0) · Brand permanently locked</p>
-              </div>
-              <div class="header-actions">
-                <svg class="card-toggle-arrow" id="firmCardArrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </div>
-            </div>
-            <div class="card-content" id="firmCardContent">
-              <div class="table-responsive">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Firm / Owner</th>
-                      <th>License Type</th>
-                      <th>License Key</th>
-                      <th>Fees / AMC</th>
-                      <th>Status</th>
-                      <th>License Copy</th>
-                    </tr>
-                  </thead>
-                  <tbody id="firmTableBody">
-                    <tr><td colspan="6" style="text-align:center; color:#9ca3af;">Loading firm licenses...</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-        </div>
         </section>
-
-        <!-- LABOUR / EMPLOYEE VIEW (When Labour logs in) -->
-        <div class="labour-panel-section" id="labourControlSection" style="display: none;">
-          <div class="admin-card">
-            <h3 class="admin-card-title">👷 Packing & Baling Operations</h3>
-            <p class="admin-card-sub">Grey Cloth Taka folding, meter checking aur Bale (Ganth) packing workflow yahan se operate hoga.</p>
-          </div>
-        </div>
-
-        <!-- Clean Status Bar -->
-        <div class="stats-card">
-          <div class="stat-item">
-            <span class="stat-label">Active View</span>
-            <span class="stat-value" id="currentViewName">Dashboard</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-label">System Version</span>
-            <span class="stat-value" id="systemVersion">v0.5.0</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-item">
-            <span class="stat-label">Database</span>
-            <span class="stat-value">SQLite (WAL)</span>
-          </div>
-        </div>
       </div>
     </main>
   </div>
@@ -974,6 +590,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=127"></script>
+  <script src="app.js?v=128"></script>
 </body>
 </html>

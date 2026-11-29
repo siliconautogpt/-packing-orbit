@@ -151,14 +151,7 @@ function switchTab(tab) {
     if (pageEl) pageEl.style.display = 'block';
   }
 
-  if (tab === 'ledgerCreate') loadLedgerCustomers();
-  if (tab === 'inward') { loadInwardCustomers(); loadInwardList(); }
-  if (tab === 'ledgerEdit' || tab === 'ledgerDelete') {
-    const editWrap = document.getElementById('ledgerEditFormWrap');
-    if (editWrap) editWrap.style.display = 'none';
-    loadLedgerCustomers();
-    loadLedgerEntries();
-  }
+  // Login ke baad sab pages placeholder hain — koi feature data load nahi
 
   installCardBackButtons();
 
@@ -582,9 +575,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initLoginRoleTabs();
   initFinancialYearDropdown();
   loadFinancialContext();
-  initLedgerCreateForm();
-  initLedgerEditDelete();
-  initInwardForm();
   installCardBackButtons();
 });
 

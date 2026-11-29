@@ -8,16 +8,11 @@ const db = new DatabaseSync(dbPath);
 // Enable WAL mode
 db.exec('PRAGMA journal_mode = WAL;');
 
-// Initialize core tables
+// LOGIN + SUBSCRIPTION ONLY — sab baaki feature tables/fields remove kar diye gaye hain.
+// Is app me ab sirf Login page, Subscription page aur inke database develop hue hain;
+// login ke baad ka area sirf placeholder hai.
 db.exec(`
-  -- System & Firm Settings Table
-  CREATE TABLE IF NOT EXISTS firm_settings (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-
-  -- Malegaon Powerloom Business Master Records
+  -- System info (brand + version) — Subscription / license branding ke liye
   CREATE TABLE IF NOT EXISTS system_info (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     app_name TEXT NOT NULL,
@@ -27,20 +22,7 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
-  -- Dynamic Navigation Menus Table
-  CREATE TABLE IF NOT EXISTS nav_menus (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    key_name TEXT UNIQUE NOT NULL,
-    label TEXT NOT NULL,
-    icon TEXT NOT NULL,
-    sort_order INTEGER DEFAULT 1,
-    is_active INTEGER DEFAULT 1
-  );
-
-  -- Users Master Table
-  -- Admins: Capacity 1 to 5
-  -- Employees (Packing/Baling Labour): Capacity max 3 active
-  -- Customers (Malegaon Grey Cloth Weavers): Unlimited
+  -- Users (admin login) — Role fields locked (Section 15.17)
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     identifier TEXT UNIQUE NOT NULL,
@@ -52,7 +34,7 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
-  -- Dynamic Auth Sessions Store
+  -- Auth sessions
   CREATE TABLE IF NOT EXISTS auth_sessions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -62,7 +44,7 @@ db.exec(`
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
-  -- Login Activity Logs (IST Timestamps for audit & Admin view)
+  -- Login logs (FY + Week real data fields)
   CREATE TABLE IF NOT EXISTS login_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -77,8 +59,7 @@ db.exec(`
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
-  -- Multi-Firm Licensing Table (Owner / Testing / Lifetime Purchased)
-  -- brand_name is ALWAYS forced from system_info.app_name and is non-editable.
+  -- Firms / licensing (Subscription page ke liye)
   CREATE TABLE IF NOT EXISTS firms (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     firm_name TEXT NOT NULL,
@@ -101,71 +82,9 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
   );
-
-  -- Ledger entries (Ledger > Create) — admin-created, firm-scoped
-  CREATE TABLE IF NOT EXISTS ledger_entries (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    firm_id INTEGER NOT NULL,
-    customer_id INTEGER NOT NULL,
-    mobile TEXT NOT NULL,
-    party_name TEXT NOT NULL,
-    customer_code TEXT NOT NULL,
-    token TEXT NOT NULL,
-    type TEXT CHECK(type IN ('Cotton', 'Roti', 'PC')) NOT NULL,
-    quality TEXT NOT NULL,
-    takha_bales INTEGER NOT NULL,
-    created_by INTEGER DEFAULT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(firm_id) REFERENCES firms(id) ON DELETE CASCADE,
-    FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
-  );
-
-  -- Records that live UNDER a ledger entry (block delete, follow edits)
-  CREATE TABLE IF NOT EXISTS ledger_records (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    firm_id INTEGER NOT NULL,
-    ledger_id INTEGER NOT NULL,
-    note TEXT DEFAULT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(ledger_id) REFERENCES ledger_entries(id) ON DELETE CASCADE,
-    FOREIGN KEY(firm_id) REFERENCES firms(id) ON DELETE CASCADE
-  );
-
-  -- Inward entries (one inward = 1 bale, max 30 at a time)
-  CREATE TABLE IF NOT EXISTS inward_entries (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    firm_id INTEGER NOT NULL,
-    customer_id INTEGER NOT NULL,
-    customer_code TEXT NOT NULL,
-    token TEXT NOT NULL,
-    type TEXT NOT NULL,
-    quality TEXT NOT NULL,
-    bale_numbers INTEGER NOT NULL CHECK(bale_numbers BETWEEN 1 AND 30),
-    inward_no TEXT DEFAULT NULL,
-    inward_at TEXT DEFAULT NULL,
-    takha_per_bale INTEGER DEFAULT NULL,
-    total_takha INTEGER DEFAULT NULL,
-    created_by INTEGER DEFAULT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(firm_id) REFERENCES firms(id) ON DELETE CASCADE,
-    FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
-  );
-
-  -- Each inward bale stored separately (number or alphanumeric) for easy retrieve
-  CREATE TABLE IF NOT EXISTS inward_bales (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    inward_id INTEGER NOT NULL,
-    firm_id INTEGER NOT NULL,
-    bale_number TEXT NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(inward_id) REFERENCES inward_entries(id) ON DELETE CASCADE,
-    FOREIGN KEY(firm_id) REFERENCES firms(id) ON DELETE CASCADE
-  );
 `);
 
-// Lightweight migration: older databases may not have the firm columns yet
+// Lightweight migrations for older databases
 function ensureColumn(table, column, definition) {
   const cols = db.prepare(`PRAGMA table_info(${table})`).all();
   if (!cols.some((c) => c.name === column)) {
@@ -175,57 +94,24 @@ function ensureColumn(table, column, definition) {
 
 ensureColumn('login_logs', 'firm_id', 'INTEGER DEFAULT NULL');
 ensureColumn('login_logs', 'firm_name', 'TEXT DEFAULT NULL');
-
-// Customer accounts are linked to their licensed firm (banking-style admin registration)
 ensureColumn('users', 'firm_id', 'INTEGER DEFAULT NULL');
-
-ensureColumn('inward_entries', 'inward_no', 'TEXT DEFAULT NULL');
-ensureColumn('inward_entries', 'inward_at', 'TEXT DEFAULT NULL');
-ensureColumn('inward_entries', 'takha_per_bale', 'INTEGER DEFAULT NULL');
-ensureColumn('inward_entries', 'total_takha', 'INTEGER DEFAULT NULL');
-ensureColumn('inward_entries', 'financial_year', 'TEXT DEFAULT NULL');
-ensureColumn('inward_entries', 'week_start', 'TEXT DEFAULT NULL');
-ensureColumn('inward_entries', 'week_end', 'TEXT DEFAULT NULL');
-
 ensureColumn('login_logs', 'financial_year', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_start', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
-
-// Uniqueness: inward number is globally unique; bale numbers may repeat across
-// different inward entries/dates but must be unique inside one inward entry.
-db.exec(`
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_inward_entries_inward_no
-    ON inward_entries(inward_no);
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_inward_bales_inward_bale
-    ON inward_bales(inward_id, bale_number);
-`);
-
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 
-
-// Seed default firm metadata if not already seeded
+// Seed system info if empty
 const checkInfo = db.prepare('SELECT COUNT(*) as count FROM system_info').get();
 if (checkInfo.count === 0) {
-  const insert = db.prepare(`
+  db.prepare(`
     INSERT INTO system_info (app_name, tagline, version, industry)
     VALUES (?, ?, ?, ?)
-  `);
-  insert.run(
+  `).run(
     'Packing Orbit',
     'a packing automation',
-    'v0.4.0',
+    'v0.68.0',
     'Malegaon Powerloom Textile Industry'
   );
-}
-
-// Seed default Menu
-const checkMenu = db.prepare('SELECT COUNT(*) as count FROM nav_menus').get();
-if (checkMenu.count === 0) {
-  const insertMenu = db.prepare(`
-    INSERT INTO nav_menus (key_name, label, icon, sort_order)
-    VALUES (?, ?, ?, ?)
-  `);
-  insertMenu.run('dashboard', 'Dashboard', 'layout-dashboard', 1);
 }
 
 module.exports = db;

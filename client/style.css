@@ -3027,3 +3027,20 @@ a.info-contact-row:hover {
   margin-top: 1rem;
   margin-right: auto;
 }
+
+/* ===== PLACEHOLDER CARDS (post-login area — aage develop hoge) ===== */
+.placeholder-card {
+  text-align: center;
+  padding: 1.6rem 1.2rem;
+  border: 1px dashed var(--border-color);
+}
+
+.placeholder-card .info-page-title {
+  margin-top: 0.5rem;
+}
+
+.placeholder-card .info-page-sub {
+  line-height: 1.6;
+  max-width: 32rem;
+  margin: 0.5rem auto 0;
+}

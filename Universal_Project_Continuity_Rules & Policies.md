@@ -113,8 +113,8 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.67.0` (All Current Groups Removed)
-- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
+- **Current Version:** `v0.68.0` (Login + Subscription Only — Rest Placeholders)
+- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 23:30:16 IST] - v0.68.0
+- **Session:** Login + Subscription Only — Baaki Sab Placeholder.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne clear kiya: poori development me **sirf Login page + Subscription page** ke fields/database/cards developed hain; **login ke baad ka saara area sirf placeholder**.
+  - HTML: 10 `info-page` sections + protected dashboard + admin panel page ab **placeholder cards** (12 placeholder cards). Saare working forms/fields/cards hataye.
+  - JS: `switchTab()` se ledger/inward data loads hataye; DOMContentLoaded se `initLedgerCreateForm`, `initLedgerEditDelete`, `initInwardForm` calls hataye.
+  - DB: `ledger_entries`, `ledger_records`, `inward_entries`, `inward_bales`, `firm_settings`, `nav_menus` tables **drop**; `db.js` ko sirf 5 tables (system_info, users, auth_sessions, login_logs, firms) tak simplify kiya — restart par purani tables wapas nahi aati.
+  - **Login + Subscription bilkul intact**: role tabs, firm dropdown, FY/Week, PIN login, Pricing cards, Firm/License payment-protected section, license copy.
+  - Verify: server 200, version v0.68.0, login SUCCESS (Hans Packing Firm), served placeholders 12, DB tables = 5, JS syntax OK.
+  - Ye rule **Section 15.22** me mandatory record; purane sections conflict par isi ko maan liya jayega.
+  - Cache-busted `style.css?v=128` / `app.js?v=128`; DB version `v0.68.0`.
+  - Bumped version to `v0.68.0`.
+
 ### [2026-11-29 23:16:18 IST] - v0.67.0
 - **Session:** S Groups (Customer, Labour, Transport) Poori Tarah Remove.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +360,7 @@ Packing Orbit/
   - Server se transport endpoints bhi hata diye (dropped table reference nahi).
   - `users` table aur **admin seed intact** — login SUCCESS verify (Hans Packing Firm).
   - Section 15.20 ab Groups list **empty** dikhata hai; removal rule Section 15.21 me record.
-  - Cache-busted `style.css?v=127` / `app.js?v=127`; DB version `v0.67.0`.
+  - Cache-busted `style.css?v=128` / `app.js?v=128`; DB version `v0.68.0`.
   - Bumped version to `v0.67.0`.
 
 ### [2026-11-29 23:04:56 IST] - v0.66.0
@@ -2419,7 +2433,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.67.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.68.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2630,3 +2644,13 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Naya Group sirf user ki explicit instruction par add karein** (Section 15.20) — khud se koi group NA banayein.
 - `users` table schema **`admin` ke liye zaroori hai**, isliye intact hai; isme customer/employee role ke koi rows nahi hain. Kabhi bhi `users` table drop NA karein.
 - Login role tabs (Employees/Customer) ab bhi UI me placeholders ke taur par hain — unke liye koi data/group nahi hai jab tak user naya group na batayein.
+
+### 15.22 MANDATORY — FINAL STATE: Login + Subscription Only (v0.68.0)
+> **Ye section sabse aakhri aur sabse up-to-date hai.** Agar purane sections (14, 15.3–15.21) se conflict ho to **isi ko maan liya jayega**.
+- **Sirf 2 cheezein fully developed hain:**
+  1. **Login page** — role tabs (Admin/Employees/Customer/Subscribers), searchable firm dropdown, FY `YYYY-YY`, Week Start/End (admin pencil), quick-login list, mobile/username + password/PIN, Subscriptions button.
+  2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
+- **Login ke baad ka poora area SIRF PLACEHOLDER hai** — 12 placeholder cards: Ledger, Create (Groups), Ledger Create/Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel.
+- **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de.
+- Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
