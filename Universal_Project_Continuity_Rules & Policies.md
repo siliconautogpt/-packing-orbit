@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.53.0` (Transactions Parent Menu)
+- **Current Version:** `v0.54.0` (Transactions Placement + Ledger Toggle Fix)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -323,10 +323,21 @@ Packing Orbit/
 | `v0.51.0` | **Completed** | Inward top-left badge + small icon like Ledger Create, reduced top space, CSS/JS v109 | 2026-11-29 |
 | `v0.52.0` | **Completed** | Sidebar closes on tap anywhere outside (right-side empty area), CSS/JS v110 | 2026-11-29 |
 | `v0.53.0` | **Completed** | Transactions parent menu with Inward/Outward sub-menus, CSS/JS v111 | 2026-11-29 |
+| `v0.54.0` | **Completed** | Transactions above Support & Help; Ledger toggle no longer closes sidebar, CSS/JS v112 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 15:11:04 IST] - v0.54.0
+- **Session:** Transactions Placement + Ledger Toggle Fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - **Transactions** menu (Inward/Outward sub-menus) ko ab explicitly **Support & Help ke upar** insert kiya jata hai.
+  - **Bug fix:** Ledger parent toggle par click `switchTab('ledger')` call karta tha — aur `switchTab()` `closeSidebar()` chala deti thi, isliye sidebar band ho jati thi. Ab parent sirf expand/collapse karta hai (`switchTab` hata diya), `stopPropagation` bhi lagaya.
+  - Cache-busted `style.css?v=112` / `app.js?v=112`; package.json `0.54.0`.
+  - Updated DB `system_info.version` to `v0.54.0`.
+  - Bumped version to `v0.54.0`.
 
 ### [2026-11-29 15:02:12 IST] - v0.53.0
 - **Session:** Transactions Parent Menu (Inward / Outward).

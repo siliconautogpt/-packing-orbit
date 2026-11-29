@@ -726,10 +726,11 @@ function syncLedgerNavItem() {
   ledgerLi.addEventListener('click', (e) => {
     if (e.target.closest('.nav-subitem')) return;
     e.preventDefault();
+    e.stopPropagation();
+    // Only expand/collapse — never switchTab here (it would close the sidebar)
     ledgerLi.classList.toggle('expanded');
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     ledgerLi.classList.add('active');
-    switchTab('ledger');
   });
 
   ledgerLi.querySelectorAll('.nav-subitem').forEach((sub) => {
@@ -815,10 +816,10 @@ function syncOpsNavItems() {
   });
 
   // Place just before Support & Help / Admin Control Panel
-  const adminLi = navList.querySelector('.nav-item[data-menu="admin-control"]');
   const supportLi = navList.querySelector('.nav-item[data-menu="support"]');
-  if (adminLi) navList.insertBefore(li, adminLi);
-  else if (supportLi) navList.insertBefore(li, supportLi);
+  const adminLi = navList.querySelector('.nav-item[data-menu="admin-control"]');
+  if (supportLi) navList.insertBefore(li, supportLi);
+  else if (adminLi) navList.insertBefore(li, adminLi);
   else navList.appendChild(li);
 }
 
