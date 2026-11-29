@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.62.1` (Firm/License Only On Subscription Page)
+- **Current Version:** `v0.63.0` (Create Hub — New Tiles Only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,15 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 20:58:58 IST] - v0.63.0
+- **Session:** Create Hub — Only New Creation Tiles.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Create hub se **Ledger Entry, Inward, Outward** tiles remove kiye (ye apne apne sidebar sub-menus se accessible hain).
+  - Ab sirf 3 tiles: **New Customer, New Labour, New Transport** — clear "New" prefix taake pata chale ye sirf naye creation ke liye hain.
+  - Section 15.10 documentation update.
+  - Cache-busted `style.css?v=122` / `app.js?v=122`; DB version `v0.63.0`.
+
 ### [2026-11-29 20:47:52 IST] - v0.62.1
 - **Session:** Firm/License Removed From Create Hub.
 - **Agent:** OpenCode AI Assistant
@@ -342,7 +351,7 @@ Packing Orbit/
   - Create hub se **Firm / License** tile remove kiya — ab ye creation sirf **Subscriptions → Firm / License** (payment-protected) se hoti hai.
   - `openCreateTarget()` se bhi unused `firm` mapping hata diya.
   - Section 15.10 aur 15.11 documentation bhi update kiya gaya.
-  - Cache-busted `style.css?v=121` / `app.js?v=121`; DB version `v0.62.1`.
+  - Cache-busted `style.css?v=122` / `app.js?v=122`; DB version `v0.63.0`.
 
 ### [2026-11-29 20:38:17 IST] - v0.62.0
 - **Session:** Firm/License On Subscription Page — Payment Protection.
@@ -2296,7 +2305,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.62.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.63.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2405,7 +2414,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.10 Universal Create Hub (v0.60.0)
 - **Ledger → Create** ab global creation hub hai — poori application mein koi bhi creation isi se hoti hai.
-- Hub tiles: **Ledger Entry, Customer, Inward, Outward, Labour, Transport**. Firm/License is NOT here — only on Subscriptions page (Section 15.12).
+- Hub tiles (final): **New Customer, New Labour, New Transport** — sirf naye creation. Ledger Entry, Inward, Outward yahan se HATA DIYE gaye (apne sidebar sub-menus se accessible). Firm/License bhi yahan nahi — only Subscriptions page (Section 15.12).
 - Ledger ke under alag **"Ledger Entry"** sub-item se bhi ledger form khulta hai (backward compatibility).
 - `openCreateTarget(target)` page targets ke liye `switchTab()`, modal targets ke liye modal open karta hai.
 - Labour / Transport tiles admin-only (purple tint); baaki roles ke liye available. Firm/License tile yahan se hata diya gaya hai.
