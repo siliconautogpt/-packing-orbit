@@ -2756,3 +2756,59 @@ a.info-contact-row:hover {
   padding: 0.4rem 0.55rem;
   font-size: 0.72rem;
 }
+
+/* Ledger Create — top-left badge + small plus + inline Type options */
+.ledger-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.ledger-card-badge {
+  background: #065f46;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  border-radius: 5px;
+}
+
+.ledger-plus-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 4px;
+  color: #93c5fd;
+}
+
+.ledger-type-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ledger-type-chip {
+  flex: 1;
+  min-width: 60px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.38rem 0.3rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ledger-type-chip.active {
+  background: rgba(37, 99, 235, 0.2);
+  border-color: #3b82f6;
+  color: #ffffff;
+}

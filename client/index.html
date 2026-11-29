@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=105">
+  <link rel="stylesheet" href="style.css?v=106">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -329,13 +329,15 @@
       <!-- 2.5.1 LEDGER > CREATE (Admin only) -->
       <section class="info-page" id="ledgerCreatePage" style="display: none;">
         <div class="info-page-card ledger-create-card">
-          <div class="info-page-icon">
-            <svg viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" fill="none">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Ledger — Create</span>
+            <span class="ledger-plus-icon">
+              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </span>
           </div>
-          <h2 class="info-page-title">Ledger — Create</h2>
           <p class="info-page-sub">Firm ke registered customer ki nayi ledger entry banayein.</p>
 
           <form id="ledgerCreateForm" class="ledger-form" autocomplete="off">
@@ -367,13 +369,12 @@
             </div>
 
             <div class="form-group">
-              <label for="ledgerType" class="form-label">Type *</label>
-              <select id="ledgerType" class="form-input-plain" required>
-                <option value="">-- Type select karein --</option>
-                <option value="Cotton">Cotton</option>
-                <option value="Roti">Roti</option>
-                <option value="PC">PC</option>
-              </select>
+              <label class="form-label">Type *</label>
+              <div class="ledger-type-options" id="ledgerTypeOptions">
+                <button type="button" class="ledger-type-chip" data-value="Cotton">Cotton</button>
+                <button type="button" class="ledger-type-chip" data-value="Roti">Roti</button>
+                <button type="button" class="ledger-type-chip" data-value="PC">PC</button>
+              </div>
             </div>
 
             <div class="form-group">
@@ -1199,6 +1200,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=105"></script>
+  <script src="app.js?v=106"></script>
 </body>
 </html>

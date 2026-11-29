@@ -16,6 +16,7 @@ let selectedFirmId = null;
 let ledgerCustomers = [];
 let adminCustomers = [];
 let selectedLedgerCustomer = null;
+let selectedLedgerType = null;
 let ledgerEntries = [];
 let selectedEditCustomer = null;
 
@@ -1009,6 +1010,16 @@ function initLedgerCreateForm() {
   const errBox = document.getElementById('ledgerErrorMsg');
   if (!selectWrap || !trigger || !options || !search || !list || !placeholder || !form) return;
 
+  // Inline Type options (inside the card, no dropdown)
+  const typeChips = document.querySelectorAll('#ledgerTypeOptions .ledger-type-chip');
+  typeChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      selectedLedgerType = chip.getAttribute('data-value');
+      typeChips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
   const closeOptions = () => {
     options.classList.remove('open');
     trigger.classList.remove('open');
@@ -1063,7 +1074,7 @@ function initLedgerCreateForm() {
       customerId: selectedLedgerCustomer.id,
       customerCode: document.getElementById('ledgerCustomerCode').value.trim(),
       token: document.getElementById('ledgerToken').value.trim(),
-      type: document.getElementById('ledgerType').value,
+      type: selectedLedgerType,
       quality: document.getElementById('ledgerQuality').value.trim(),
       takhaBales: document.getElementById('ledgerTakhaBales').value
     };
@@ -1087,6 +1098,8 @@ function initLedgerCreateForm() {
         alert(data.message || 'Ledger entry create ho gayi!');
         form.reset();
         selectedLedgerCustomer = null;
+        selectedLedgerType = null;
+        document.querySelectorAll('#ledgerTypeOptions .ledger-type-chip').forEach((c) => c.classList.remove('active'));
         placeholder.textContent = 'Customer select karein...';
         placeholder.classList.add('select-placeholder');
         closeOptions();

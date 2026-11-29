@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.47.0` (Compact Ledger Create Card)
+- **Current Version:** `v0.48.0` (Ledger Badge Title + Inline Type)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -316,10 +316,23 @@ Packing Orbit/
 | `v0.45.0` | **Completed** | Header tab menu removed; Download + Contacts moved to left sidebar, CSS/JS v103 | 2026-11-29 |
 | `v0.46.0` | **Completed** | Download + Contacts merged into Support & Help above Admin Control Panel, CSS/JS v104 | 2026-11-29 |
 | `v0.47.0` | **Completed** | Compact Ledger Create card — reduced padding/gaps/heights to fit screen, CSS/JS v105 | 2026-11-29 |
+| `v0.48.0` | **Completed** | Ledger Create top-left badge, small plus icon, inline Type chips, CSS/JS v106 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 11:43:45 IST] - v0.48.0
+- **Session:** Ledger Create — Badge Title, Small Plus, Inline Type.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Bade plus icon ko chhota (12px SVG) kiya aur card ke top-left me rakha.
+  - "Ledger — Create" title ko centered heading se badal kar **top-left green patch/badge** banaya.
+  - Type field ka dropdown hata kar **inline chips** (Cotton / Roti / PC) card ke andar hi dikhayi jaati hain — click par select, active highlight.
+  - `selectedLedgerType` state se payload banta hai; save ke baad reset hota hai.
+  - Cache-busted `style.css?v=106` / `app.js?v=106`; package.json `0.48.0`.
+  - Updated DB `system_info.version` to `v0.48.0`.
+  - Bumped version to `v0.48.0`.
 
 ### [2026-11-29 11:24:39 IST] - v0.47.0
 - **Session:** Ledger Create — Compact Card.
