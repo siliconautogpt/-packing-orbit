@@ -795,7 +795,10 @@ function syncOpsNavItems() {
   if (parentLink) {
     parentLink.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       li.classList.toggle('expanded');
+      document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+      li.classList.add('active');
     });
   }
 

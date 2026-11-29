@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.56.0` (All Soon Placeholders Removed)
+- **Current Version:** `v0.57.0` (Transactions Parent Active Bar)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -326,10 +326,21 @@ Packing Orbit/
 | `v0.54.0` | **Completed** | Transactions above Support & Help; Ledger toggle no longer closes sidebar, CSS/JS v112 | 2026-11-29 |
 | `v0.55.0` | **Completed** | Left blue accent bar on active sub-menu items (Ledger + Transactions), CSS/JS v113 | 2026-11-29 |
 | `v0.56.0` | **Completed** | All Soon/Coming Soon placeholder texts and nav-soon CSS removed, CSS/JS v114 | 2026-11-29 |
+| `v0.57.0` | **Completed** | Transactions parent active state (left blue bar) on tap, CSS/JS v115 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 16:37:20 IST] - v0.57.0
+- **Session:** Transactions Parent Active Bar.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Transactions parent par click karne par bhi `active` class add kiya jata hai (Ledger parent ki tarah) — ab left blue vertical bar turant dikhti hai.
+  - Expand/collapse aur sub-item navigation waise hi.
+  - Cache-busted `style.css?v=115` / `app.js?v=115`; package.json `0.57.0`.
+  - Updated DB `system_info.version` to `v0.57.0`.
+  - Bumped version to `v0.57.0`.
 
 ### [2026-11-29 16:24:25 IST] - v0.56.0
 - **Session:** Remove All "Soon" Placeholders.
