@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=128">
+  <link rel="stylesheet" href="style.css?v=129">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -441,14 +441,33 @@
         </div>
 
         <section class="admin-control-panel-page" id="adminControlPanelPage" style="display: none;">
-          <div class="info-page-card placeholder-card">
+          <div class="info-page-card ledger-create-card">
             <div class="ledger-card-top">
-              <span class="ledger-card-badge">Placeholder</span>
+              <span class="ledger-card-badge">Admin Control Panel</span>
             </div>
-            <h2 class="info-page-title">Admin Control Panel</h2>
-            <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
-          </div>
+            <h2 class="info-page-title">Default Groups</h2>
+            <p class="info-page-sub">Packing Orbit application ke default Groups yahan create karein.</p>
 
+            <form id="groupCreateForm" class="modal-form" autocomplete="off">
+              <div class="form-group">
+                <label for="groupNameInput" class="form-label">Group Name *</label>
+                <input type="text" id="groupNameInput" class="form-input-plain" placeholder="e.g. Customer" maxlength="60" required>
+              </div>
+              <div class="login-error-msg" id="groupErrorMsg"></div>
+              <button type="submit" class="btn-primary">Create Group</button>
+            </form>
+
+            <div class="table-responsive" style="margin-top: 1rem;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Group Name</th><th>Created (IST)</th></tr>
+                </thead>
+                <tbody id="groupsTableBody">
+                  <tr><td colspan="2" style="text-align:center; color:#9ca3af;">Loading groups...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
       </div>
     </main>
@@ -590,6 +609,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=128"></script>
+  <script src="app.js?v=129"></script>
 </body>
 </html>

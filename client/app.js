@@ -302,12 +302,85 @@ function openAdminControlPanel() {
   if (panel) panel.style.display = 'block';
   loadAdminLoginLogs();
   loadAdminFirmList();
+  loadGroupsList();
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function closeAdminControlPanel() {
   goBack();
+}
+
+// ===== DEFAULT GROUPS (Admin Control Panel — sirf Group Name field) =====
+async function loadGroupsList() {
+  const token = sessionStorage.getItem('packing_orbit_session');
+  const tbody = document.getElementById('groupsTableBody');
+  if (!token || !tbody) return;
+
+  try {
+    const res = await fetch('/api/admin/groups', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const result = await res.json();
+    if (!result.success) return;
+
+    const groups = result.data || [];
+    if (!groups.length) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    groups.forEach((g) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      td1.innerHTML = `<strong>${escapeHtml(g.group_name)}</strong>`;
+      const td2 = document.createElement('td');
+      td2.textContent = String(g.created_at || '—');
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Error loading groups:', err);
+  }
+}
+
+function initGroupCreate() {
+  const form = document.getElementById('groupCreateForm');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('groupNameInput');
+    const errBox = document.getElementById('groupErrorMsg');
+    const name = input ? input.value.trim() : '';
+    if (errBox) errBox.style.display = 'none';
+
+    if (!name) {
+      if (errBox) { errBox.textContent = 'Group Name zaroori hai.'; errBox.style.display = 'block'; }
+      return;
+    }
+
+    const token = sessionStorage.getItem('packing_orbit_session');
+    try {
+      const res = await fetch('/api/admin/groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ groupName: name })
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        alert(data.message || 'Group create ho gaya.');
+        loadGroupsList();
+      } else if (errBox) {
+        errBox.textContent = data.message || 'Group create nahi ho paya.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
 }
 
 // Admin-only customer list (PIN shown to admin; firm-scoped)
@@ -572,6 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSidebarDrawer();
   initMandatoryAuthGate();
   initAdminFeatures();
+  initGroupCreate();
   initLoginRoleTabs();
   initFinancialYearDropdown();
   loadFinancialContext();

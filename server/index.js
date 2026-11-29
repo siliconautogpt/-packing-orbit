@@ -182,6 +182,54 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Default Groups (admin-only; sirf Group Name field) ---
+  if (pathname === '/api/admin/groups' && (req.method === 'GET' || req.method === 'POST')) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin group create kar sakta hai.' }));
+      return;
+    }
+
+    if (req.method === 'GET') {
+      const groups = db.prepare('SELECT id, group_name, created_at FROM groups ORDER BY id ASC').all();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, data: groups }));
+      return;
+    }
+
+    try {
+      const body = await parseJsonBody(req);
+      const name = String(body.groupName || '').trim().replace(/\s+/g, ' ');
+      if (!name) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Group Name zaroori hai.' }));
+        return;
+      }
+      if (name.length > 60) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Group Name 60 characters se chhota hona chahiye.' }));
+        return;
+      }
+      const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
+      const result = db.prepare('INSERT INTO groups (group_name, created_at) VALUES (?, ?)').run(name, createdAt);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Group "${name}" create ho gaya.`,
+        data: { id: Number(result.lastInsertRowid), group_name: name }
+      }));
+    } catch (err) {
+      const isDup = String(err.message || '').includes('UNIQUE constraint failed');
+      res.writeHead(isDup ? 400 : 500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: isDup ? 'Ye Group pehle se maujood hai.' : err.message
+      }));
+    }
+    return;
+  }
+
   // --- API: License status (owner exempt, others need lifetime payment) ---
   if (pathname === '/api/license/status' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });

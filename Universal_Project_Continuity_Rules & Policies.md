@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.68.0` (Login + Subscription Only — Rest Placeholders)
+- **Current Version:** `v0.69.0` (Default Group Create in Admin Panel)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-29 23:43:47 IST] - v0.69.0
+- **Session:** Default Groups Create — Admin Control Panel.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki instruction: app ke **default Groups** create karne ka access **Admin Control Panel** me hoga; field **sirf "Group Name"**.
+  - Nayi `groups` table: `id, group_name (UNIQUE), created_at (IST)` — koi aur field nahi.
+  - Server: `GET /api/admin/groups` (list) + `POST /api/admin/groups` (create), admin-only; duplicate name par friendly 400.
+  - Admin panel placeholder card ki jagah **Default Groups card** — Group Name input + Create button + created groups list.
+  - Client: `initGroupCreate()` + `loadGroupsList()`, origin-aware back buttons waise hi (Section 15.14).
+  - Verify: create ✅, duplicate error ✅, list ✅, IST timestamp ✅; test group + logs cleanup.
+  - Ye feature **Section 15.23** me mandatory record; Section 15.22 me exception mention.
+  - Cache-busted `style.css?v=129` / `app.js?v=129`; DB version `v0.69.0`.
+  - Bumped version to `v0.69.0`.
+
 ### [2026-11-29 23:30:16 IST] - v0.68.0
 - **Session:** Login + Subscription Only — Baaki Sab Placeholder.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +360,7 @@ Packing Orbit/
   - **Login + Subscription bilkul intact**: role tabs, firm dropdown, FY/Week, PIN login, Pricing cards, Firm/License payment-protected section, license copy.
   - Verify: server 200, version v0.68.0, login SUCCESS (Hans Packing Firm), served placeholders 12, DB tables = 5, JS syntax OK.
   - Ye rule **Section 15.22** me mandatory record; purane sections conflict par isi ko maan liya jayega.
-  - Cache-busted `style.css?v=128` / `app.js?v=128`; DB version `v0.68.0`.
+  - Cache-busted `style.css?v=129` / `app.js?v=129`; DB version `v0.69.0`.
   - Bumped version to `v0.68.0`.
 
 ### [2026-11-29 23:16:18 IST] - v0.67.0
@@ -2433,7 +2447,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.68.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.69.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2652,5 +2666,14 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
 - **Login ke baad ka poora area SIRF PLACEHOLDER hai** — 12 placeholder cards: Ledger, Create (Groups), Ledger Create/Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel.
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
-- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de.
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exception (v0.69.0): Admin Control Panel me Default Group creation — Section 15.23.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
+
+### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
+- **Access:** sirf **Admin Control Panel** (admin-only). Koi aur menu/tile se group create nahi.
+- **Field:** **sirf "Group Name"** — koi doosra input/field nahi rakhein.
+- DB: `groups` table = `id`, `group_name` (UNIQUE), `created_at` (IST). Koi extra column add NA karein.
+- API: `GET /api/admin/groups` (list), `POST /api/admin/groups` `{ groupName }` (create). Duplicate name → friendly error.
+- UI: Default Groups card me Group Name input + `Create Group` button + list of created groups.
+- Groups khud se seed NA karein — user batayega to admin panel se create honge.
+- Ye **Section 15.22 ka single exception** hai: login ke baad yahi ek working card hai, baaki sab placeholder.
