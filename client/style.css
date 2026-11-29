@@ -866,11 +866,13 @@ a.info-contact-row:hover {
   font-size: 0.72rem;
   padding: 0.35rem 0.5rem;
   color: var(--text-dim);
+  border-left: 3px solid transparent;
 }
 
 .nav-subitem.active .nav-link {
   color: #ffffff;
   background: rgba(59, 130, 246, 0.14);
+  border-left: 3px solid var(--accent-blue);
 }
 
 .nav-item:hover .nav-link {

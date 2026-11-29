@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.54.0` (Transactions Placement + Ledger Toggle Fix)
+- **Current Version:** `v0.55.0` (Active Sub-menu Accent Bar)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -324,10 +324,21 @@ Packing Orbit/
 | `v0.52.0` | **Completed** | Sidebar closes on tap anywhere outside (right-side empty area), CSS/JS v110 | 2026-11-29 |
 | `v0.53.0` | **Completed** | Transactions parent menu with Inward/Outward sub-menus, CSS/JS v111 | 2026-11-29 |
 | `v0.54.0` | **Completed** | Transactions above Support & Help; Ledger toggle no longer closes sidebar, CSS/JS v112 | 2026-11-29 |
+| `v0.55.0` | **Completed** | Left blue accent bar on active sub-menu items (Ledger + Transactions), CSS/JS v113 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 15:25:03 IST] - v0.55.0
+- **Session:** Active Sub-menu Left Accent Bar.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Active sub-menu item par bhi **left blue vertical bar** (3px accent strip) add kiya — ab **Ledger** aur **Transactions** dono ke sub-menus par same active indicator dikhta hai.
+  - Non-active sub-items par transparent border rakha gaya taake active hone par layout shift na ho.
+  - Cache-busted `style.css?v=113` / `app.js?v=113`; package.json `0.55.0`.
+  - Updated DB `system_info.version` to `v0.55.0`.
+  - Bumped version to `v0.55.0`.
 
 ### [2026-11-29 15:11:04 IST] - v0.54.0
 - **Session:** Transactions Placement + Ledger Toggle Fix.
