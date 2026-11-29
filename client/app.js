@@ -209,8 +209,7 @@ function openCreateTarget(target) {
   const modalIds = {
     customer: 'registerCustomerModal',
     labour: 'addLabourModal',
-    transport: 'addTransportModal',
-    firm: 'createFirmModal'
+    transport: 'addTransportModal'
   };
   const modal = document.getElementById(modalIds[target]);
   if (!modal) return;
