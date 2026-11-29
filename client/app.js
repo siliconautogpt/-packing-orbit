@@ -381,7 +381,7 @@ function initLoginRoleTabs() {
       triggerPlaceholder.textContent = role === 'admin' ? '-- Select Admin --'
         : role === 'employee' ? '-- Select Packing Labour --'
         : role === 'customer' ? '-- Mobile / PIN se login karein --'
-        : '-- Subscriber login coming soon --';
+        : '-- Select Account --';
       triggerPlaceholder.classList.add('select-placeholder');
     }
 
@@ -697,7 +697,6 @@ function syncLedgerNavItem() {
         </svg>
       </span>
       <span class="nav-label">Ledger</span>
-      <span class="nav-soon">Soon</span>
       <svg class="ledger-chevron" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
         <polyline points="6 9 12 15 18 9"></polyline>
       </svg>
@@ -706,20 +705,17 @@ function syncLedgerNavItem() {
       <li class="nav-subitem" data-sub-menu="ledgerCreate">
         <a href="#ledger-create" class="nav-link">
           <span class="nav-label">Create</span>
-          <span class="nav-soon">Soon</span>
-        </a>
+            </a>
       </li>
       <li class="nav-subitem" data-sub-menu="ledgerEdit">
         <a href="#ledger-edit" class="nav-link">
           <span class="nav-label">Edit / Alter</span>
-          <span class="nav-soon">Soon</span>
-        </a>
+            </a>
       </li>
       <li class="nav-subitem" data-sub-menu="ledgerDelete">
         <a href="#ledger-delete" class="nav-link">
           <span class="nav-label">Delete</span>
-          <span class="nav-soon">Soon</span>
-        </a>
+            </a>
       </li>
     </ul>
   `;

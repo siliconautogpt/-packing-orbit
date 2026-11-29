@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.55.0` (Active Sub-menu Accent Bar)
+- **Current Version:** `v0.56.0` (All Soon Placeholders Removed)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -325,10 +325,22 @@ Packing Orbit/
 | `v0.53.0` | **Completed** | Transactions parent menu with Inward/Outward sub-menus, CSS/JS v111 | 2026-11-29 |
 | `v0.54.0` | **Completed** | Transactions above Support & Help; Ledger toggle no longer closes sidebar, CSS/JS v112 | 2026-11-29 |
 | `v0.55.0` | **Completed** | Left blue accent bar on active sub-menu items (Ledger + Transactions), CSS/JS v113 | 2026-11-29 |
+| `v0.56.0` | **Completed** | All Soon/Coming Soon placeholder texts and nav-soon CSS removed, CSS/JS v114 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 16:24:25 IST] - v0.56.0
+- **Session:** Remove All "Soon" Placeholders.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Saare **"Soon" / "Coming Soon"** placeholder texts remove kiye: 4 info-page badges, Ledger parent + uske 3 sub-menu "Soon" badges, aur Subscriber dropdown ka "coming soon" text.
+  - Ab `.nav-soon` CSS class bhi remove (unused).
+  - Koi functionality change nahi — sirf visual cleanup.
+  - Cache-busted `style.css?v=114` / `app.js?v=114`; package.json `0.56.0`.
+  - Updated DB `system_info.version` to `v0.56.0`.
+  - Bumped version to `v0.56.0`.
 
 ### [2026-11-29 15:25:03 IST] - v0.55.0
 - **Session:** Active Sub-menu Left Accent Bar.
