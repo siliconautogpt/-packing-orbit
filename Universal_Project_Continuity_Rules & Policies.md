@@ -113,7 +113,8 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.58.0` (Toggle Defaults + Page Overlap Fix)
+- **Current Version:** `v0.59.0` (Per-Menu Accent Bar Colours)
+- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -170,6 +171,7 @@ Packing Orbit/
    37. **Feature (v0.12.0):** Customer Registration — admin-only `/api/customers/register` (with firm binding), new `/api/admin/customers` list, Admin UI **+ Register Customer** modal + customer list inside Firm & License Management card. Cache-busted `style.css?v=21` / `app.js?v=21`; DB version `v0.12.0`.
    38. **Feature/Polish (v0.13.0 - v0.29.0):** Ledger Create/Edit/Delete + child-record checks; Inward module (searchable dropdowns, bale boxes, DD-MM-YYYY date, auto serial Inward No., Total Takha, WhatsApp direct-share via APK native bridge); Inward/Outward placeholders; Transportation Details (Add Transport); Firm Customer Edit/Alter; Inward Badge final design (638x1011 300 DPI, dark-green header + full-width footer, black QR, hollow bale boxes, cyan Bales + green Total Takha, real JPG signature, 7-point Terms & Conditions). Cache-busted style.css?v=77 / app.js?v=77; DB version v0.29.0.
    39. **Feature/Polish (v0.30.0 - v0.51.0):** Login redesign (role tabs, FY/Week real fields, Subscriptions, compact cards), sidebar rebuild (Support & Help), Ledger/Inward badge-style compact cards, Roto spelling, rectangle ink stamp with tilt and dots, APK native direct WhatsApp share + GitHub build, local-mode API routing. Cache-busted style.css?v=109 / app.js?v=109; DB version v0.51.0.
+   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=117 / app.js?v=117; DB version v0.59.0.
 - **Exact Resume Point:** Phase 5 - Malegaon Grey Cloth Taka Entry & Bale Packing Workflow.
 
 ---
@@ -332,6 +334,27 @@ Packing Orbit/
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 17:49:50 IST] - v0.59.0
+- **Session:** Per-Menu Sidebar Accent Bar Colours.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Saare active sidebar menus ke left bars ab **alag-alag colours** mein (Ledger purple, Transactions amber, Support cyan, Admin red, Dashboard blue; sub-menus ke apne shade).
+  - Non-active items par transparent border taake layout na khiske.
+  - Ye colour coding **Section 15.9** me mandatory formatting ke taur par record kiya.
+  - Cache-busted `style.css?v=117` / `app.js?v=117`; package.json `0.59.0`.
+  - Updated DB `system_info.version` to `v0.59.0`.
+  - Bumped version to `v0.59.0`.
+
+### [2026-11-29 17:41:54 IST] - v0.58.1
+- **Session:** Canonical UI / Formatting Spec Documented.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Added **Section 15 — Canonical UI / Formatting Specification** with final login page layout, sidebar order/permissions, Ledger/Inward cards, inward badge image spec, share rules, and a Do-Not-Redo checklist.
+  - Added pointer near Current Version: **READ SECTION 15 BEFORE ANY UI / FORMATTING CHANGE**.
+  - Added consolidated Last Action Taken item 40.
+  - Updated DB `system_info.version` to `v0.58.1`.
+  - Bumped version to `v0.58.1`.
 
 ### [2026-11-29 17:34:55 IST] - v0.58.0
 - **Session:** Sidebar Toggle Defaults + Page Overlap Fix.
@@ -2222,3 +2245,112 @@ Packing Orbit/
 - GitHub Actions `.github/workflows/build-apk.yml` builds signed debug APK and publishes direct release link on `v*` tags.
 - APK runs in local-assets mode; API calls routed to phone server `http://127.0.0.1:3000` via native fetch wrapper.
 - Latest release: `https://github.com/siliconautogpt/-packing-orbit/releases/download/v0.51.0/app-debug.apk`
+
+---
+
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.59.0)
+
+> **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
+> Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
+
+### 15.1 Global Rules
+- Cache busting: `style.css?v=116`, `app.js?v=116` (har CSS/JS change par bump karein).
+- DB `system_info.version` = `v0.58.0` (har change par bump + changelog IST timestamp).
+- Server: `node server/index.js` (port 3000). Server change par restart zaroori; client change par static serve.
+- No root/sudo. APK build GitHub Actions se; local me Java SDK nahi.
+- Har change ke saath: Current Version line, roadmap row, changelog entry, aur agar UI ho to ye section update.
+
+### 15.2 Login Page (Final)
+```
+[ header bar: 🛡 Packing Orbit ......... Subscriptions ]   width 100%, max 420px, height 44px
+──────────────────────────────────────────────  full-page-width 1px separator
+[ Admin | Employees | Customer | Subscribers ]            equal-width role tabs
+┌──────────────────────────────────────────┐
+│  <role> Login                            │  compact card, max-width 340px
+│  Select Firm (Paid License) *            │  custom searchable dropdown
+│  Select Financial Year *                 │  custom dropdown: 2024-25, 2025-26…
+│  Week Starts   |   Week Ends             │  both disabled; pencil ✎ only for Admin
+│  Select Account (Quick Login)            │  hidden for Customer/Subscriber tabs
+│  Mobile/Username + Password/PIN          │
+│  [ Login to Account ]                    │
+└──────────────────────────────────────────┘
+```
+- **Header/tabs after login nahi dikhte** — sirf login gate par.
+- **Subscriptions** button Pricing page kholta hai; Pricing menu kahin nahi.
+- **Role tabs**: Admin → admins list, Employees → labours list, Customer → manual mobile+PIN, Subscribers → license purchase only (FY/Week fields hidden, submit disabled).
+- FY format **sirf** `YYYY-YY` (e.g. `2026-27`). Indian FY April→March. `/api/financial/context` se data.
+- Week: Monday → Saturday. FY + week **real data fields** hain — `login_logs` aur `inward_entries` me store.
+- Week End admin edit (pencil) festival extension ke liye (3-5 din, week 10-12 din).
+- Card compact: screen center, NO scroll. Inputs ~32px, font 0.78rem, gaps 0.45rem.
+- **"Soon"/"Coming Soon" text kahin nahi** — sab remove.
+
+### 15.3 Sidebar (Final)
+```
+Dashboard
+Ledger ▸                     (admin only, DEFAULT COLLAPSED)
+   Create | Edit/Alter | Delete
+Transactions ▸               (admin + employee, DEFAULT COLLAPSED)
+   Inward | Outward
+Support & Help               (contacts page: phone/email/location)
+Admin Control Panel          (admin only)
+```
+- Parent toggle **sirf tab par click se** expand/collapse. Hamburger open par sab collapsed.
+- Active item par **left 3px blue vertical bar** (parent + sub-item dono).
+- Sidebar bahar kahin bhi tap → close. Toggle par tap → sidebar open rahegi.
+- Kisi bhi page se doosre menu par click → purana page pehle hide, naya page dikhe (overlap nahi).
+
+### 15.4 Ledger → Create Card
+- Compact, top-left **green badge "Ledger — Create"** + 12px small plus icon.
+- Fields: searchable Customer → Customer Code → Token → **Type inline chips (Cotton / Roto / PC)** → Quality → Takha/Bales.
+- Type spelling **"Roto"** (DB me stored `Roti` CHECK constraint ke liye, server normalize karta hai).
+- Bale numbers hollow rectangle boxes me, grid, compact.
+
+### 15.5 Inward Card
+- Compact, top-left **green badge "Inward"** + chhota inward icon (Ledger Create jaisa).
+- Fields: Firm, FY, Week (from login session) → Customer → Code → Token → Type → Quality → Bale Numbers.
+- Bale numbers hollow boxes, max 30, fast mode: Enter ya comma se nayi box.
+
+### 15.6 Inward Badge Image (Print / Share) — FINAL
+- **638 × 1011 px portrait**, PNG with **300 DPI** (`pHYs` metadata).
+- Rounded corners (r=28), white background, outer gray border.
+- Header: full-width dark green band; white "PACKING ORBIT" + subhead; **200px black QR** top-right.
+- Centered bold firm name + "INWARD ENTRY" heading.
+- Compact rows; **Quality = Type + Quality** (`Roto 62 x 42`).
+- Bale Numbers: hollow boxes (up to 3 lines).
+- **Bales** = light cyan patch; **Total Takha** = light green patch (bales × takha).
+- Bottom-left: 7-point **Terms & Conditions** (must be received, 24h shortage, ledger quality/rate, computer-generated, dispatch within 24h, risk ceases at godown, >10 days = godown charge).
+- Bottom-right: firm `[Admin1]` → **real JPG signature** (`client/signature.jpg`) → "Authorised Signatory".
+- Between T&C and signatory: **rectangle red ink stamp** — "PACKING ORBIT / firm / OFFICIAL SEAL / VERIFIED", 16° right-pivot, ink-spread dots, raised lower line.
+- Footer: full-width borderless dark green bar, white "Original Brand - License Protected".
+- Sharing: **no caption, no download**. APK native bridge image directly to registered customer's WhatsApp (`jid`), no search.
+
+### 15.7 Permissions
+- Admin: Ledger, Admin Control Panel, FY/Week edit, all admin APIs.
+- Employee: Transactions (Inward/Outward), Support & Help.
+- Customer: customer login only, own data.
+- Subscriber: license purchase only; no app data login.
+
+### 15.8 Do-Not-Redo Checklist
+- ❌ Do not re-add header tabs / Pricing menu / Settled "Soon" badges.
+- ❌ Do not make FY native select or long format.
+- ❌ Do not auto-expand sidebar toggles.
+- ❌ Do not call `switchTab()` from sidebar parent toggle.
+- ❌ Do not let admin panel open over another page.
+- ❌ Do not change badge size/DPI/format without updating this section.
+
+### 15.9 MANDATORY — Sidebar Active Accent Bar Colours (v0.59.0)
+Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pehchaan aasan ho:
+
+| Menu / Sub-menu | Accent colour | CSS value |
+|---|---|---|
+| Dashboard | Blue | `#3b82f6` |
+| Ledger (parent) | Purple | `#8b5cf6` |
+| Ledger → Create / Edit-Alter / Delete | Light purple | `#a78bfa` |
+| Transactions (parent) | Amber | `#f59e0b` |
+| Transactions → Inward / Outward | Yellow | `#fbbf24` |
+| Support & Help | Cyan | `#06b6d4` |
+| Admin Control Panel | Red | `#ef4444` |
+
+- Non-active items par `border-left: 3px solid transparent` — active hone par layout shift nahi.
+- Ye colour coding **mandatory** hai; koi nayi menu add kare to uska apna alag colour choose karke is table me record karein.
+- Sirf colour badla gaya hai — toggle behaviour, permissions aur navigation waise hi (Section 15.3).

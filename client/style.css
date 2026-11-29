@@ -2893,3 +2893,40 @@ a.info-contact-row:hover {
 #inwardPage .info-page-sub {
   margin: 0 0 0.3rem;
 }
+
+/* ===== DISTINCT ACTIVE ACCENT BARS PER SIDEBAR MENU ===== */
+.nav-item .nav-link {
+  border-left: 3px solid transparent;
+}
+
+/* Dashboard — blue */
+.nav-item[data-menu="dashboard"].active .nav-link {
+  border-left-color: #3b82f6;
+}
+
+/* Ledger — purple; its sub-menus — light purple */
+.nav-item[data-menu="ledger"].active .nav-link {
+  border-left-color: #8b5cf6;
+}
+.nav-subitem[data-sub-menu^="ledger"].active .nav-link {
+  border-left-color: #a78bfa;
+}
+
+/* Transactions — amber; its sub-menus — yellow */
+.nav-item[data-menu="transactions"].active .nav-link {
+  border-left-color: #f59e0b;
+}
+.nav-subitem[data-sub-menu="inward"].active .nav-link,
+.nav-subitem[data-sub-menu="outward"].active .nav-link {
+  border-left-color: #fbbf24;
+}
+
+/* Support & Help — cyan */
+.nav-item[data-menu="support"].active .nav-link {
+  border-left-color: #06b6d4;
+}
+
+/* Admin Control Panel — red */
+.nav-item[data-menu="admin-control"].active .nav-link {
+  border-left-color: #ef4444;
+}
