@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.60.0` (Universal Create Hub)
+- **Current Version:** `v0.61.0` (Single Creation Entry Point)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE.
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -171,7 +171,7 @@ Packing Orbit/
    37. **Feature (v0.12.0):** Customer Registration — admin-only `/api/customers/register` (with firm binding), new `/api/admin/customers` list, Admin UI **+ Register Customer** modal + customer list inside Firm & License Management card. Cache-busted `style.css?v=21` / `app.js?v=21`; DB version `v0.12.0`.
    38. **Feature/Polish (v0.13.0 - v0.29.0):** Ledger Create/Edit/Delete + child-record checks; Inward module (searchable dropdowns, bale boxes, DD-MM-YYYY date, auto serial Inward No., Total Takha, WhatsApp direct-share via APK native bridge); Inward/Outward placeholders; Transportation Details (Add Transport); Firm Customer Edit/Alter; Inward Badge final design (638x1011 300 DPI, dark-green header + full-width footer, black QR, hollow bale boxes, cyan Bales + green Total Takha, real JPG signature, 7-point Terms & Conditions). Cache-busted style.css?v=77 / app.js?v=77; DB version v0.29.0.
    39. **Feature/Polish (v0.30.0 - v0.51.0):** Login redesign (role tabs, FY/Week real fields, Subscriptions, compact cards), sidebar rebuild (Support & Help), Ledger/Inward badge-style compact cards, Roto spelling, rectangle ink stamp with tilt and dots, APK native direct WhatsApp share + GitHub build, local-mode API routing. Cache-busted style.css?v=109 / app.js?v=109; DB version v0.51.0.
-   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=118 / app.js?v=118; DB version v0.60.0.
+   40. **Canonical UI Spec (v0.30.0 - v0.58.0):** Login redesign, sidebar order/toggles, Ledger/Inward cards, badge final design, stamp, signature, T&C, share rules, permissions — all documented in **Section 15**. Cache-busted style.css?v=119 / app.js?v=119; DB version v0.61.0.
 - **Exact Resume Point:** Phase 5 - Malegaon Grey Cloth Taka Entry & Bale Packing Workflow.
 
 ---
@@ -334,6 +334,18 @@ Packing Orbit/
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 19:37:21 IST] - v0.61.0
+- **Session:** Single Creation Entry Point — Admin Panel Add Buttons Removed.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Admin Control Panel se `+ Add Labour`, `+ Add Transport`, `+ Register Customer`, `+ Create Firm` buttons remove kiye.
+  - Ab saari creation sirf **Create hub** se — unhi modals ko hub tiles kholte hain.
+  - Admin panel ab sirf view/manage (edit, suspend, license copy, audit) karta hai.
+  - Ye rule **Section 15.11** me mandatory ke taur par record kiya.
+  - Cache-busted `style.css?v=119` / `app.js?v=119`; package.json `0.61.0`.
+  - Updated DB `system_info.version` to `v0.61.0`.
+  - Bumped version to `v0.61.0`.
 
 ### [2026-11-29 18:27:04 IST] - v0.60.0
 - **Session:** Universal Create Hub.
@@ -2261,7 +2273,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.60.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.61.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2375,3 +2387,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - `openCreateTarget(target)` page targets ke liye `switchTab()`, modal targets ke liye modal open karta hai.
 - Labour / Transport / Firm tiles admin-only (purple tint); baaki roles ke liye available.
 - Nayi creation features add karein to hub me naya tile add karna mandatory hai.
+
+### 15.11 MANDATORY — Single Creation Entry Point (v0.61.0)
+- **Sirf Create hub** (Ledger → Create) se hi nayi cheezein banayi jaati hain.
+- Admin Control Panel me **koi bhi Add/Create button nahi** — wahan sirf view/manage/edit/suspend/license-copy actions hote hain.
+- Hata diye gaye buttons: `+ Add Labour`, `+ Add Transport`, `+ Register Customer`, `+ Create Firm`.
+- Unke modals (`#addLabourModal`, `#addTransportModal`, `#registerCustomerModal`, `#createFirmModal`) ab **Create hub tiles** se khulte hain (`openCreateTarget()`).
+- Nayi creation feature aaye to uska tile Create hub me add karein — Admin Control Panel me button add NA karein.
