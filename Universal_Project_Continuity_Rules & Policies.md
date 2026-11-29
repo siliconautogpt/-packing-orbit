@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.52.0` (Sidebar Close On Outside Tap)
+- **Current Version:** `v0.53.0` (Transactions Parent Menu)
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -322,10 +322,24 @@ Packing Orbit/
 | `v0.50.0` | **Completed** | Compact Inward card — reduced padding/gaps/heights to fit screen, CSS/JS v108 | 2026-11-29 |
 | `v0.51.0` | **Completed** | Inward top-left badge + small icon like Ledger Create, reduced top space, CSS/JS v109 | 2026-11-29 |
 | `v0.52.0` | **Completed** | Sidebar closes on tap anywhere outside (right-side empty area), CSS/JS v110 | 2026-11-29 |
+| `v0.53.0` | **Completed** | Transactions parent menu with Inward/Outward sub-menus, CSS/JS v111 | 2026-11-29 |
 
 ---
 
 ## 10. Changelog & Activity Log (IST)
+
+### [2026-11-29 15:02:12 IST] - v0.53.0
+- **Session:** Transactions Parent Menu (Inward / Outward).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger ki tarah hi ek parent menu **"Transactions"** banaya jiske niche **Inward** aur **Outward** sub-menus hain.
+  - Standalone Inward/Outward sidebar items remove kiye; ab dono Transactions ke under nested dikhte hain (expand/collapse chevron ke saath).
+  - Parent toggle karta hai, sub-item click par apni page khulti hai; active state dono par set hota hai.
+  - Access sirf **Admin + Employee** (customer nahi) — role guard waise hi.
+  - Sidebar order: Dashboard → Ledger → **Transactions (Inward/Outward)** → Support & Help → Admin Control Panel.
+  - Cache-busted `style.css?v=111` / `app.js?v=111`; package.json `0.53.0`.
+  - Updated DB `system_info.version` to `v0.53.0`.
+  - Bumped version to `v0.53.0`.
 
 ### [2026-11-29 14:48:28 IST] - v0.52.0
 - **Session:** Sidebar Close On Outside Tap.

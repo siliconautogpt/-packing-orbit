@@ -751,60 +751,75 @@ function syncLedgerNavItem() {
   else navList.appendChild(ledgerLi);
 }
 
-// Inward / Outward placeholders — Admin + Employee (Labour) only, after Ledger
+// Transactions — parent menu with Inward / Outward sub-menus (Admin + Employee only)
 function syncOpsNavItems() {
   const navList = document.getElementById('navList');
   if (!navList) return;
 
   const canAccess = !!(currentUser && ['admin', 'employee'].includes(currentUser.role));
-  ['inward', 'outward'].forEach((key) => {
-    const existing = navList.querySelector(`.nav-item[data-menu="${key}"]`);
-    if (!canAccess) {
-      if (existing) existing.remove();
-      return;
-    }
-    if (existing) return;
+  const existing = navList.querySelector('.nav-item[data-menu="transactions"]');
+  if (!canAccess) {
+    if (existing) existing.remove();
+    return;
+  }
+  if (existing) return;
 
-    const labels = { inward: 'Inward', outward: 'Outward' };
-    const paths = {
-      inward: '<line x1="12" y1="3" x2="12" y2="15"></line><polyline points="7 10 12 15 17 10"></polyline><path d="M5 21h14"></path>',
-      outward: '<line x1="12" y1="15" x2="12" y2="3"></line><polyline points="7 8 12 3 17 8"></polyline><path d="M5 21h14"></path>'
-    };
-    const li = document.createElement('li');
-    li.className = 'nav-item';
-    li.setAttribute('data-menu', key);
-    li.innerHTML = `
-      <a href="#${key}" class="nav-link">
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">${paths[key]}</svg>
-        </span>
-        <span class="nav-label">${labels[key]}</span>
-        <span class="nav-soon">Soon</span>
-      </a>
-    `;
-    li.addEventListener('click', (e) => {
+  const li = document.createElement('li');
+  li.className = 'nav-item ledger-parent expanded';
+  li.setAttribute('data-menu', 'transactions');
+  li.innerHTML = `
+    <a href="#transactions" class="nav-link">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+          <polyline points="16 3 21 3 21 8"></polyline>
+          <line x1="4" y1="20" x2="21" y2="3"></line>
+          <polyline points="21 16 21 21 16 21"></polyline>
+          <line x1="15" y1="15" x2="21" y2="21"></line>
+          <line x1="4" y1="4" x2="9" y2="9"></line>
+        </svg>
+      </span>
+      <span class="nav-label">Transactions</span>
+      <svg class="ledger-chevron" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </a>
+    <ul class="nav-sublist">
+      <li class="nav-subitem" data-sub-menu="inward">
+        <a href="#inward" class="nav-link"><span class="nav-label">Inward</span></a>
+      </li>
+      <li class="nav-subitem" data-sub-menu="outward">
+        <a href="#outward" class="nav-link"><span class="nav-label">Outward</span></a>
+      </li>
+    </ul>
+  `;
+
+  // Parent click toggles the sub-menu
+  const parentLink = li.querySelector('.nav-link');
+  if (parentLink) {
+    parentLink.addEventListener('click', (e) => {
       e.preventDefault();
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      li.classList.add('active');
-      switchTab(key);
+      li.classList.toggle('expanded');
     });
+  }
 
-    const ledgerLi = navList.querySelector('.nav-item[data-menu="ledger"]');
-    if (ledgerLi) {
-      // insert after Ledger, keeping Inward before Outward
-      if (key === 'outward') {
-        const inwardLi = navList.querySelector('.nav-item[data-menu="inward"]');
-        if (inwardLi) inwardLi.after(li);
-        else ledgerLi.after(li);
-      } else {
-        ledgerLi.after(li);
-      }
-    } else {
-      const firstNav = navList.querySelector('.nav-item');
-      if (firstNav) firstNav.after(li);
-      else navList.appendChild(li);
-    }
+  // Sub-items open their pages
+  li.querySelectorAll('.nav-subitem').forEach((sub) => {
+    sub.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.nav-item, .nav-subitem').forEach((el) => el.classList.remove('active'));
+      li.classList.add('active');
+      sub.classList.add('active');
+      switchTab(sub.getAttribute('data-sub-menu'));
+    });
   });
+
+  // Place just before Support & Help / Admin Control Panel
+  const adminLi = navList.querySelector('.nav-item[data-menu="admin-control"]');
+  const supportLi = navList.querySelector('.nav-item[data-menu="support"]');
+  if (adminLi) navList.insertBefore(li, adminLi);
+  else if (supportLi) navList.insertBefore(li, supportLi);
+  else navList.appendChild(li);
 }
 
 // Add or remove the Admin Control Panel item in the left sidebar based on role
