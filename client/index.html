@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=139">
+  <link rel="stylesheet" href="style.css?v=140">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -123,18 +123,20 @@
             <!-- 0. Firm / Paid License Selection (First) -->
             <div class="form-group">
               <label class="form-label">Select Firm (Paid License) *</label>
-              <select id="firmSelect" class="form-input-plain" required>
-                <option value="">Loading firms...</option>
-              </select>
+              <div class="field-dropdown" data-field-dropdown="firm">
+                <input type="text" class="form-input-plain field-dropdown-input" id="firmSelect" placeholder="Loading firms..." readonly autocomplete="off">
+                <div class="field-dropdown-list" id="firmSelectList"></div>
+              </div>
             </div>
 
             <!-- 0.5 Financial Year + Week (hidden for Subscribers) -->
             <div id="loginFinancialFields">
               <div class="form-group">
                 <label class="form-label">Select Financial Year *</label>
-                <select id="financialYearSelect" class="form-input-plain" required>
-                  <option value="">Loading financial years...</option>
-                </select>
+                <div class="field-dropdown" data-field-dropdown="financialYear">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="financialYearSelect" placeholder="Loading financial years..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="financialYearSelectList"></div>
+                </div>
               </div>
               <div class="form-row-2">
                 <div class="form-group">
@@ -154,22 +156,10 @@
             <!-- 1. Quick Account Select Dropdown (Second) — Custom, stays within form bounds -->
             <div class="form-group">
               <label for="quickAccountSelect" class="form-label">Select Account (Quick Login)</label>
-              <select id="customAccountSelect" class="form-input-plain">
-                <option value="">-- Select Account --</option>
-                <optgroup label="Admins (Password: admin123)">
-                  <option value="admin" data-password="admin123" data-role="admin">admin — Firm Owner (Main Admin)</option>
-                  <option value="admin1" data-password="admin123" data-role="admin">admin1 — Haji Sahab (Owner / Admin 1)</option>
-                  <option value="admin2" data-password="admin123" data-role="admin">admin2 — Munim Ji (Manager / Admin 2)</option>
-                  <option value="admin3" data-password="admin123" data-role="admin">admin3 — Partner (Admin 3)</option>
-                  <option value="admin4" data-password="admin123" data-role="admin">admin4 — Supervisor (Admin 4)</option>
-                  <option value="admin5" data-password="admin123" data-role="admin">admin5 — Accounts Head (Admin 5)</option>
-                </optgroup>
-                <optgroup label="Packing Labours">
-                  <option value="9309384084" data-password="4567" data-role="employee">9309384084 — Shahzad Raja</option>
-                  <option value="9800000001" data-password="1234" data-role="employee">9800000001 — Babu Lal</option>
-                  <option value="9800000002" data-password="1234" data-role="employee">9800000002 — Irfan Bhai</option>
-                </optgroup>
-              </select>
+              <div class="field-dropdown" data-field-dropdown="quickAccount">
+                <input type="text" class="form-input-plain field-dropdown-input" id="customAccountSelect" placeholder="-- Select Account --" readonly autocomplete="off">
+                <div class="field-dropdown-list" id="customAccountSelectList"></div>
+              </div>
             </div>
 
             <!-- 2. Mobile Number or Username -->
@@ -329,9 +319,10 @@
 
             <div class="form-group">
               <label for="newLedgerUnder" class="form-label">Under *</label>
-              <select id="newLedgerUnder" class="form-input-plain" required>
-                <option value="">Select Group...</option>
-              </select>
+              <div class="field-dropdown" data-field-dropdown="newLedger">
+                <input type="text" class="form-input-plain field-dropdown-input" id="newLedgerUnder" placeholder="Select Group..." readonly autocomplete="off">
+                <div class="field-dropdown-list" id="newLedgerUnderList"></div>
+              </div>
             </div>
 
             <div class="login-error-msg" id="newLedgerErrorMsg"></div>
@@ -492,9 +483,10 @@
 
               <div class="form-group">
                 <label class="form-label">Under *</label>
-                <select id="customerUnderSelect" class="form-input-plain" required>
-                  <option value="">Select Group...</option>
-                </select>
+                <div class="field-dropdown" data-field-dropdown="customerUnder">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="customerUnderSelect" placeholder="Select Group..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="customerUnderSelectList"></div>
+                </div>
               </div>
 
               <div class="form-group">
@@ -538,9 +530,10 @@
 
               <div class="form-group">
                 <label for="employeeUnderSelect" class="form-label">Under *</label>
-                <select id="employeeUnderSelect" class="form-input-plain" required>
-                  <option value="">Select Group...</option>
-                </select>
+                <div class="field-dropdown" data-field-dropdown="employeeUnder">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="employeeUnderSelect" placeholder="Select Group..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="employeeUnderSelectList"></div>
+                </div>
               </div>
 
               <div class="login-error-msg" id="employeeRegisterErrorMsg"></div>
@@ -574,9 +567,10 @@
             <form id="deleteGroupForm" class="modal-form" autocomplete="off">
               <div class="form-group">
                 <label for="deleteGroupSelect" class="form-label">Default Group List *</label>
-                <select id="deleteGroupSelect" class="form-input-plain" required>
-                  <option value="">Select Group...</option>
-                </select>
+                <div class="field-dropdown" data-field-dropdown="deleteGroup">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="deleteGroupSelect" placeholder="Select Group..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="deleteGroupSelectList"></div>
+                </div>
               </div>
 
               <div class="login-error-msg" id="deleteGroupMsg"></div>
@@ -649,11 +643,10 @@
 
         <div class="form-group">
           <label for="firmLicenseType" class="form-label">License Type *</label>
-          <select id="firmLicenseType" class="form-input-plain" required>
-            <option value="owner">Owner Firm — Free of Charge (₹0)</option>
-            <option value="testing">Testing Firm — Free of Charge (₹0)</option>
-            <option value="lifetime">Lifetime Purchased — Paid</option>
-          </select>
+          <div class="field-dropdown" data-field-dropdown="licenseType">
+            <input type="text" class="form-input-plain field-dropdown-input" id="firmLicenseType" placeholder="Select License Type..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="firmLicenseTypeList"></div>
+          </div>
         </div>
 
         <div class="form-row-2">
@@ -728,6 +721,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=139"></script>
+  <script src="app.js?v=140"></script>
 </body>
 </html>

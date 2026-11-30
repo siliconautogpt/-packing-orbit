@@ -3130,3 +3130,88 @@ select.form-input-plain {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* ===== REUSABLE FIELD DROPDOWN LIST (inline, inside card) ===== */
+.field-dropdown {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.field-dropdown::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-dim);
+  border-bottom: 1.5px solid var(--text-dim);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.field-dropdown.open::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+
+.field-dropdown-input {
+  cursor: pointer;
+  padding-right: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.field-dropdown-list {
+  display: none;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 190px;
+  overflow-y: auto;
+  background: #111827;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  z-index: 60;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.field-dropdown.open .field-dropdown-list {
+  display: block;
+}
+
+.field-option {
+  padding: 0.5rem 0.7rem;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-option:hover,
+.field-option.selected {
+  background: rgba(59, 130, 246, 0.16);
+  color: #ffffff;
+}
+
+.field-option-group {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: default;
+}
+
+.field-option-empty {
+  padding: 0.6rem 0.7rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  cursor: default;
+}

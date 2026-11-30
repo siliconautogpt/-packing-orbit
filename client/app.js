@@ -227,6 +227,146 @@ function installCardBackButtons() {
 let licenseStatusCache = null;
 
 // Universal origin-aware back navigation
+// ===== REUSABLE INLINE FIELD DROPDOWN (list below the field, inside the card) =====
+// Har dropdown isi component se banta hai — native picker / full-screen list nahi.
+const fieldDropdownState = {};   // key -> { options, value, onChange }
+const fieldDropdownHandlers = {};
+
+function getFieldDropdownWrap(key) {
+  return document.querySelector('[data-field-dropdown="' + key + '"]');
+}
+
+function renderFieldDropdownList(key) {
+  const wrap = getFieldDropdownWrap(key);
+  if (!wrap) return;
+  const list = wrap.querySelector('.field-dropdown-list');
+  const state = fieldDropdownState[key] || { options: [], value: '' };
+  if (!list) return;
+
+  list.innerHTML = '';
+  if (!state.options.length) {
+    const empty = document.createElement('div');
+    empty.className = 'field-option-empty';
+    empty.textContent = 'Koi option nahi';
+    list.appendChild(empty);
+    return;
+  }
+
+  let lastGroup = null;
+  state.options.forEach((opt) => {
+    if (opt.group && opt.group !== lastGroup) {
+      const g = document.createElement('div');
+      g.className = 'field-option-group';
+      g.textContent = opt.group;
+      list.appendChild(g);
+      lastGroup = opt.group;
+    }
+    const el = document.createElement('div');
+    el.className = 'field-option' + (String(opt.value) === String(state.value) ? ' selected' : '');
+    el.setAttribute('data-value', String(opt.value));
+    if (opt.meta) {
+      Object.entries(opt.meta).forEach(([k, v]) => el.setAttribute('data-' + k, String(v)));
+    }
+    el.textContent = opt.label;
+    list.appendChild(el);
+  });
+}
+
+function setFieldDropdown(key, options, selectedValue, onChange) {
+  const wrap = getFieldDropdownWrap(key);
+  if (!wrap) return;
+  const input = wrap.querySelector('.field-dropdown-input');
+
+  fieldDropdownState[key] = {
+    options: options || [],
+    value: selectedValue == null ? '' : String(selectedValue),
+    onChange: null
+  };
+  if (typeof onChange === 'function') fieldDropdownHandlers[key] = onChange;
+
+  const selected = fieldDropdownState[key].options.find(
+    (o) => String(o.value) === String(fieldDropdownState[key].value)
+  );
+  if (input) input.value = selected ? selected.label : (wrap.dataset.placeholder || '');
+  renderFieldDropdownList(key);
+}
+
+function fieldDropdownValue(key) {
+  const state = fieldDropdownState[key];
+  return state ? String(state.value || '') : '';
+}
+
+function clearFieldDropdown(key, placeholder) {
+  const wrap = getFieldDropdownWrap(key);
+  setFieldDropdown(key, fieldDropdownState[key] ? fieldDropdownState[key].options : [], '', null);
+  if (wrap) {
+    const input = wrap.querySelector('.field-dropdown-input');
+    if (input) input.value = placeholder || wrap.dataset.placeholder || '';
+  }
+  closeAllFieldDropdowns();
+}
+
+function closeAllFieldDropdowns(except) {
+  document.querySelectorAll('.field-dropdown.open').forEach((el) => {
+    if (el !== except) el.classList.remove('open');
+  });
+}
+
+function initFieldDropdowns() {
+  document.querySelectorAll('[data-field-dropdown]').forEach((wrap) => {
+    if (wrap.dataset.fieldInit) return;
+    wrap.dataset.fieldInit = '1';
+    const key = wrap.getAttribute('data-field-dropdown');
+    const input = wrap.querySelector('.field-dropdown-input');
+    const list = wrap.querySelector('.field-dropdown-list');
+
+    if (input) {
+      input.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !wrap.classList.contains('open');
+        closeAllFieldDropdowns(wrap);
+        if (willOpen) {
+          wrap.classList.add('open');
+          renderFieldDropdownList(key);
+        } else {
+          wrap.classList.remove('open');
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') wrap.classList.remove('open');
+      });
+    }
+
+    if (list) {
+      list.addEventListener('click', (e) => {
+        const opt = e.target.closest('.field-option');
+        if (!opt) return;
+        e.stopPropagation();
+        const value = opt.getAttribute('data-value');
+        const state = fieldDropdownState[key];
+        const chosen = state && state.options.find((o) => String(o.value) === String(value));
+        if (!chosen) return;
+
+        state.value = String(value);
+        if (input) input.value = chosen.label;
+        list.querySelectorAll('.field-option').forEach((o) => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        wrap.classList.remove('open');
+
+        const handler = fieldDropdownHandlers[key];
+        if (typeof handler === 'function') handler(chosen);
+      });
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.field-dropdown')) closeAllFieldDropdowns();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllFieldDropdowns();
+  });
+}
+
 let viewHistory = [];
 let currentViewKey = 'home';
 let navigatingBack = false;
@@ -453,9 +593,6 @@ function initGroupCreate() {
 
 // ===== CUSTOMER REGISTRATION (Under = native select, A-Z sorted) =====
 async function loadUnderGroupOptions() {
-  const select = document.getElementById('customerUnderSelect');
-  if (!select) return;
-
   try {
     const res = await fetch('/api/admin/groups', {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
@@ -466,13 +603,7 @@ async function loadUnderGroupOptions() {
     const groups = [...(data.data || [])].sort((a, b) =>
       String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
     );
-    select.innerHTML = '<option value="">Select Group...</option>';
-    groups.forEach((g) => {
-      const opt = document.createElement('option');
-      opt.value = String(g.id);
-      opt.textContent = g.group_name;
-      select.appendChild(opt);
-    });
+    setFieldDropdown('customerUnder', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '');
   } catch (err) {
     console.error('Error loading Under group options:', err);
   }
@@ -525,7 +656,7 @@ function initCustomerRegistration() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const mobile = document.getElementById('customerMobileInput').value.trim();
-    const underGroupId = document.getElementById('customerUnderSelect').value;
+    const underGroupId = fieldDropdownValue('customerUnder');
     const password = document.getElementById('customerPasswordInput').value;
     const errBox = document.getElementById('customerRegisterErrorMsg');
     if (errBox) errBox.style.display = 'none';
@@ -555,6 +686,7 @@ function initCustomerRegistration() {
       const data = await res.json();
       if (data.success) {
         form.reset();
+        clearFieldDropdown('customerUnder', 'Select Group...');
         alert(data.message || `Customer registered. PIN: ${data.pin}`);
         loadRegisteredCustomers();
       } else if (errBox) {
@@ -569,12 +701,9 @@ function initCustomerRegistration() {
 
 // ===== DELETE DEFAULT GROUP (Only By Admin) =====
 async function loadDeleteGroupOptions() {
-  const select = document.getElementById('deleteGroupSelect');
-  if (!select) return;
-
   try {
     const res = await fetch('/api/admin/groups', {
-      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
     if (!data.success) return;
@@ -582,13 +711,7 @@ async function loadDeleteGroupOptions() {
     const groups = [...(data.data || [])].sort((a, b) =>
       String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
     );
-    select.innerHTML = '<option value="">Select Group...</option>';
-    groups.forEach((g) => {
-      const opt = document.createElement('option');
-      opt.value = String(g.id);
-      opt.textContent = g.group_name;
-      select.appendChild(opt);
-    });
+    setFieldDropdown('deleteGroup', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '');
   } catch (err) {
     console.error('Error loading delete group options:', err);
   }
@@ -603,10 +726,11 @@ function initDeleteGroup() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const groupId = document.getElementById('deleteGroupSelect').value;
+    const groupId = fieldDropdownValue('deleteGroup');
     const msg = document.getElementById('deleteGroupMsg');
-    const select = document.getElementById('deleteGroupSelect');
-    const groupName = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].textContent : '';
+    const state = fieldDropdownState['deleteGroup'];
+    const chosen = state && state.options.find((o) => String(o.value) === String(groupId));
+    const groupName = chosen ? chosen.label : '';
     if (msg) msg.style.display = 'none';
 
     if (!groupId) {
@@ -642,12 +766,9 @@ function initDeleteGroup() {
 
 // ===== NEW LEDGER (Ledger → Create) =====
 async function loadNewLedgerUnderOptions() {
-  const select = document.getElementById('newLedgerUnder');
-  if (!select) return;
-
   try {
     const res = await fetch('/api/admin/groups', {
-      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
     if (!data.success) return;
@@ -655,13 +776,7 @@ async function loadNewLedgerUnderOptions() {
     const groups = [...(data.data || [])].sort((a, b) =>
       String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
     );
-    select.innerHTML = '<option value="">Select Group...</option>';
-    groups.forEach((g) => {
-      const opt = document.createElement('option');
-      opt.value = String(g.id);
-      opt.textContent = g.group_name;
-      select.appendChild(opt);
-    });
+    setFieldDropdown('newLedger', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '');
   } catch (err) {
     console.error('Error loading Ledger Under options:', err);
   }
@@ -714,7 +829,7 @@ function initNewLedgerForm() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('newLedgerName').value.trim();
-    const underGroupId = document.getElementById('newLedgerUnder').value;
+    const underGroupId = fieldDropdownValue('newLedger');
     const errBox = document.getElementById('newLedgerErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
@@ -739,6 +854,7 @@ function initNewLedgerForm() {
       const data = await res.json();
       if (data.success) {
         form.reset();
+        clearFieldDropdown('newLedger', 'Select Group...');
         alert(data.message || 'Ledger create ho gaya.');
         loadCreatedLedgers();
       } else if (errBox) {
@@ -753,12 +869,9 @@ function initNewLedgerForm() {
 
 // ===== EMPLOYEES REGISTRATION (native Under dropdown, sorted A-Z) =====
 async function loadEmployeeUnderOptions() {
-  const select = document.getElementById('employeeUnderSelect');
-  if (!select) return;
-
   try {
     const res = await fetch('/api/admin/groups', {
-      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
     if (!data.success) return;
@@ -766,13 +879,7 @@ async function loadEmployeeUnderOptions() {
     const groups = [...(data.data || [])].sort((a, b) =>
       String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
     );
-    select.innerHTML = '<option value="">Select Group...</option>';
-    groups.forEach((g) => {
-      const opt = document.createElement('option');
-      opt.value = String(g.id);
-      opt.textContent = g.group_name;
-      select.appendChild(opt);
-    });
+    setFieldDropdown('employeeUnder', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '');
   } catch (err) {
     console.error('Error loading employee Under options:', err);
   }
@@ -825,7 +932,7 @@ function initEmployeeRegistration() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const mobile = document.getElementById('employeeMobileInput').value.trim();
-    const underGroupId = document.getElementById('employeeUnderSelect').value;
+    const underGroupId = fieldDropdownValue('employeeUnder');
     const errBox = document.getElementById('employeeRegisterErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
@@ -850,6 +957,7 @@ function initEmployeeRegistration() {
       const data = await res.json();
       if (data.success) {
         form.reset();
+        clearFieldDropdown('employeeUnder', 'Select Group...');
         alert(data.message || `Employee registered. PIN: ${data.pin}`);
         loadRegisteredEmployees();
       } else if (errBox) {
@@ -870,7 +978,6 @@ function shortFinancialYear(fy) {
 }
 
 async function loadFinancialContext() {
-  const select = document.getElementById('financialYearSelect');
   const startEl = document.getElementById('loginWeekStart');
   const endEl = document.getElementById('loginWeekEnd');
   try {
@@ -879,16 +986,10 @@ async function loadFinancialContext() {
     if (!result.success || !result.data) return;
     const ctx = result.data;
 
-    if (select) {
-      select.innerHTML = '<option value="">Select Financial Year...</option>';
-      (ctx.financialYears || []).forEach((fy) => {
-        const opt = document.createElement('option');
-        opt.value = fy;
-        opt.textContent = shortFinancialYear(fy);
-        select.appendChild(opt);
-      });
-      select.value = ctx.financialYear;
-    }
+    const years = (ctx.financialYears || []).map((fy) => ({ value: fy, label: shortFinancialYear(fy) }));
+    setFieldDropdown('financialYear', years, ctx.financialYear, (chosen) => {
+      selectedFinancialYear = chosen.value;
+    });
     selectedFinancialYear = ctx.financialYear;
 
     if (startEl) startEl.value = ctx.weekStart;
@@ -898,21 +999,23 @@ async function loadFinancialContext() {
   }
 }
 
-function initFinancialYearDropdown() {
-  const select = document.getElementById('financialYearSelect');
-  if (!select) return;
-  select.addEventListener('change', () => {
-    selectedFinancialYear = select.value || null;
-  });
-}
+const QUICK_ACCOUNT_OPTIONS = [
+  { value: 'admin', label: 'admin — Firm Owner (Main Admin)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
+  { value: 'admin1', label: 'admin1 — Haji Sahab (Owner / Admin 1)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
+  { value: 'admin2', label: 'admin2 — Munim Ji (Manager / Admin 2)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
+  { value: 'admin3', label: 'admin3 — Partner (Admin 3)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
+  { value: 'admin4', label: 'admin4 — Supervisor (Admin 4)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
+  { value: 'admin5', label: 'admin5 — Accounts Head (Admin 5)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
+  { value: '9309384084', label: '9309384084 — Shahzad Raja', group: 'Packing Labours', meta: { role: 'employee', password: '4567' } },
+  { value: '9800000001', label: '9800000001 — Babu Lal', group: 'Packing Labours', meta: { role: 'employee', password: '1234' } },
+  { value: '9800000002', label: '9800000002 — Irfan Bhai', group: 'Packing Labours', meta: { role: 'employee', password: '1234' } }
+];
 
 function initLoginRoleTabs() {
   const tabs = document.querySelectorAll('.login-role-tab');
-  const quickWrap = document.getElementById('customAccountSelect');
-  const options = quickWrap ? quickWrap.querySelectorAll('option[data-role]') : [];
-  const groups = quickWrap ? quickWrap.querySelectorAll('optgroup') : [];
+  const quickWrap = document.querySelector('[data-field-dropdown="quickAccount"]');
   const quickGroup = quickWrap ? quickWrap.closest('.form-group') : null;
-  const placeholderOption = quickWrap ? quickWrap.querySelector('option[value=""]') : null;
+  const quickInput = quickWrap ? quickWrap.querySelector('.field-dropdown-input') : null;
   const identifier = document.getElementById('mainLoginIdentifier');
   const password = document.getElementById('mainLoginPassword');
   const idLabel = document.getElementById('loginIdentifierLabel');
@@ -934,22 +1037,23 @@ function initLoginRoleTabs() {
   const applyLoginRole = (role) => {
     tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-role-tab') === role));
 
-    // Quick-login native options filtered by tab
-    options.forEach((o) => {
-      const show = o.getAttribute('data-role') === role;
-      o.hidden = !show;
-      o.disabled = !show;
+    // Quick-login inline list filtered by tab
+    const visible = QUICK_ACCOUNT_OPTIONS.filter((o) => o.meta && o.meta.role === role);
+    setFieldDropdown('quickAccount', visible, '', (chosen) => {
+      if (!identifier || !password) return;
+      identifier.value = chosen.value;
+      password.value = String(chosen.meta.password || '');
+      password.focus();
+      const weekEditBtn2 = document.getElementById('weekEndEditBtn');
+      const weekEndInput2 = document.getElementById('loginWeekEnd');
+      if (weekEditBtn2) weekEditBtn2.style.display = chosen.meta.role === 'admin' ? '' : 'none';
+      if (chosen.meta.role !== 'admin' && weekEndInput2) {
+        weekEndInput2.disabled = true;
+        if (weekEditBtn2) weekEditBtn2.classList.remove('active');
+      }
     });
-    if (groups.length) {
-      if (groups[0]) { groups[0].hidden = role !== 'admin'; }
-      if (groups[1]) { groups[1].hidden = role !== 'employee'; }
-    }
-    if (quickWrap) quickWrap.value = '';
-
-    const showQuick = role === 'admin' || role === 'employee';
-    if (quickGroup) quickGroup.style.display = showQuick ? '' : 'none';
-    if (placeholderOption) {
-      placeholderOption.textContent = role === 'admin' ? '-- Select Admin --'
+    if (quickInput) {
+      quickInput.placeholder = role === 'admin' ? '-- Select Admin --'
         : role === 'employee' ? '-- Select Packing Labour --'
         : role === 'customer' ? '-- Mobile / PIN se login karein --'
         : '-- Select Account --';
@@ -1008,48 +1112,32 @@ function initLoginRoleTabs() {
 
 // ===== LOGIN: ACTIVE FIRM / PAID LICENSE SELECTION =====
 function initFirmSelection() {
-  const firmSelect = document.getElementById('firmSelect');
-  if (!firmSelect) return;
-  firmSelect.addEventListener('change', () => {
-    selectedFirmId = parseInt(firmSelect.value, 10) || null;
-  });
   loadFirmOptions();
 }
 
 async function loadFirmOptions() {
-  const firmSelect = document.getElementById('firmSelect');
-  if (!firmSelect) return;
-
   try {
     const res = await fetch('/api/firms/active');
     const result = await res.json();
     const firms = (result.success && Array.isArray(result.data)) ? result.data : [];
 
-    firmSelect.innerHTML = '<option value="">Select Firm...</option>';
-    selectedFirmId = null;
-
-    if (firms.length === 0) {
-      firmSelect.innerHTML = '<option value="">Koi active firm license nahi</option>';
-      return;
-    }
-
-    firms.forEach((firm) => {
-      const option = document.createElement('option');
-      option.value = String(firm.id);
+    const options = firms.map((firm) => {
       const typeLabel = firm.license_type === 'owner' ? 'Owner'
         : firm.license_type === 'testing' ? 'Testing' : 'Lifetime';
-      option.textContent = firm.firm_name + ' — ' + typeLabel;
-      firmSelect.appendChild(option);
+      return { value: String(firm.id), label: firm.firm_name + ' — ' + typeLabel };
     });
-
-    firmSelect.value = String(firms[0].id);
-    selectedFirmId = firms[0].id;
+    const firstId = firms.length ? String(firms[0].id) : '';
+    setFieldDropdown('firm', options, firstId, (chosen) => {
+      selectedFirmId = parseInt(chosen.value, 10) || null;
+    });
+    selectedFirmId = firms.length ? firms[0].id : null;
   } catch (err) {
-    firmSelect.innerHTML = '<option value="">Firm list load nahi hui</option>';
+    setFieldDropdown('firm', [], '', null);
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initFieldDropdowns();
   applyPricingConfig();
   initFirmSelection();
   initSystemInfo();
@@ -1063,7 +1151,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initNewLedgerForm();
   initDeleteGroup();
   initLoginRoleTabs();
-  initFinancialYearDropdown();
   loadFinancialContext();
   installCardBackButtons();
 });
@@ -2809,36 +2896,6 @@ function renderAppUI(user) {
   syncOpsNavItems();
 }
 
-// Quick Account native select — auto-fill identifier & password
-const customSelect = document.getElementById('customAccountSelect');
-const mainLoginIdentifier = document.getElementById('mainLoginIdentifier');
-const mainLoginPassword = document.getElementById('mainLoginPassword');
-
-if (customSelect && mainLoginIdentifier && mainLoginPassword) {
-  customSelect.addEventListener('change', () => {
-    const option = customSelect.selectedOptions[0];
-    if (!option) return;
-    const identifier = option.value;
-    if (!identifier) {
-      mainLoginIdentifier.value = '';
-      mainLoginPassword.value = '';
-      return;
-    }
-    mainLoginIdentifier.value = identifier;
-    mainLoginPassword.value = option.getAttribute('data-password') || '';
-    mainLoginPassword.focus();
-
-    const selectedRole = option.getAttribute('data-role');
-    const weekEditBtn = document.getElementById('weekEndEditBtn');
-    const weekEndInput = document.getElementById('loginWeekEnd');
-    if (weekEditBtn) weekEditBtn.style.display = selectedRole === 'admin' ? '' : 'none';
-    if (selectedRole !== 'admin' && weekEndInput) {
-      weekEndInput.disabled = true;
-      if (weekEditBtn) weekEditBtn.classList.remove('active');
-    }
-  });
-}
-
 // Collapsible card toggle
 window.toggleCard = function(cardId, event) {
   // If event came from a button inside header, don't toggle
@@ -2872,6 +2929,12 @@ window.autoFillMainLogin = function(identifier, password) {
 };
 
 // 5. Admin Exclusive Features
+const LICENSE_TYPE_OPTIONS = [
+  { value: 'owner', label: 'Owner Firm — Free of Charge (₹0)' },
+  { value: 'testing', label: 'Testing Firm — Free of Charge (₹0)' },
+  { value: 'lifetime', label: 'Lifetime Purchased — Paid' }
+];
+
 function initAdminFeatures() {
   const refreshLogsBtn = document.getElementById('refreshLogsBtn');
 
@@ -2881,13 +2944,12 @@ function initAdminFeatures() {
   const createFirmCloseBtn = document.getElementById('createFirmModalCloseBtn');
   const createFirmCancelBtn = document.getElementById('createFirmCancelBtn');
   const createFirmForm = document.getElementById('createFirmForm');
-  const firmLicenseType = document.getElementById('firmLicenseType');
   const firmLicenseFee = document.getElementById('firmLicenseFee');
   const firmAmcFee = document.getElementById('firmAmcFee');
 
   const syncFirmFeeFields = () => {
-    if (!firmLicenseType) return;
-    const isFree = firmLicenseType.value === 'owner' || firmLicenseType.value === 'testing';
+    const lt = fieldDropdownValue('licenseType');
+    const isFree = lt === 'owner' || lt === 'testing';
     if (firmLicenseFee) {
       firmLicenseFee.disabled = isFree;
       if (isFree) firmLicenseFee.value = '0';
@@ -2898,8 +2960,6 @@ function initAdminFeatures() {
     }
   };
 
-  if (firmLicenseType) firmLicenseType.addEventListener('change', syncFirmFeeFields);
-
   if (createFirmBtn && createFirmModal) {
     createFirmBtn.addEventListener('click', () => {
       if (createFirmForm) createFirmForm.reset();
@@ -2909,6 +2969,9 @@ function initAdminFeatures() {
       if (cityEl) cityEl.value = 'Malegaon';
       const brandEl = document.getElementById('firmBrandName');
       if (brandEl) brandEl.textContent = firmBrandCache;
+      setFieldDropdown('licenseType', LICENSE_TYPE_OPTIONS, 'owner', (chosen) => {
+        syncFirmFeeFields();
+      });
       syncFirmFeeFields();
       createFirmModal.classList.add('open');
     });
@@ -2949,7 +3012,7 @@ function initAdminFeatures() {
         address: document.getElementById('firmAddress').value,
         city: document.getElementById('firmCity').value,
         gstin: document.getElementById('firmGstin').value,
-        licenseType: firmLicenseType.value,
+        licenseType: fieldDropdownValue('licenseType'),
         licenseFee: firmLicenseFee.value,
         amcFee: firmAmcFee.value,
         amcDueDate: document.getElementById('firmAmcDueDate').value,

@@ -113,8 +113,8 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.77.0` (All Dropdowns Native)
-- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.29 (sab native `<select>`).**
+- **Current Version:** `v0.78.0` (Inline Field-Dropdown Component)
+- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -335,6 +335,21 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 11:46:46 IST] - v0.78.0
+- **Session:** Inline Field-Dropdown List Component (native picker/full-screen hata diya).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne clear kiya: native picker bhi full-screen khulta hai — chahiye **field ke turant neeche card ke andar list**, bilkul field-list ki tarah.
+  - Reusable component banaya: `.field-dropdown` + `.field-dropdown-input` (readonly) + `.field-dropdown-list` (absolute, field ke neeche, max-height 190px, scrollable).
+  - Generic JS: `initFieldDropdowns()`, `setFieldDropdown(key, options, value, onChange)`, `fieldDropdownValue(key)`, `clearFieldDropdown(key)` — ek hi pattern saare 8 dropdowns ke liye.
+  - Sab dropdowns migrate: firm, financialYear, quickAccount (grouped), customerUnder, employeeUnder, deleteGroup, newLedger, licenseType.
+  - Form submit ab `fieldDropdownValue(key)` se value leta hai; success par `clearFieldDropdown()` se reset.
+  - Role tabs quick-account list ko naye component se rebuild karte hain (`QUICK_ACCOUNT_OPTIONS`), grouped labels ke saath.
+  - Verify: served `data-field-dropdown` = 8, `<select>` = 0, component hooks = 20, login OK, server 200.
+  - **Section 15.29 (native select) KO OVERRIDE** kiya — nayi final rule Section 15.30 me record.
+  - Cache-busted `style.css?v=140` / `app.js?v=140`; DB version `v0.78.0`.
+  - Bumped version to `v0.78.0`.
+
 ### [2026-11-30 11:28:15 IST] - v0.77.0
 - **Session:** ALL Dropdowns → Native Selects Inside Cards.
 - **Agent:** OpenCode AI Assistant
@@ -348,7 +363,7 @@ Packing Orbit/
   - Ek latent bug bhi fix: undefined `firmHint` reference hata diya.
   - Verify: served custom-select markup = **0**, native selects = **8**, JS custom refs = **0**, login SUCCESS, server 200.
   - Rule **Section 15.29** me mandatory record (poore sections me custom dropdown wale notes override).
-  - Cache-busted `style.css?v=139` / `app.js?v=139`; DB version `v0.77.0`.
+  - Cache-busted `style.css?v=140` / `app.js?v=140`; DB version `v0.78.0`.
   - Bumped version to `v0.77.0`.
 
 ### [2026-11-30 11:08:16 IST] - v0.76.0
@@ -2589,7 +2604,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.77.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.78.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2881,7 +2896,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - API: `POST /api/admin/groups/delete` `{ groupId }`, admin-only.
 - Nayi table jo group ko reference kare to is check list me zaroor add karein.
 
-### 15.29 MANDATORY — ALL Dropdowns Native, Inside Card (v0.77.0)
+### 15.29 (SUPERSEDED by 15.30) — Native Selects (v0.77.0)
 > **Sabse aakhri aur final dropdown rule.** Purane sections me "custom searchable dropdown", "custom-select", "in-card custom dropdown" jaisi baatein historical hain — **ab invalid**.
 - **Poore project me sirf native `<select>`** use hoga — koi bhi custom trigger/options list/full-screen picker nahi.
 - Har dropdown us card ke **andar** rahega, width 100%, `class="form-input-plain"`.
@@ -2896,3 +2911,22 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   8. Firm/License modal → **License Type** (`#firmLicenseType`)
 - **Naya dropdown banate waqt bhi native `<select>` hi banana hai** — custom dropdown code dobara NA likhna.
 - Role-based filtering (Quick Account) native options par `hidden`/`disabled` se hoti hai.
+
+### 15.30 MANDATORY & FINAL — Inline Field-Dropdown List (v0.78.0)
+> **Ye dropdown ka sabse aakhri aur final rule hai.** Section 15.29 (native `<select>`) aur usse purane saare dropdown notes **invalid** hain.
+- **Koi bhi native `<select>` nahi** (OS picker full-screen kholta hai) aur **koi bhi custom full-screen overlay nahi**.
+- Har dropdown ka format: field ke **turant neeche**, usi card ke **andar**, usi width me ek **list** dikhti hai — bilkul field-list ki tarah.
+- **Reusable component (har card / future card me yahi use karein):**
+  - HTML:
+    ```
+    <div class="field-dropdown" data-field-dropdown="KEY">
+      <input type="text" class="form-input-plain field-dropdown-input" id="ID" placeholder="..." readonly autocomplete="off">
+      <div class="field-dropdown-list" id="IDList"></div>
+    </div>
+    ```
+  - JS: `initFieldDropdowns()` (DOMContentLoaded par ek baar), `setFieldDropdown(key, options, value, onChange)`, `fieldDropdownValue(key)`, `clearFieldDropdown(key, placeholder)`.
+  - Options: `{ value, label, group?, meta? }` — `group` se grouped header (`Admins`, `Packing Labours`) banta hai.
+  - CSS: `.field-dropdown-list` absolute, `top: calc(100% + 2px)`, `max-height:190px`, `overflow-y:auto`, card se bahar nahi.
+- Current keys: `firm`, `financialYear`, `quickAccount`, `customerUnder`, `employeeUnder`, `deleteGroup`, `newLedger`, `licenseType`.
+- **Future me jo bhi naya card/dropdown aaye, usme yehi component use karna hai** — alag se select ya overlay banana mana hai.
+- Value submit par `fieldDropdownValue(key)` se leni hai; form reset par `clearFieldDropdown(key)` call karna hai.
