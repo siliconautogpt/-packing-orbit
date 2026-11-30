@@ -155,6 +155,7 @@ function switchTab(tab) {
     loadNewLedgerUnderOptions();
     loadCreatedLedgers();
   }
+  if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
 
   installCardBackButtons();
 
@@ -867,6 +868,69 @@ function initNewLedgerForm() {
   });
 }
 
+// ===== LEDGER DELETE (Ledger → Delete) =====
+async function loadDeleteLedgerOptions() {
+  try {
+    const res = await fetch('/api/admin/ledgers', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const ledgers = (data.data || []).map((l) => ({ value: String(l.id), label: l.ledger_name }));
+    setFieldDropdown('deleteLedger', ledgers, '');
+  } catch (err) {
+    console.error('Error loading ledgers for delete:', err);
+  }
+}
+
+function initDeleteLedger() {
+  const form = document.getElementById('deleteLedgerForm');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('deleteLedgerCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ledgerId = fieldDropdownValue('deleteLedger');
+    const state = fieldDropdownState['deleteLedger'];
+    const chosen = state && state.options.find((o) => String(o.value) === String(ledgerId));
+    const ledgerName = chosen ? chosen.label : '';
+    const msg = document.getElementById('deleteLedgerMsg');
+    if (msg) { msg.style.display = 'none'; msg.classList.remove('locked'); }
+
+    if (!ledgerId) {
+      if (msg) { msg.textContent = 'Kripya Ledger select karein.'; msg.style.display = 'block'; msg.classList.add('locked'); }
+      return;
+    }
+    if (!confirm('"' + ledgerName + '" ko delete karna hai?')) return;
+
+    try {
+      const res = await fetch('/api/admin/ledgers/delete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session')
+        },
+        body: JSON.stringify({ ledgerId: Number(ledgerId) })
+      });
+      const data = await res.json();
+      if (msg) {
+        msg.textContent = data.message || (data.success ? 'Ledger delete ho gaya.' : 'Delete nahi ho paya.');
+        msg.style.display = 'block';
+        msg.classList.toggle('locked', !data.success);
+      }
+      if (data.success) {
+        clearFieldDropdown('deleteLedger', 'Select Ledger...');
+        loadDeleteLedgerOptions();
+      }
+    } catch (err) {
+      if (msg) { msg.textContent = 'Server error: ' + err.message; msg.style.display = 'block'; }
+    }
+  });
+}
+
 // ===== EMPLOYEES REGISTRATION (native Under dropdown, sorted A-Z) =====
 async function loadEmployeeUnderOptions() {
   try {
@@ -1149,6 +1213,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCustomerRegistration();
   initEmployeeRegistration();
   initNewLedgerForm();
+  initDeleteLedger();
   initDeleteGroup();
   initLoginRoleTabs();
   loadFinancialContext();

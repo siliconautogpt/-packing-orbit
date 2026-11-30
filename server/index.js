@@ -822,121 +822,41 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // --- API: ADMIN ONLY - Add a record under a ledger entry ---
-  if (pathname === '/api/admin/ledger/records' && req.method === 'POST') {
+
+  // --- API: Admin — delete a Ledger (only by Admin, with record check) ---
+  if (pathname === '/api/admin/ledgers/delete' && req.method === 'POST') {
     try {
       const authUser = getAuthUser(req);
       if (!authUser || authUser.role !== 'admin') {
         res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can add ledger records.' }));
+        res.end(JSON.stringify({ success: false, message: 'Sirf Admin ledger delete kar sakta hai.' }));
         return;
       }
 
-      const body = await parseJsonBody(req);
-      const ledgerId = parseInt(body.ledgerId, 10);
-      const firmId = parseInt(body.firmId, 10);
-      const note = String(body.note || '').trim();
-
-      const entry = db.prepare('SELECT id, firm_id FROM ledger_entries WHERE id = ? AND firm_id = ?').get(ledgerId, firmId);
-      if (!entry) {
+      const { ledgerId } = await parseJsonBody(req);
+      const id = parseInt(ledgerId, 10);
+      const ledger = db.prepare('SELECT id, ledger_name FROM ledgers WHERE id = ?').get(id);
+      if (!ledger) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Ledger entry nahi mila.' }));
+        res.end(JSON.stringify({ success: false, message: 'Ledger nahi mila.' }));
         return;
       }
 
-      const result = db.prepare(`
-        INSERT INTO ledger_records (firm_id, ledger_id, note) VALUES (?, ?, ?)
-      `).run(firmId, ledgerId, note || null);
+      // Poore database me check — is ledger ke under koi record toh nahi
+      const record = db.prepare('SELECT 1 FROM ledger_records WHERE ledger_id = ? LIMIT 1').get(id);
+      if (record) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          message: `Cannot delete "${ledger.ledger_name}" because it's assign severals records.`,
+          blockedBy: ['Ledger Record']
+        }));
+        return;
+      }
 
-      const record = db.prepare('SELECT * FROM ledger_records WHERE id = ?').get(result.lastInsertRowid);
-      const count = db.prepare('SELECT COUNT(*) as count FROM ledger_records WHERE ledger_id = ?').get(ledgerId).count;
+      db.prepare('DELETE FROM ledgers WHERE id = ?').run(id);
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
-        success: true,
-        message: `Ledger ke under record add ho gaya. Ab is ledger mein ${count} record(s) hain.`,
-        data: record
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - List records under a ledger ---
-  if (pathname === '/api/admin/ledger/records' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can view ledger records.' }));
-        return;
-      }
-      const ledgerId = parseInt(url.searchParams.get('ledgerId'), 10);
-      const firmId = parseInt(url.searchParams.get('firmId'), 10);
-      const records = db.prepare(`
-        SELECT id, note, created_at FROM ledger_records
-        WHERE ledger_id = ? AND firm_id = ? ORDER BY id DESC
-      `).all(ledgerId, firmId);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, data: records }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - Delete a ledger record ---
-  if (pathname === '/api/admin/ledger/records/delete' && req.method === 'POST') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can delete ledger records.' }));
-        return;
-      }
-      const body = await parseJsonBody(req);
-      const id = parseInt(body.id, 10);
-      const firmId = parseInt(body.firmId, 10);
-      const result = db.prepare('DELETE FROM ledger_records WHERE id = ? AND firm_id = ?').run(id, firmId);
-      if (!result.changes) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Record nahi mila.' }));
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, message: 'Record delete ho gaya!' }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: INWARD customers list (Admin + Employee, no PIN exposed) ---
-  if (pathname === '/api/inward/customers' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
-      const firmId = parseInt(url.searchParams.get('firmId'), 10);
-      const customers = db.prepare(`
-        SELECT id, identifier, party_name, full_name
-        FROM users
-        WHERE role = 'customer' AND is_active = 1 AND firm_id = ?
-        ORDER BY id DESC LIMIT 200
-      `).all(firmId);
-      const data = customers.map((c) => ({
-        id: c.id,
-        mobile: c.identifier,
-        partyName: c.party_name || c.full_name
-      }));
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, data }));
+      res.end(JSON.stringify({ success: true, message: `Ledger "${ledger.ledger_name}" delete ho gaya.` }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, message: err.message }));

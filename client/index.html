@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=140">
+  <link rel="stylesheet" href="style.css?v=141">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -359,12 +359,29 @@
 
       <!-- 2.5.3 LEDGER > DELETE -->
       <section class="info-page" id="ledgerDeletePage" style="display: none;">
-        <div class="info-page-card placeholder-card">
+        <div class="info-page-card ledger-create-card">
           <div class="ledger-card-top">
-            <span class="ledger-card-badge">Placeholder</span>
+            <span class="ledger-card-badge">Ledger — Delete</span>
           </div>
           <h2 class="info-page-title">Ledger — Delete</h2>
-          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
+          <p class="info-page-sub">Sirf Admin ledger delete kar sakta hai — par sirf tab jab uske under koi record na ho.</p>
+
+          <form id="deleteLedgerForm" class="modal-form" autocomplete="off">
+            <div class="form-group">
+              <label class="form-label">Select Ledger *</label>
+              <div class="field-dropdown" data-field-dropdown="deleteLedger">
+                <input type="text" class="form-input-plain field-dropdown-input" id="deleteLedgerInput" placeholder="Select Ledger..." readonly autocomplete="off">
+                <div class="field-dropdown-list" id="deleteLedgerList"></div>
+              </div>
+            </div>
+
+            <div class="login-error-msg" id="deleteLedgerMsg"></div>
+
+            <div class="modal-btn-row">
+              <button type="button" class="btn-secondary" id="deleteLedgerCancelBtn">Cancel / Back</button>
+              <button type="submit" class="btn-primary btn-action-remove">Delete</button>
+            </div>
+          </form>
         </div>
       </section>
 
@@ -721,6 +738,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=140"></script>
+  <script src="app.js?v=141"></script>
 </body>
 </html>

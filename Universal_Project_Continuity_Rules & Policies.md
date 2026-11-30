@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.78.0` (Inline Field-Dropdown Component)
+- **Current Version:** `v0.79.0` (Ledger Delete Card + Record Check)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 11:59:22 IST] - v0.79.0
+- **Session:** Ledger → Delete Card With Record Check.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger → Delete placeholder ki jagah **Ledger — Delete** card banaya.
+  - Field: **Select Ledger** — reusable inline field-dropdown (`data-field-dropdown="deleteLedger"`) jiski list **Created Ledgers** se aati hai (Section 15.30 pattern). Buttons **Cancel / Back** + **Delete**.
+  - **Safety check (group delete jaisa hi):** delete se pehle server `ledger_records` table me ledger_id search karta hai. Record mila → delete nahi, exact message: `Cannot delete "Selected Ledger" because it's assign severals records.`
+  - Nayi `ledger_records` table (delete protection ke liye); purane dead ledger-record routes hata diye.
+  - API: `POST /api/admin/ledgers/delete` `{ ledgerId }`, admin-only.
+  - Verify: record hone par BLOCKED exact message ✅; record hata kar delete SUCCESS ✅; temp data cleanup, 11 real ledgers safe.
+  - Rule **Section 15.31** me mandatory record.
+  - Cache-busted `style.css?v=141` / `app.js?v=141`; DB version `v0.79.0`.
+  - Bumped version to `v0.79.0`.
+
 ### [2026-11-30 11:46:46 IST] - v0.78.0
 - **Session:** Inline Field-Dropdown List Component (native picker/full-screen hata diya).
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +361,7 @@ Packing Orbit/
   - Role tabs quick-account list ko naye component se rebuild karte hain (`QUICK_ACCOUNT_OPTIONS`), grouped labels ke saath.
   - Verify: served `data-field-dropdown` = 8, `<select>` = 0, component hooks = 20, login OK, server 200.
   - **Section 15.29 (native select) KO OVERRIDE** kiya — nayi final rule Section 15.30 me record.
-  - Cache-busted `style.css?v=140` / `app.js?v=140`; DB version `v0.78.0`.
+  - Cache-busted `style.css?v=141` / `app.js?v=141`; DB version `v0.79.0`.
   - Bumped version to `v0.78.0`.
 
 ### [2026-11-30 11:28:15 IST] - v0.77.0
@@ -2604,7 +2618,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.78.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.79.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2829,7 +2843,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
 - **Login ke baad ka poora area SIRF PLACEHOLDER hai** — ab 11 placeholder cards: Ledger, Create (Groups), Ledger Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel. **Ledger Entry placeholder v0.74.0 me poori tarah hata diya gaya** (section + sub-menu + JS refs + init function).
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
-- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26; (v0.75.0) New Ledger — Section 15.27; (v0.76.0) Delete Group — Section 15.28.**
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26; (v0.75.0) New Ledger — Section 15.27; (v0.76.0) Delete Group — Section 15.28; (v0.79.0) Ledger Delete — Section 15.31.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
 
 ### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
@@ -2930,3 +2944,12 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Current keys: `firm`, `financialYear`, `quickAccount`, `customerUnder`, `employeeUnder`, `deleteGroup`, `newLedger`, `licenseType`.
 - **Future me jo bhi naya card/dropdown aaye, usme yehi component use karna hai** — alag se select ya overlay banana mana hai.
 - Value submit par `fieldDropdownValue(key)` se leni hai; form reset par `clearFieldDropdown(key)` call karna hai.
+
+### 15.31 MANDATORY — Ledger → Delete Card (v0.79.0)
+- **Location:** Ledger → **Delete** sub-menu. Card badge: **Ledger — Delete**.
+- **Field (exact):** **Select Ledger** — reusable inline field-dropdown (Section 15.30), list **Created Ledgers** (`ledgers` table) se. Buttons: **Cancel / Back** + **Delete**.
+- **MANDATORY check:** delete se pehle server ko `ledger_records` me `ledger_id` dhundna hai. Record mila to ledger **delete NA** karein aur exact message:
+  `Cannot delete "Selected Ledger Name" because it's assign severals records.`
+- Record na mile to hi `DELETE FROM ledgers` karein.
+- Ye check **server-side** hai. Koi nayi table jo ledger ko reference kare to usse bhi is check me add karein.
+- API: `POST /api/admin/ledgers/delete` `{ ledgerId }`, admin-only.

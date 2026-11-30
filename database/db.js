@@ -121,6 +121,15 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(under_group_id) REFERENCES groups(id)
   );
+
+  -- Records attached to a ledger (delete protection checks this table)
+  CREATE TABLE IF NOT EXISTS ledger_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ledger_id INTEGER NOT NULL,
+    note TEXT DEFAULT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(ledger_id) REFERENCES ledgers(id) ON DELETE CASCADE
+  );
 `);
 
 // Lightweight migrations for older databases
