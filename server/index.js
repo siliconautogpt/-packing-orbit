@@ -230,6 +230,76 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Admin customers (banking-style; Under group + generated PIN) ---
+  if (pathname === '/api/admin/customers' && (req.method === 'GET' || req.method === 'POST')) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin customer register kar sakta hai.' }));
+      return;
+    }
+
+    if (req.method === 'GET') {
+      const rows = db.prepare(`
+        SELECT c.id, c.mobile_number, c.pin, c.is_active, c.created_at,
+               g.id AS group_id, g.group_name AS under_group
+        FROM customers c
+        LEFT JOIN groups g ON g.id = c.under_group_id
+        ORDER BY c.id DESC LIMIT 200
+      `).all();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, data: rows }));
+      return;
+    }
+
+    try {
+      const body = await parseJsonBody(req);
+      const mobile = String(body.mobileNumber || '').trim();
+      const password = String(body.password || '').trim();
+      const underGroupId = parseInt(body.underGroupId, 10);
+
+      if (!/^\d{10}$/.test(mobile)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Valid 10-digit Customer Mobile Number (username) zaroori hai.' }));
+        return;
+      }
+      if (!password) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Password zaroori hai.' }));
+        return;
+      }
+      const group = db.prepare('SELECT id, group_name FROM groups WHERE id = ?').get(underGroupId);
+      if (!group) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Under Group select karein.' }));
+        return;
+      }
+
+      const pin = String(crypto.randomInt(100000, 1000000));
+      const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
+      const result = db.prepare(`
+        INSERT INTO customers (mobile_number, under_group_id, password_hash, pin, created_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(mobile, underGroupId, password, pin, createdAt);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Customer ${mobile} registered — Under: ${group.group_name}. PIN: ${pin}`,
+        pin,
+        data: { id: Number(result.lastInsertRowid), mobile_number: mobile, under_group: group.group_name, pin }
+      }));
+    } catch (err) {
+      const isDup = String(err.message || '').includes('UNIQUE constraint failed');
+      res.writeHead(isDup ? 400 : 500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: isDup ? 'Ye mobile number pehle se registered hai.' : err.message
+      }));
+    }
+    return;
+  }
+
   // --- API: License status (owner exempt, others need lifetime payment) ---
   if (pathname === '/api/license/status' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -712,41 +782,6 @@ const server = http.createServer(async (req, res) => {
         success: false,
         message: isDuplicate ? 'Yeh mobile number already registered hai.' : err.message
       }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - Firm Customers list (PIN visible to admin) ---
-  if (pathname === '/api/admin/customers' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can view customers.' }));
-        return;
-      }
-
-      const firmId = parseInt(url.searchParams.get('firmId'), 10);
-      let sql = `
-        SELECT u.id, u.identifier, u.full_name, u.party_name, u.password_hash AS pin,
-               u.is_active, u.firm_id, u.created_at, f.firm_name
-        FROM users u
-        LEFT JOIN firms f ON u.firm_id = f.id
-        WHERE u.role = 'customer'
-      `;
-      const params = [];
-      if (firmId) {
-        sql += ' AND u.firm_id = ?';
-        params.push(firmId);
-      }
-      sql += ' ORDER BY u.id DESC LIMIT 200';
-
-      const customers = db.prepare(sql).all(...params);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, data: customers }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
     }
     return;
   }

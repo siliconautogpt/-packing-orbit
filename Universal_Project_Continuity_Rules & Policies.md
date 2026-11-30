@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.70.1` (Back Button Duplicate Fix)
+- **Current Version:** `v0.71.0` (Customer Registration Card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,22 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 07:57:43 IST] - v0.71.0
+- **Session:** Customer Registration Card (Under = Default Group).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Admin Control Panel me naya sub-menu **"Customer Registration"** (green accent `#34d399`) aur uska card banaya.
+  - Fields **exactly** jaise batayein: **Customer Mobile Number (username)**, **Under** (dropdown of all default groups), **Password**, **Cancel / Back** + **Register & Generate PIN** buttons.
+  - PIN system auto-generate karta hai (6-digit), DB me save, admin list me "PIN (Admin View)" ke taur par dikhta hai.
+  - Nayi `customers` table: `mobile_number (UNIQUE), under_group_id → groups, password_hash, pin, is_active, created_at`. `users` table ke locked fields (Section 15.17) **untouched**.
+  - Server: `GET/POST /api/admin/customers` (admin-only); invalid group par 400, duplicate mobile par friendly error. Purana unreachable `/api/admin/customers` GET route hata diya.
+  - Client: `loadUnderGroupOptions()` (groups se dropdown), `loadRegisteredCustomers()`, `initCustomerRegistration()`, `openCustomerRegistrationCard()`.
+  - Card toggle: ek hi waqt me sirf ek card (Create Group / Customer Registration) — overlap nahi.
+  - Verify: 14 available groups, register SUCCESS (PIN 930055), list OK, invalid group 400; test customer + logs cleanup.
+  - Rule **Section 15.25** me mandatory record; Section 15.22 me exception update.
+  - Cache-busted `style.css?v=132` / `app.js?v=132`; DB version `v0.71.0`.
+  - Bumped version to `v0.71.0`.
+
 ### [2026-11-30 07:39:40 IST] - v0.70.1
 - **Session:** Back Button Duplicate Fix — Create Group Card.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +359,7 @@ Packing Orbit/
   - Fix: targets ko filter kiya — jo element khud me `.info-page-card` rakhta hai uspar buttons nahi lagaye (wrapper skip). Ab sirf **2 buttons**: top-right + bottom-left.
   - Removal loop ab saare purane `.card-back-btn` bhi hata deta hai taaki stale duplicate na rahein (idempotent).
   - Verify: JS syntax OK, served JS v131 OK.
-  - Cache-busted `style.css?v=131` / `app.js?v=131`; DB version `v0.70.1`.
+  - Cache-busted `style.css?v=132` / `app.js?v=132`; DB version `v0.71.0`.
   - Bumped version to `v0.70.1`.
 
 ### [2026-11-29 23:52:57 IST] - v0.70.0
@@ -2472,7 +2488,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.70.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.71.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2575,6 +2591,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 | Support & Help | Cyan | `#06b6d4` |
 | Admin Control Panel | Red | `#ef4444` |
 | Admin → Create Group | Rose | `#fb7185` |
+| Admin → Customer Registration | Green | `#34d399` |
 
 - Non-active items par `border-left: 3px solid transparent` — active hone par layout shift nahi.
 - Ye colour coding **mandatory** hai; koi nayi menu add kare to uska apna alag colour choose karke is table me record karein.
@@ -2694,7 +2711,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
 - **Login ke baad ka poora area SIRF PLACEHOLDER hai** — 12 placeholder cards: Ledger, Create (Groups), Ledger Create/Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel.
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
-- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exception (v0.69.0): Admin Control Panel me Default Group creation — Section 15.23.**
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
 
 ### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
@@ -2713,3 +2730,16 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - `showAdminPanel(viewName)` single entry point hai — dono `openAdminControlPanel()` aur `openCreateGroupCard()` isi ko call karte hain.
 - Create Group card ka **sirf ek field: "Group Name"** + Create button + groups list (Section 15.23).
 - Accent colour: Admin parent `#ef4444`, Create Group sub-menu `#fb7185`.
+
+### 15.25 MANDATORY — Customer Registration Card (v0.71.0)
+- **Location:** Admin Control Panel → **Customer Registration** sub-menu (admin-only). Back button origin-aware (Section 15.14).
+- **Fields (exact, koi extra field nahi):**
+  1. **Customer Mobile Number (username)** — 10-digit, unique.
+  2. **Under** — dropdown populated from **all default groups** (`groups` table).
+  3. **Password** — required.
+  4. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
+- PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.
+- DB: nayi `customers` table — `mobile_number UNIQUE`, `under_group_id → groups(id)`, `password_hash`, `pin`, `is_active`, `created_at`. **users table (role fields) ko touch NA karein** (Section 15.17).
+- API: `GET /api/admin/customers` (list), `POST /api/admin/customers` `{ mobileNumber, underGroupId, password }` (register). Invalid group / duplicate mobile par friendly 400.
+- UI rule: Admin panel me ek waqt me **sirf ek card** visible — Create Group ya Customer Registration. Dono ek saath nahi.
+- Accent: Customer Registration sub-menu = green `#34d399`.

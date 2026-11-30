@@ -88,6 +88,19 @@ db.exec(`
     group_name TEXT UNIQUE NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  -- Firm customers (banking-style admin registration; PIN auto-generated)
+  -- "Under" groups se linked — users table ke locked fields ko touch nahi karta.
+  CREATE TABLE IF NOT EXISTS customers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mobile_number TEXT UNIQUE NOT NULL,
+    under_group_id INTEGER NOT NULL,
+    password_hash TEXT NOT NULL,
+    pin TEXT NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(under_group_id) REFERENCES groups(id)
+  );
 `);
 
 // Lightweight migrations for older databases

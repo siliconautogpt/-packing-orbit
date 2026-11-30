@@ -294,6 +294,12 @@ function openAdminControlPanel() {
   showAdminPanel('Admin Control Panel');
 }
 
+// Admin Control Panel → "Customer Registration" sub-menu
+function openCustomerRegistrationCard() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  showAdminPanel('Customer Registration');
+}
+
 // Admin Control Panel → "Create Group" sub-menu opens the same panel
 // showing only the Group Name card (no dashboard placeholder overlap).
 function openCreateGroupCard() {
@@ -327,10 +333,19 @@ function showAdminPanel(viewName) {
   }
   if (panel) panel.style.display = 'block';
 
+  // Keval wahi card dikhaayein jo sub-menu se khula hai (overlap nahi)
+  const isCustomer = viewName === 'Customer Registration';
+  const groupCard = document.getElementById('adminControlPanelPage')?.querySelector('.info-page-card:not(#customerRegistrationCard)');
+  const customerCard = document.getElementById('customerRegistrationCard');
+  if (groupCard) groupCard.style.display = isCustomer ? 'none' : '';
+  if (customerCard) customerCard.style.display = isCustomer ? '' : 'none';
+
   const currentView = document.getElementById('currentViewName');
   if (currentView) currentView.textContent = viewName;
 
   loadGroupsList();
+  if (isCustomer) loadRegisteredCustomers();
+  loadUnderGroupOptions();
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -411,7 +426,124 @@ function initGroupCreate() {
   });
 }
 
-// Admin-only customer list (PIN shown to admin; firm-scoped)
+// ===== CUSTOMER REGISTRATION (Under = default Group, PIN auto-generated) =====
+let registeredGroupsCache = [];
+
+async function loadUnderGroupOptions() {
+  const select = document.getElementById('customerUnderSelect');
+  if (!select) return;
+
+  try {
+    const res = await fetch('/api/admin/groups', {
+      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+    registeredGroupsCache = data.data || [];
+
+    const current = select.value;
+    select.innerHTML = '<option value="">Select Group...</option>';
+    registeredGroupsCache.forEach((g) => {
+      const opt = document.createElement('option');
+      opt.value = String(g.id);
+      opt.textContent = g.group_name;
+      select.appendChild(opt);
+    });
+    if (current && registeredGroupsCache.some(g => String(g.id) === current)) select.value = current;
+  } catch (err) {
+    console.error('Error loading Under group options:', err);
+  }
+}
+
+async function loadRegisteredCustomers() {
+  const tbody = document.getElementById('registeredCustomersBody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/admin/customers', {
+      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const rows = data.data || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach((c) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      td1.textContent = c.mobile_number;
+      const td2 = document.createElement('td');
+      td2.textContent = c.under_group || '—';
+      const td3 = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = c.pin;
+      td3.appendChild(strong);
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Error loading customers:', err);
+  }
+}
+
+function initCustomerRegistration() {
+  const form = document.getElementById('customerRegisterForm');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('customerRegisterCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const mobile = document.getElementById('customerMobileInput').value.trim();
+    const underGroupId = document.getElementById('customerUnderSelect').value;
+    const password = document.getElementById('customerPasswordInput').value;
+    const errBox = document.getElementById('customerRegisterErrorMsg');
+    if (errBox) errBox.style.display = 'none';
+
+    if (!/^\d{10}$/.test(mobile)) {
+      if (errBox) { errBox.textContent = 'Valid 10-digit Customer Mobile Number daalein.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (!underGroupId) {
+      if (errBox) { errBox.textContent = 'Kripya Under Group select karein.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (!password) {
+      if (errBox) { errBox.textContent = 'Password zaroori hai.'; errBox.style.display = 'block'; }
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/customers', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
+        },
+        body: JSON.stringify({ mobileNumber: mobile, underGroupId: Number(underGroupId), password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        alert(data.message || `Customer registered. PIN: ${data.pin}`);
+        loadRegisteredCustomers();
+      } else if (errBox) {
+        errBox.textContent = data.message || 'Customer register nahi ho paya.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
+}
+
 // Admin-only transport list for Outward
 // Login page — Financial Year + Week data fields (loaded from server)
 function shortFinancialYear(fy) {
@@ -674,6 +806,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMandatoryAuthGate();
   initAdminFeatures();
   initGroupCreate();
+  initCustomerRegistration();
   initLoginRoleTabs();
   initFinancialYearDropdown();
   loadFinancialContext();
@@ -1002,6 +1135,11 @@ function syncAdminNavItem() {
           <span class="nav-label">Create Group</span>
         </a>
       </li>
+      <li class="nav-subitem" data-sub-menu="customerRegistration">
+        <a href="#customer-registration" class="nav-link">
+          <span class="nav-label">Customer Registration</span>
+        </a>
+      </li>
     </ul>
   `;
   adminLi.classList.add('ledger-parent');
@@ -1021,9 +1159,15 @@ function syncAdminNavItem() {
       document.querySelectorAll('.nav-item, .nav-subitem').forEach(el => el.classList.remove('active'));
       adminLi.classList.add('active');
       sub.classList.add('active');
+      const subMenu = sub.getAttribute('data-sub-menu');
       const currentView = document.getElementById('currentViewName');
-      if (currentView) currentView.textContent = 'Create Group';
-      openCreateGroupCard();
+      if (subMenu === 'customerRegistration') {
+        if (currentView) currentView.textContent = 'Customer Registration';
+        openCustomerRegistrationCard();
+      } else {
+        if (currentView) currentView.textContent = 'Create Group';
+        openCreateGroupCard();
+      }
     });
   });
   navList.appendChild(adminLi);

@@ -3049,3 +3049,13 @@ a.info-contact-row:hover {
 .nav-subitem[data-sub-menu="createGroup"].active .nav-link {
   border-left-color: #fb7185;
 }
+
+/* Customer Registration sub-menu accent */
+.nav-subitem[data-sub-menu="customerRegistration"].active .nav-link {
+  border-left-color: #34d399;
+}
+
+#customerUnderSelect {
+  appearance: auto;
+  cursor: pointer;
+}

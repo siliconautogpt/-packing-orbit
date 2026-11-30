@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=131">
+  <link rel="stylesheet" href="style.css?v=132">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -468,6 +468,52 @@
               </table>
             </div>
           </div>
+
+          <!-- CUSTOMER REGISTRATION (banking-style; Under = Default Group) -->
+          <div class="info-page-card ledger-create-card" id="customerRegistrationCard" style="display: none;">
+            <div class="ledger-card-top">
+              <span class="ledger-card-badge">Customer Registration</span>
+            </div>
+            <h2 class="info-page-title">Customer Registration</h2>
+            <p class="info-page-sub">Sirf Admin register karta hai. Mobile number hi Login ID (username) hoga.</p>
+
+            <form id="customerRegisterForm" class="modal-form" autocomplete="off">
+              <div class="form-group">
+                <label for="customerMobileInput" class="form-label">Customer Mobile Number (username) *</label>
+                <input type="tel" id="customerMobileInput" class="form-input-plain" placeholder="e.g. 9812345678" maxlength="10" required>
+              </div>
+
+              <div class="form-group">
+                <label for="customerUnderSelect" class="form-label">Under *</label>
+                <select id="customerUnderSelect" class="form-input-plain" required>
+                  <option value="">Select Group...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="customerPasswordInput" class="form-label">Password *</label>
+                <input type="password" id="customerPasswordInput" class="form-input-plain" placeholder="Password enter karein" required>
+              </div>
+
+              <div class="login-error-msg" id="customerRegisterErrorMsg"></div>
+
+              <div class="modal-btn-row">
+                <button type="button" class="btn-secondary" id="customerRegisterCancelBtn">Cancel / Back</button>
+                <button type="submit" class="btn-primary">Register &amp; Generate PIN</button>
+              </div>
+            </form>
+
+            <div class="table-responsive" style="margin-top: 1rem;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Mobile (Username)</th><th>Under Group</th><th>PIN (Admin View)</th></tr>
+                </thead>
+                <tbody id="registeredCustomersBody">
+                  <tr><td colspan="3" style="text-align:center; color:#9ca3af;">Loading customers...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
       </div>
     </main>
@@ -609,6 +655,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=131"></script>
+  <script src="app.js?v=132"></script>
 </body>
 </html>
