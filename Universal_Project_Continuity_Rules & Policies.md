@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.71.1` (Under In-Card Dropdown)
+- **Current Version:** `v0.72.0` (Under Dropdown A-Z + Search)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 08:34:13 IST] - v0.72.0
+- **Session:** Under Dropdown — A→Z Sort + Searchable.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Under dropdown ki list ab **A→Z sorted** (case-insensitive `localeCompare`) — API insertion order (`ORDER BY id`) se alag, client par sort hota hai.
+  - Dropdown ke andar **search input** add kiya (`#customerUnderSearch`) — type karte hi list filter hoti hai (case-insensitive substring).
+  - Structure: search input sticky (scroll karne par bhi dikhta hai) + alag `#customerUnderList` container taaki re-render par search input na wipe ho.
+  - Dropdown khulte waqt search auto-focus + empty; band karne par reset. Selection ke baad bhi state `selectedUnderGroupId` safe.
+  - Verify: actual 14 groups par A-Z sort simulation OK, served hooks present, server 200.
+  - Rule **Section 15.25** me update.
+  - Cache-busted `style.css?v=134` / `app.js?v=134`; DB version `v0.72.0`.
+  - Bumped version to `v0.72.0`.
+
 ### [2026-11-30 08:05:48 IST] - v0.71.1
 - **Session:** Under Field — In-Card Custom Dropdown.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +359,7 @@ Packing Orbit/
   - CSS: options max-height 180px, compact trigger/options, hover/selected states — sab card ke andar.
   - Verify: native select served me 0, custom hooks present, register SUCCESS (PIN 784505), server 200.
   - Aapka apna customer `9371783705` safe rakha gaya (test data nahi).
-  - Cache-busted `style.css?v=133` / `app.js?v=133`; DB version `v0.71.1`.
+  - Cache-busted `style.css?v=134` / `app.js?v=134`; DB version `v0.72.0`.
   - Bumped version to `v0.71.1`.
 
 ### [2026-11-30 07:57:43 IST] - v0.71.0
@@ -2502,7 +2515,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.71.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.72.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2749,7 +2762,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Location:** Admin Control Panel → **Customer Registration** sub-menu (admin-only). Back button origin-aware (Section 15.14).
 - **Fields (exact, koi extra field nahi):**
   1. **Customer Mobile Number (username)** — 10-digit, unique.
-  2. **Under** — **custom in-card dropdown** (native `<select>` NA — mobile par full-screen picker kholta hai). Options poori screen par nahi, **card ke andar** dikhti hain (max-height 180px). Groups `groups` table se aate hain. State: `selectedUnderGroupId`, toggle/select/outside-click/Escape handling `initCustomerUnderDropdown()` me.
+  2. **Under** — **custom in-card dropdown** (native `<select>` NA — mobile par full-screen picker kholta hai). Options poori screen par nahi, **card ke andar** dikhti hain. List **A→Z sorted** (case-insensitive `localeCompare`, API insertion order se alag) aur **searchable** — sticky search input `#customerUnderSearch` type karte hi filter. Groups `groups` table se. State: `selectedUnderGroupId`; toggle/select/outside-click/Escape `initCustomerUnderDropdown()` me; render `renderUnderGroupOptions(query)`.
   3. **Password** — required.
   4. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.

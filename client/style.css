@@ -3085,3 +3085,10 @@ a.info-contact-row:hover {
   color: #93c5fd;
   font-weight: 700;
 }
+
+#customerUnderOptions .ledger-customer-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #111827;
+}

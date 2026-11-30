@@ -430,6 +430,39 @@ function initGroupCreate() {
 let registeredGroupsCache = [];
 let selectedUnderGroupId = null;
 
+// Groups ko A→Z sort karta hai (case-insensitive)
+function sortedGroups() {
+  return [...(registeredGroupsCache || [])].sort((a, b) =>
+    String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
+  );
+}
+
+function renderUnderGroupOptions(query = '') {
+  const list = document.getElementById('customerUnderList');
+  if (!list) return;
+
+  const q = String(query || '').trim().toLowerCase();
+  const groups = sortedGroups().filter((g) => !q || String(g.group_name || '').toLowerCase().includes(q));
+
+  list.innerHTML = '';
+  if (!groups.length) {
+    const empty = document.createElement('div');
+    empty.className = 'select-option disabled';
+    empty.textContent = q ? 'Koi group nahi mila.' : 'Koi Group nahi — pehle Create Group karein';
+    list.appendChild(empty);
+    return;
+  }
+
+  groups.forEach((g) => {
+    const opt = document.createElement('div');
+    opt.className = 'select-option';
+    if (g.id === selectedUnderGroupId) opt.classList.add('selected');
+    opt.setAttribute('data-group-id', String(g.id));
+    opt.textContent = g.group_name;
+    list.appendChild(opt);
+  });
+}
+
 function resetUnderGroupDropdown() {
   selectedUnderGroupId = null;
   const placeholder = document.getElementById('customerUnderPlaceholder');
@@ -437,13 +470,13 @@ function resetUnderGroupDropdown() {
     placeholder.textContent = 'Select Group...';
     placeholder.classList.add('select-placeholder');
   }
-  const options = document.getElementById('customerUnderOptions');
-  if (options) {
-    options.querySelectorAll('.select-option').forEach((o) => o.classList.remove('selected'));
-    options.classList.remove('open');
-  }
+  const search = document.getElementById('customerUnderSearch');
+  if (search) search.value = '';
   const trigger = document.getElementById('customerUnderTrigger');
   if (trigger) trigger.classList.remove('open');
+  const options = document.getElementById('customerUnderOptions');
+  if (options) options.classList.remove('open');
+  renderUnderGroupOptions();
 }
 
 function initCustomerUnderDropdown() {
@@ -452,13 +485,28 @@ function initCustomerUnderDropdown() {
   const options = document.getElementById('customerUnderOptions');
   if (!wrap || !trigger || !options) return;
 
-  const close = () => { options.classList.remove('open'); trigger.classList.remove('open'); };
+  const close = () => {
+    options.classList.remove('open');
+    trigger.classList.remove('open');
+    const search = document.getElementById('customerUnderSearch');
+    if (search) search.value = '';
+    renderUnderGroupOptions();
+  };
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = !options.classList.contains('open');
     options.classList.toggle('open', open);
     trigger.classList.toggle('open', open);
+    if (open) {
+      const search = document.getElementById('customerUnderSearch');
+      if (search) { search.value = ''; renderUnderGroupOptions(); search.focus(); }
+    }
   });
+  const searchInput = document.getElementById('customerUnderSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => renderUnderGroupOptions(e.target.value));
+    searchInput.addEventListener('click', (e) => e.stopPropagation());
+  }
   options.addEventListener('click', (e) => {
     const opt = e.target.closest('.select-option');
     if (!opt) return;
@@ -487,25 +535,13 @@ async function loadUnderGroupOptions() {
     const data = await res.json();
     if (!data.success) return;
     registeredGroupsCache = data.data || [];
+    renderUnderGroupOptions();
 
-    options.innerHTML = '';
-    if (!registeredGroupsCache.length) {
-      options.innerHTML = '<div class="select-option disabled">Koi Group nahi — pehle Create Group karein</div>';
-      return;
-    }
-    registeredGroupsCache.forEach((g) => {
-      const opt = document.createElement('div');
-      opt.className = 'select-option';
-      opt.setAttribute('data-group-id', String(g.id));
-      opt.textContent = g.group_name;
-      options.appendChild(opt);
-    });
     if (selectedUnderGroupId && registeredGroupsCache.some(g => g.id === selectedUnderGroupId)) {
-      const match = options.querySelector(`[data-group-id="${selectedUnderGroupId}"]`);
+      const match = sortedGroups().find(g => g.id === selectedUnderGroupId);
       const placeholder = document.getElementById('customerUnderPlaceholder');
       if (match && placeholder) {
-        match.classList.add('selected');
-        placeholder.textContent = match.textContent;
+        placeholder.textContent = match.group_name;
         placeholder.classList.remove('select-placeholder');
       }
     }
