@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.74.0` (Ledger Entry Placeholder Removed)
+- **Current Version:** `v0.75.0` (New Ledger Card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,21 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 09:53:04 IST] - v0.75.0
+- **Session:** Ledger → Create — "New Ledger" Card.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger → **Create** sub-menu ka placeholder ab **New Ledger** card hai (badge "New Ledger" + plus icon).
+  - Fields: **Ledger Name** (text), **Under \*** (native dropdown of default groups, A→Z sorted), **Cancel / Back** + **Save** buttons.
+  - Neeche **Created Ledger's table list** (Ledger Name / Under Group / Created IST).
+  - Nayi `ledgers` table: `ledger_name`, `under_group_id → groups`, `created_at`. users table untouched.
+  - Server: `GET/POST /api/admin/ledgers` (admin-only); purane users-based `/api/admin/ledger*` routes hata diye.
+  - Client: `loadNewLedgerUnderOptions()`, `loadCreatedLedgers()`, `initNewLedgerForm()`; `switchTab('create')` par dono load.
+  - Verify: save SUCCESS, list OK, invalid group 400, test cleanup, served card hooks, server 200.
+  - Rule **Section 15.27** me mandatory record.
+  - Cache-busted `style.css?v=137` / `app.js?v=137`; DB version `v0.75.0`.
+  - Bumped version to `v0.75.0`.
+
 ### [2026-11-30 09:07:23 IST] - v0.74.0
 - **Session:** Ledger → Ledger Entry Placeholder Poori Tarah Delete.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +359,7 @@ Packing Orbit/
   - JS se `pageMap.ledgerCreate`, saare `'ledgerCreatePage'` array refs, `openCreateTarget` ka `ledgerCreate` target aur `initLedgerCreateForm()` function hata diya.
   - `pageTargets` ab empty array (future placeholder pages ke liye safe).
   - Verify: served HTML/JS me `ledgerCreatePage` = 0, `ledgerCreate` = 0; Ledger ke paas ab sirf **Edit / Alter** aur **Delete** sub-menu hain.
-  - Cache-busted `style.css?v=136` / `app.js?v=136`; DB version `v0.74.0`.
+  - Cache-busted `style.css?v=137` / `app.js?v=137`; DB version `v0.75.0`.
   - Bumped version to `v0.74.0`.
 
 ### [2026-11-30 08:45:07 IST] - v0.73.0
@@ -2543,7 +2558,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.74.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.75.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2767,7 +2782,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
 - **Login ke baad ka poora area SIRF PLACEHOLDER hai** — ab 11 placeholder cards: Ledger, Create (Groups), Ledger Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel. **Ledger Entry placeholder v0.74.0 me poori tarah hata diya gaya** (section + sub-menu + JS refs + init function).
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
-- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26.**
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26; (v0.75.0) New Ledger — Section 15.27.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
 
 ### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
@@ -2810,3 +2825,14 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - DB: nayi `employees` table — `mobile_number UNIQUE`, `under_group_id → groups(id)`, `pin`, `is_active`, `created_at`. **users table (role fields) untouched** (Section 15.17).
 - API: `GET /api/admin/employees` (list), `POST /api/admin/employees` `{ mobileNumber, underGroupId }`. Invalid group / duplicate mobile → friendly 400.
 - UI rule: Admin panel me ek waqt me **sirf ek card** visible.
+
+### 15.27 MANDATORY — New Ledger Card (Ledger → Create) (v0.75.0)
+- **Location:** Ledger → **Create** sub-menu. Card badge: **"New Ledger"** + small plus icon.
+- **Fields (exact):**
+  1. **Ledger Name** — text box, required.
+  2. **Under \*** — **native dropdown** (`<select>`) of all default groups, **A→Z sorted** client-side.
+  3. Buttons: **Cancel / Back** aur **Save**.
+- Neeche **Created Ledger's table list**: Ledger Name · Under Group · Created (IST).
+- DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `created_at`. **users table untouched** (Section 15.17).
+- API: `GET /api/admin/ledgers` (list), `POST /api/admin/ledgers` `{ ledgerName, underGroupId }`. Invalid group par friendly 400.
+- Back button origin-aware (Section 15.14). Koi naya field khud se add NA karein.

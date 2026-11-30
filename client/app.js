@@ -151,7 +151,10 @@ function switchTab(tab) {
     if (pageEl) pageEl.style.display = 'block';
   }
 
-  // Login ke baad sab pages placeholder hain — koi feature data load nahi
+  if (tab === 'create') {
+    loadNewLedgerUnderOptions();
+    loadCreatedLedgers();
+  }
 
   installCardBackButtons();
 
@@ -653,6 +656,117 @@ function initCustomerRegistration() {
   });
 }
 
+// ===== NEW LEDGER (Ledger → Create) =====
+async function loadNewLedgerUnderOptions() {
+  const select = document.getElementById('newLedgerUnder');
+  if (!select) return;
+
+  try {
+    const res = await fetch('/api/admin/groups', {
+      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const groups = [...(data.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
+    );
+    select.innerHTML = '<option value="">Select Group...</option>';
+    groups.forEach((g) => {
+      const opt = document.createElement('option');
+      opt.value = String(g.id);
+      opt.textContent = g.group_name;
+      select.appendChild(opt);
+    });
+  } catch (err) {
+    console.error('Error loading Ledger Under options:', err);
+  }
+}
+
+async function loadCreatedLedgers() {
+  const tbody = document.getElementById('createdLedgersBody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/admin/ledgers', {
+      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const rows = data.data || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana. Upar Ledger Name daal kar Save karein.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach((l) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      const strong = document.createElement('strong');
+      strong.textContent = l.ledger_name;
+      td1.appendChild(strong);
+      const td2 = document.createElement('td');
+      td2.textContent = l.under_group || '—';
+      const td3 = document.createElement('td');
+      td3.textContent = String(l.created_at || '—');
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Error loading ledgers:', err);
+  }
+}
+
+function initNewLedgerForm() {
+  const form = document.getElementById('newLedgerForm');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('newLedgerCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('newLedgerName').value.trim();
+    const underGroupId = document.getElementById('newLedgerUnder').value;
+    const errBox = document.getElementById('newLedgerErrorMsg');
+    if (errBox) errBox.style.display = 'none';
+
+    if (!name) {
+      if (errBox) { errBox.textContent = 'Ledger Name zaroori hai.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (!underGroupId) {
+      if (errBox) { errBox.textContent = 'Kripya Under Group select karein.'; errBox.style.display = 'block'; }
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/ledgers', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
+        },
+        body: JSON.stringify({ ledgerName: name, underGroupId: Number(underGroupId) })
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        alert(data.message || 'Ledger create ho gaya.');
+        loadCreatedLedgers();
+      } else if (errBox) {
+        errBox.textContent = data.message || 'Ledger create nahi ho paya.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
+}
+
 // ===== EMPLOYEES REGISTRATION (native Under dropdown, sorted A-Z) =====
 async function loadEmployeeUnderOptions() {
   const select = document.getElementById('employeeUnderSelect');
@@ -1029,6 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCustomerRegistration();
   initCustomerUnderDropdown();
   initEmployeeRegistration();
+  initNewLedgerForm();
   initLoginRoleTabs();
   initFinancialYearDropdown();
   loadFinancialContext();

@@ -3102,3 +3102,8 @@ a.info-contact-row:hover {
   appearance: auto;
   cursor: pointer;
 }
+
+#newLedgerUnder {
+  appearance: auto;
+  cursor: pointer;
+}

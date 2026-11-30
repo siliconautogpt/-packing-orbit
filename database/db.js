@@ -112,6 +112,15 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(under_group_id) REFERENCES groups(id)
   );
+
+  -- New Ledger (Ledger → Create; Under = default Group)
+  CREATE TABLE IF NOT EXISTS ledgers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ledger_name TEXT NOT NULL,
+    under_group_id INTEGER NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(under_group_id) REFERENCES groups(id)
+  );
 `);
 
 // Lightweight migrations for older databases

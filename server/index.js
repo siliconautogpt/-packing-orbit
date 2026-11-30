@@ -714,234 +714,56 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // --- API: ADMIN ONLY - Ledger Create (firm-scoped) ---
-  if (pathname === '/api/admin/ledger' && req.method === 'POST') {
+  // --- API: Admin ledgers (Ledger → Create: New Ledger) ---
+  if (pathname === '/api/admin/ledgers' && (req.method === 'GET' || req.method === 'POST')) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin ledger bana sakta hai.' }));
+      return;
+    }
+
+    if (req.method === 'GET') {
+      const rows = db.prepare(`
+        SELECT l.id, l.ledger_name, l.created_at,
+               g.id AS group_id, g.group_name AS under_group
+        FROM ledgers l
+        LEFT JOIN groups g ON g.id = l.under_group_id
+        ORDER BY l.id DESC LIMIT 200
+      `).all();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, data: rows }));
+      return;
+    }
+
     try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can create ledger entries.' }));
-        return;
-      }
-
       const body = await parseJsonBody(req);
-      const customerId = parseInt(body.customerId, 10);
-      const customerCode = String(body.customerCode || '').trim();
-      const token = String(body.token || '').trim();
-      let type = String(body.type || '').trim();
-      if (type === 'Roto') type = 'Roti'; // UI spelling 'Roto', stored value kept for DB CHECK
-      const quality = String(body.quality || '').trim();
-      const takhaBales = parseInt(body.takhaBales, 10);
-      const firmId = parseInt(body.firmId, 10);
+      const name = String(body.ledgerName || '').trim().replace(/\s+/g, ' ');
+      const underGroupId = parseInt(body.underGroupId, 10);
 
-      if (!customerId || !customerCode || !token || !quality || !takhaBales || takhaBales < 1) {
+      if (!name) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Saari required fields (Customer, Code, Token, Type, Quality, Takha/Bales) bharin.' }));
+        res.end(JSON.stringify({ success: false, message: 'Ledger Name zaroori hai.' }));
         return;
       }
-      if (!['Cotton', 'Roti', 'PC'].includes(type)) {
+      const group = db.prepare('SELECT id, group_name FROM groups WHERE id = ?').get(underGroupId);
+      if (!group) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Type sirf Cotton, Roto ya PC ho sakta hai.' }));
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Under Group select karein.' }));
         return;
       }
 
-      const firm = db.prepare("SELECT id, firm_name FROM firms WHERE id = ? AND status = 'active'").get(firmId);
-      if (!firm) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Active licensed firm nahi mila.' }));
-        return;
-      }
-
-      const customer = db.prepare(`
-        SELECT id, identifier, full_name, party_name FROM users
-        WHERE id = ? AND role = 'customer' AND firm_id = ? AND is_active = 1
-      `).get(customerId, firmId);
-      if (!customer) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Customer is firm se linked nahi hai ya inactive hai.' }));
-        return;
-      }
-
+      const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
       const result = db.prepare(`
-        INSERT INTO ledger_entries
-          (firm_id, customer_id, mobile, party_name, customer_code, token, type, quality, takha_bales, created_by)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        firmId, customer.id, customer.identifier,
-        customer.party_name || customer.full_name,
-        customerCode, token, type, quality, takhaBales, authUser.id
-      );
+        INSERT INTO ledgers (ledger_name, under_group_id, created_at) VALUES (?, ?, ?)
+      `).run(name, underGroupId, createdAt);
 
-      const entry = db.prepare('SELECT * FROM ledger_entries WHERE id = ?').get(result.lastInsertRowid);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: 'Ledger entry create ho gayi!',
-        data: entry
+        message: `Ledger "${name}" create ho gaya — Under: ${group.group_name}.`,
+        data: { id: Number(result.lastInsertRowid), ledger_name: name, under_group: group.group_name }
       }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - Ledger list (firm-scoped) ---
-  if (pathname === '/api/admin/ledger' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can view ledger entries.' }));
-        return;
-      }
-
-      const firmId = parseInt(url.searchParams.get('firmId'), 10);
-      let sql = `
-        SELECT l.*,
-               (SELECT COUNT(*) FROM ledger_records r WHERE r.ledger_id = l.id) AS record_count
-        FROM ledger_entries l
-      `;
-      const params = [];
-      if (firmId) {
-        sql += ' WHERE l.firm_id = ?';
-        params.push(firmId);
-      }
-      sql += ' ORDER BY l.id DESC LIMIT 300';
-
-      const entries = db.prepare(sql).all(...params);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, data: entries }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - Ledger update (Edit / Alter) ---
-  if (pathname === '/api/admin/ledger/update' && req.method === 'POST') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can edit ledger entries.' }));
-        return;
-      }
-
-      const body = await parseJsonBody(req);
-      const id = parseInt(body.id, 10);
-      const firmId = parseInt(body.firmId, 10);
-      const customerId = parseInt(body.customerId, 10);
-      const customerCode = String(body.customerCode || '').trim();
-      const token = String(body.token || '').trim();
-      let type = String(body.type || '').trim();
-      if (type === 'Roto') type = 'Roti'; // UI spelling 'Roto', stored value kept for DB CHECK
-      const quality = String(body.quality || '').trim();
-      const takhaBales = parseInt(body.takhaBales, 10);
-
-      if (!id || !customerId || !customerCode || !token || !quality || !takhaBales || takhaBales < 1) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Saari required fields bharin.' }));
-        return;
-      }
-      if (!['Cotton', 'Roti', 'PC'].includes(type)) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Type sirf Cotton, Roto ya PC ho sakta hai.' }));
-        return;
-      }
-
-      const entry = db.prepare('SELECT * FROM ledger_entries WHERE id = ? AND firm_id = ?').get(id, firmId);
-      if (!entry) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Ledger entry nahi mila.' }));
-        return;
-      }
-
-      const customer = db.prepare(`
-        SELECT id, identifier, full_name, party_name FROM users
-        WHERE id = ? AND role = 'customer' AND firm_id = ? AND is_active = 1
-      `).get(customerId, firmId);
-      if (!customer) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Customer is firm se linked nahi hai.' }));
-        return;
-      }
-
-      db.prepare(`
-        UPDATE ledger_entries
-        SET customer_id = ?, mobile = ?, party_name = ?, customer_code = ?,
-            token = ?, type = ?, quality = ?, takha_bales = ?, created_by = ?
-        WHERE id = ? AND firm_id = ?
-      `).run(
-        customer.id, customer.identifier, customer.party_name || customer.full_name,
-        customerCode, token, type, quality, takhaBales, authUser.id, id, firmId
-      );
-
-      // Records under this ledger stay linked to the SAME ledger after edit/alter
-      const linkedRecords = db.prepare('SELECT COUNT(*) as count FROM ledger_records WHERE ledger_id = ?').get(id).count;
-      if (linkedRecords > 0) {
-        db.prepare('UPDATE ledger_records SET firm_id = ? WHERE ledger_id = ?').run(firmId, id);
-      }
-
-      const updated = db.prepare(`
-        SELECT l.*, (SELECT COUNT(*) FROM ledger_records r WHERE r.ledger_id = l.id) AS record_count
-        FROM ledger_entries l WHERE l.id = ?
-      `).get(id);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
-        success: true,
-        message: linkedRecords > 0
-          ? `Ledger entry update ho gayi! Is ledger ke andar ${linkedRecords} records hain — sab isi updated ledger ke under hain.`
-          : 'Ledger entry update ho gayi! Is ledger ke andar koi record nahi hai.',
-        data: updated
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - Ledger delete ---
-  if (pathname === '/api/admin/ledger/delete' && req.method === 'POST') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can delete ledger entries.' }));
-        return;
-      }
-
-      const body = await parseJsonBody(req);
-      const id = parseInt(body.id, 10);
-      const firmId = parseInt(body.firmId, 10);
-      if (!id || !firmId) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Entry ID aur firm zaroori hai.' }));
-        return;
-      }
-
-      // Pehle database search — agar is ledger ke andar records hain to delete nahi karein
-      const recordCount = db.prepare('SELECT COUNT(*) as count FROM ledger_records WHERE ledger_id = ?').get(id).count;
-      if (recordCount > 0) {
-        res.writeHead(409, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false,
-          message: `Yeh ledger delete nahi ho sakta — iske andar ${recordCount} record(s) maujood hain. Pehle records hatayein.`
-        }));
-        return;
-      }
-
-      const result = db.prepare('DELETE FROM ledger_entries WHERE id = ? AND firm_id = ?').run(id, firmId);
-      if (!result.changes) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Ledger entry nahi mila ya doosri firm ka hai.' }));
-        return;
-      }
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, message: 'Ledger entry delete ho gayi!' }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, message: err.message }));
