@@ -428,10 +428,57 @@ function initGroupCreate() {
 
 // ===== CUSTOMER REGISTRATION (Under = default Group, PIN auto-generated) =====
 let registeredGroupsCache = [];
+let selectedUnderGroupId = null;
+
+function resetUnderGroupDropdown() {
+  selectedUnderGroupId = null;
+  const placeholder = document.getElementById('customerUnderPlaceholder');
+  if (placeholder) {
+    placeholder.textContent = 'Select Group...';
+    placeholder.classList.add('select-placeholder');
+  }
+  const options = document.getElementById('customerUnderOptions');
+  if (options) {
+    options.querySelectorAll('.select-option').forEach((o) => o.classList.remove('selected'));
+    options.classList.remove('open');
+  }
+  const trigger = document.getElementById('customerUnderTrigger');
+  if (trigger) trigger.classList.remove('open');
+}
+
+function initCustomerUnderDropdown() {
+  const wrap = document.getElementById('customerUnderSelect');
+  const trigger = document.getElementById('customerUnderTrigger');
+  const options = document.getElementById('customerUnderOptions');
+  if (!wrap || !trigger || !options) return;
+
+  const close = () => { options.classList.remove('open'); trigger.classList.remove('open'); };
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !options.classList.contains('open');
+    options.classList.toggle('open', open);
+    trigger.classList.toggle('open', open);
+  });
+  options.addEventListener('click', (e) => {
+    const opt = e.target.closest('.select-option');
+    if (!opt) return;
+    selectedUnderGroupId = parseInt(opt.getAttribute('data-group-id'), 10);
+    const placeholder = document.getElementById('customerUnderPlaceholder');
+    if (placeholder) {
+      placeholder.textContent = opt.textContent;
+      placeholder.classList.remove('select-placeholder');
+    }
+    options.querySelectorAll('.select-option').forEach((o) => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    close();
+  });
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
 
 async function loadUnderGroupOptions() {
-  const select = document.getElementById('customerUnderSelect');
-  if (!select) return;
+  const options = document.getElementById('customerUnderOptions');
+  if (!options) return;
 
   try {
     const res = await fetch('/api/admin/groups', {
@@ -441,15 +488,27 @@ async function loadUnderGroupOptions() {
     if (!data.success) return;
     registeredGroupsCache = data.data || [];
 
-    const current = select.value;
-    select.innerHTML = '<option value="">Select Group...</option>';
+    options.innerHTML = '';
+    if (!registeredGroupsCache.length) {
+      options.innerHTML = '<div class="select-option disabled">Koi Group nahi — pehle Create Group karein</div>';
+      return;
+    }
     registeredGroupsCache.forEach((g) => {
-      const opt = document.createElement('option');
-      opt.value = String(g.id);
+      const opt = document.createElement('div');
+      opt.className = 'select-option';
+      opt.setAttribute('data-group-id', String(g.id));
       opt.textContent = g.group_name;
-      select.appendChild(opt);
+      options.appendChild(opt);
     });
-    if (current && registeredGroupsCache.some(g => String(g.id) === current)) select.value = current;
+    if (selectedUnderGroupId && registeredGroupsCache.some(g => g.id === selectedUnderGroupId)) {
+      const match = options.querySelector(`[data-group-id="${selectedUnderGroupId}"]`);
+      const placeholder = document.getElementById('customerUnderPlaceholder');
+      if (match && placeholder) {
+        match.classList.add('selected');
+        placeholder.textContent = match.textContent;
+        placeholder.classList.remove('select-placeholder');
+      }
+    }
   } catch (err) {
     console.error('Error loading Under group options:', err);
   }
@@ -502,7 +561,7 @@ function initCustomerRegistration() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const mobile = document.getElementById('customerMobileInput').value.trim();
-    const underGroupId = document.getElementById('customerUnderSelect').value;
+    const underGroupId = selectedUnderGroupId;
     const password = document.getElementById('customerPasswordInput').value;
     const errBox = document.getElementById('customerRegisterErrorMsg');
     if (errBox) errBox.style.display = 'none';
@@ -532,6 +591,7 @@ function initCustomerRegistration() {
       const data = await res.json();
       if (data.success) {
         form.reset();
+        resetUnderGroupDropdown();
         alert(data.message || `Customer registered. PIN: ${data.pin}`);
         loadRegisteredCustomers();
       } else if (errBox) {
@@ -807,6 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAdminFeatures();
   initGroupCreate();
   initCustomerRegistration();
+  initCustomerUnderDropdown();
   initLoginRoleTabs();
   initFinancialYearDropdown();
   loadFinancialContext();

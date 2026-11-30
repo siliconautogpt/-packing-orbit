@@ -3059,3 +3059,29 @@ a.info-contact-row:hover {
   appearance: auto;
   cursor: pointer;
 }
+
+/* Under dropdown — options stay INSIDE the card (never full-screen native picker) */
+#customerUnderSelect .custom-select-trigger {
+  padding: 0.55rem 2.2rem 0.55rem 2.6rem;
+  min-height: 38px;
+  font-size: 0.78rem;
+}
+
+#customerUnderSelect .custom-select-options {
+  max-height: 180px;
+}
+
+#customerUnderSelect .select-option {
+  padding: 0.5rem 2.6rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+#customerUnderSelect .select-option:hover {
+  background: rgba(59, 130, 246, 0.12);
+}
+
+#customerUnderSelect .select-option.selected {
+  color: #93c5fd;
+  font-weight: 700;
+}

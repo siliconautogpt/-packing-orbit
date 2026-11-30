@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.71.0` (Customer Registration Card)
+- **Current Version:** `v0.71.1` (Under In-Card Dropdown)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 08:05:48 IST] - v0.71.1
+- **Session:** Under Field — In-Card Custom Dropdown.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Wajah: Under field native `<select>` tha jo mobile par **full-screen picker** kholta tha.
+  - Fix: native select hata kar **custom dropdown** banaya — card ke andar hi options list dikhti hai (poori screen par nahi).
+  - Structure: `#customerUnderSelect` (custom-select) → trigger `#customerUnderTrigger` + placeholder `#customerUnderPlaceholder` + options `#customerUnderOptions`.
+  - JS: `initCustomerUnderDropdown()` (tap toggle, select, outside-click, Escape close), `selectedUnderGroupId` state, `resetUnderGroupDropdown()` success par.
+  - CSS: options max-height 180px, compact trigger/options, hover/selected states — sab card ke andar.
+  - Verify: native select served me 0, custom hooks present, register SUCCESS (PIN 784505), server 200.
+  - Aapka apna customer `9371783705` safe rakha gaya (test data nahi).
+  - Cache-busted `style.css?v=133` / `app.js?v=133`; DB version `v0.71.1`.
+  - Bumped version to `v0.71.1`.
+
 ### [2026-11-30 07:57:43 IST] - v0.71.0
 - **Session:** Customer Registration Card (Under = Default Group).
 - **Agent:** OpenCode AI Assistant
@@ -348,7 +362,7 @@ Packing Orbit/
   - Card toggle: ek hi waqt me sirf ek card (Create Group / Customer Registration) — overlap nahi.
   - Verify: 14 available groups, register SUCCESS (PIN 930055), list OK, invalid group 400; test customer + logs cleanup.
   - Rule **Section 15.25** me mandatory record; Section 15.22 me exception update.
-  - Cache-busted `style.css?v=132` / `app.js?v=132`; DB version `v0.71.0`.
+  - Cache-busted `style.css?v=133` / `app.js?v=133`; DB version `v0.71.1`.
   - Bumped version to `v0.71.0`.
 
 ### [2026-11-30 07:39:40 IST] - v0.70.1
@@ -2488,7 +2502,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.71.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.71.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2735,7 +2749,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Location:** Admin Control Panel → **Customer Registration** sub-menu (admin-only). Back button origin-aware (Section 15.14).
 - **Fields (exact, koi extra field nahi):**
   1. **Customer Mobile Number (username)** — 10-digit, unique.
-  2. **Under** — dropdown populated from **all default groups** (`groups` table).
+  2. **Under** — **custom in-card dropdown** (native `<select>` NA — mobile par full-screen picker kholta hai). Options poori screen par nahi, **card ke andar** dikhti hain (max-height 180px). Groups `groups` table se aate hain. State: `selectedUnderGroupId`, toggle/select/outside-click/Escape handling `initCustomerUnderDropdown()` me.
   3. **Password** — required.
   4. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.
