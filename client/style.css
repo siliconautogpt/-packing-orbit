@@ -3121,3 +3121,12 @@ a.info-contact-row:hover {
 #deleteGroupMsg.locked {
   color: #fca5a5;
 }
+
+/* ALL dropdowns are native selects in-card — no custom overlays anywhere */
+select.form-input-plain {
+  appearance: auto;
+  -webkit-appearance: auto;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+}

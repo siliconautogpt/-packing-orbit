@@ -113,8 +113,8 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.76.0` (Delete Group Card + Record Check)
-- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
+- **Current Version:** `v0.77.0` (All Dropdowns Native)
+- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.29 (sab native `<select>`).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -335,6 +335,22 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 11:28:15 IST] - v0.77.0
+- **Session:** ALL Dropdowns → Native Selects Inside Cards.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki repeated instruction finally fully implemented: **poore project me koi bhi custom/full-screen dropdown nahi** — sab `<select>` native, card ke andar.
+  - Convert kiye gaye: Login **Firm select**, **Financial Year select**, **Quick Account select** (optgroups ke saath), Customer Registration **Under select**.
+  - JS refactor: `initFirmSelection`/`loadFirmOptions`, `initFinancialYearDropdown`/`loadFinancialContext`, quick-account change handler, `loadUnderGroupOptions` — sab native options populate karte hain.
+  - `initLoginRoleTabs` ab option/optgroup ko `hidden`/`disabled` se role filter karta hai.
+  - Custom dropdown ke saare dead functions/refs hataye (`customSelectOptions`, `firmSelectTrigger`, `customerUnderSearch`, `openDropdown`, `closeDropdown`, `selectedUnderGroupId`, etc.).
+  - CSS: `select.form-input-plain { appearance:auto; cursor:pointer; width:100% }` — native picker card ke andar.
+  - Ek latent bug bhi fix: undefined `firmHint` reference hata diya.
+  - Verify: served custom-select markup = **0**, native selects = **8**, JS custom refs = **0**, login SUCCESS, server 200.
+  - Rule **Section 15.29** me mandatory record (poore sections me custom dropdown wale notes override).
+  - Cache-busted `style.css?v=139` / `app.js?v=139`; DB version `v0.77.0`.
+  - Bumped version to `v0.77.0`.
+
 ### [2026-11-30 11:08:16 IST] - v0.76.0
 - **Session:** Delete (Only By Admin) Card — Group Delete With Record Check.
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +363,7 @@ Packing Orbit/
   - API: `POST /api/admin/groups/delete` `{ groupId }`, admin-only.
   - Verify: temp group + ledger → delete BLOCKED with exact message ✅; ledger hata kar delete → SUCCESS ✅; temp data cleanup, 18 real groups safe.
   - Rule **Section 15.28** me mandatory record.
-  - Cache-busted `style.css?v=138` / `app.js?v=138`; DB version `v0.76.0`.
+  - Cache-busted `style.css?v=139` / `app.js?v=139`; DB version `v0.77.0`.
   - Bumped version to `v0.76.0`.
 
 ### [2026-11-30 09:53:04 IST] - v0.75.0
@@ -2573,7 +2589,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.76.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.77.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2864,3 +2880,19 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Ye check **server-side** hai — client hide/alert se nahi chalta.
 - API: `POST /api/admin/groups/delete` `{ groupId }`, admin-only.
 - Nayi table jo group ko reference kare to is check list me zaroor add karein.
+
+### 15.29 MANDATORY — ALL Dropdowns Native, Inside Card (v0.77.0)
+> **Sabse aakhri aur final dropdown rule.** Purane sections me "custom searchable dropdown", "custom-select", "in-card custom dropdown" jaisi baatein historical hain — **ab invalid**.
+- **Poore project me sirf native `<select>`** use hoga — koi bhi custom trigger/options list/full-screen picker nahi.
+- Har dropdown us card ke **andar** rahega, width 100%, `class="form-input-plain"`.
+- Current native dropdowns:
+  1. Login → **Select Firm (Paid License)** (`#firmSelect`)
+  2. Login → **Select Financial Year** (`#financialYearSelect`)
+  3. Login → **Select Account (Quick Login)** (`#customAccountSelect`, optgroups ke saath)
+  4. Customer Registration → **Under** (`#customerUnderSelect`)
+  5. Employees Registration → **Under** (`#employeeUnderSelect`)
+  6. Delete (Only By Admin) → **Default Group List** (`#deleteGroupSelect`)
+  7. New Ledger → **Under** (`#newLedgerUnder`)
+  8. Firm/License modal → **License Type** (`#firmLicenseType`)
+- **Naya dropdown banate waqt bhi native `<select>` hi banana hai** — custom dropdown code dobara NA likhna.
+- Role-based filtering (Quick Account) native options par `hidden`/`disabled` se hoti hai.

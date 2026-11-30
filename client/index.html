@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=138">
+  <link rel="stylesheet" href="style.css?v=139">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -123,34 +123,18 @@
             <!-- 0. Firm / Paid License Selection (First) -->
             <div class="form-group">
               <label class="form-label">Select Firm (Paid License) *</label>
-              <div class="custom-select" id="firmSelect">
-                <div class="custom-select-trigger" id="firmSelectTrigger">
-                  <span class="select-placeholder" id="firmSelectPlaceholder">Loading firms...</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </div>
-                <div class="custom-select-options" id="firmSelectOptions">
-                  <!-- Populated by JS from active firm licenses -->
-                </div>
-              </div>
+              <select id="firmSelect" class="form-input-plain" required>
+                <option value="">Loading firms...</option>
+              </select>
             </div>
 
             <!-- 0.5 Financial Year + Week (hidden for Subscribers) -->
             <div id="loginFinancialFields">
               <div class="form-group">
                 <label class="form-label">Select Financial Year *</label>
-                <div class="custom-select" id="financialYearSelect">
-                  <div class="custom-select-trigger" id="financialYearTrigger">
-                    <span class="select-placeholder" id="financialYearPlaceholder">Loading financial years...</span>
-                    <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </div>
-                  <div class="custom-select-options" id="financialYearOptions">
-                    <!-- Populated by JS -->
-                  </div>
-                </div>
+                <select id="financialYearSelect" class="form-input-plain" required>
+                  <option value="">Loading financial years...</option>
+                </select>
               </div>
               <div class="form-row-2">
                 <div class="form-group">
@@ -170,27 +154,22 @@
             <!-- 1. Quick Account Select Dropdown (Second) — Custom, stays within form bounds -->
             <div class="form-group">
               <label for="quickAccountSelect" class="form-label">Select Account (Quick Login)</label>
-              <div class="custom-select" id="customAccountSelect">
-                <div class="custom-select-trigger" id="customSelectTrigger">
-                  <span class="select-placeholder">-- Select Admin or Labour --</span>
-                  <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </div>
-                <div class="custom-select-options" id="customSelectOptions">
-                  <div class="select-optgroup">Admins (Password: admin123)</div>
-                  <div class="select-option" data-identifier="admin" data-password="admin123" data-role="admin">admin — Firm Owner (Main Admin)</div>
-                  <div class="select-option" data-identifier="admin1" data-password="admin123" data-role="admin">admin1 — Haji Sahab (Owner / Admin 1)</div>
-                  <div class="select-option" data-identifier="admin2" data-password="admin123" data-role="admin">admin2 — Munim Ji (Manager / Admin 2)</div>
-                  <div class="select-option" data-identifier="admin3" data-password="admin123" data-role="admin">admin3 — Partner (Admin 3)</div>
-                  <div class="select-option" data-identifier="admin4" data-password="admin123" data-role="admin">admin4 — Supervisor (Admin 4)</div>
-                  <div class="select-option" data-identifier="admin5" data-password="admin123" data-role="admin">admin5 — Accounts Head (Admin 5)</div>
-                  <div class="select-optgroup">Packing Labours</div>
-                  <div class="select-option" data-identifier="9309384084" data-password="4567" data-role="employee">9309384084 — Shahzad Raja</div>
-                  <div class="select-option" data-identifier="9800000001" data-password="1234" data-role="employee">9800000001 — Babu Lal</div>
-                  <div class="select-option" data-identifier="9800000002" data-password="1234" data-role="employee">9800000002 — Irfan Bhai</div>
-                </div>
-              </div>
+              <select id="customAccountSelect" class="form-input-plain">
+                <option value="">-- Select Account --</option>
+                <optgroup label="Admins (Password: admin123)">
+                  <option value="admin" data-password="admin123" data-role="admin">admin — Firm Owner (Main Admin)</option>
+                  <option value="admin1" data-password="admin123" data-role="admin">admin1 — Haji Sahab (Owner / Admin 1)</option>
+                  <option value="admin2" data-password="admin123" data-role="admin">admin2 — Munim Ji (Manager / Admin 2)</option>
+                  <option value="admin3" data-password="admin123" data-role="admin">admin3 — Partner (Admin 3)</option>
+                  <option value="admin4" data-password="admin123" data-role="admin">admin4 — Supervisor (Admin 4)</option>
+                  <option value="admin5" data-password="admin123" data-role="admin">admin5 — Accounts Head (Admin 5)</option>
+                </optgroup>
+                <optgroup label="Packing Labours">
+                  <option value="9309384084" data-password="4567" data-role="employee">9309384084 — Shahzad Raja</option>
+                  <option value="9800000001" data-password="1234" data-role="employee">9800000001 — Babu Lal</option>
+                  <option value="9800000002" data-password="1234" data-role="employee">9800000002 — Irfan Bhai</option>
+                </optgroup>
+              </select>
             </div>
 
             <!-- 2. Mobile Number or Username -->
@@ -513,18 +492,9 @@
 
               <div class="form-group">
                 <label class="form-label">Under *</label>
-                <div class="custom-select" id="customerUnderSelect">
-                  <div class="custom-select-trigger" id="customerUnderTrigger">
-                    <span class="select-placeholder" id="customerUnderPlaceholder">Select Group...</span>
-                    <svg class="select-arrow" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </div>
-                  <div class="custom-select-options" id="customerUnderOptions">
-                    <input type="text" id="customerUnderSearch" class="ledger-customer-search" placeholder="Group search karein..." autocomplete="off">
-                    <div id="customerUnderList"></div>
-                  </div>
-                </div>
+                <select id="customerUnderSelect" class="form-input-plain" required>
+                  <option value="">Select Group...</option>
+                </select>
               </div>
 
               <div class="form-group">
@@ -758,6 +728,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=138"></script>
+  <script src="app.js?v=139"></script>
 </body>
 </html>

@@ -451,125 +451,28 @@ function initGroupCreate() {
   });
 }
 
-// ===== CUSTOMER REGISTRATION (Under = default Group, PIN auto-generated) =====
-let registeredGroupsCache = [];
-let selectedUnderGroupId = null;
-
-// Groups ko A→Z sort karta hai (case-insensitive)
-function sortedGroups() {
-  return [...(registeredGroupsCache || [])].sort((a, b) =>
-    String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
-  );
-}
-
-function renderUnderGroupOptions(query = '') {
-  const list = document.getElementById('customerUnderList');
-  if (!list) return;
-
-  const q = String(query || '').trim().toLowerCase();
-  const groups = sortedGroups().filter((g) => !q || String(g.group_name || '').toLowerCase().includes(q));
-
-  list.innerHTML = '';
-  if (!groups.length) {
-    const empty = document.createElement('div');
-    empty.className = 'select-option disabled';
-    empty.textContent = q ? 'Koi group nahi mila.' : 'Koi Group nahi — pehle Create Group karein';
-    list.appendChild(empty);
-    return;
-  }
-
-  groups.forEach((g) => {
-    const opt = document.createElement('div');
-    opt.className = 'select-option';
-    if (g.id === selectedUnderGroupId) opt.classList.add('selected');
-    opt.setAttribute('data-group-id', String(g.id));
-    opt.textContent = g.group_name;
-    list.appendChild(opt);
-  });
-}
-
-function resetUnderGroupDropdown() {
-  selectedUnderGroupId = null;
-  const placeholder = document.getElementById('customerUnderPlaceholder');
-  if (placeholder) {
-    placeholder.textContent = 'Select Group...';
-    placeholder.classList.add('select-placeholder');
-  }
-  const search = document.getElementById('customerUnderSearch');
-  if (search) search.value = '';
-  const trigger = document.getElementById('customerUnderTrigger');
-  if (trigger) trigger.classList.remove('open');
-  const options = document.getElementById('customerUnderOptions');
-  if (options) options.classList.remove('open');
-  renderUnderGroupOptions();
-}
-
-function initCustomerUnderDropdown() {
-  const wrap = document.getElementById('customerUnderSelect');
-  const trigger = document.getElementById('customerUnderTrigger');
-  const options = document.getElementById('customerUnderOptions');
-  if (!wrap || !trigger || !options) return;
-
-  const close = () => {
-    options.classList.remove('open');
-    trigger.classList.remove('open');
-    const search = document.getElementById('customerUnderSearch');
-    if (search) search.value = '';
-    renderUnderGroupOptions();
-  };
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = !options.classList.contains('open');
-    options.classList.toggle('open', open);
-    trigger.classList.toggle('open', open);
-    if (open) {
-      const search = document.getElementById('customerUnderSearch');
-      if (search) { search.value = ''; renderUnderGroupOptions(); search.focus(); }
-    }
-  });
-  const searchInput = document.getElementById('customerUnderSearch');
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => renderUnderGroupOptions(e.target.value));
-    searchInput.addEventListener('click', (e) => e.stopPropagation());
-  }
-  options.addEventListener('click', (e) => {
-    const opt = e.target.closest('.select-option');
-    if (!opt) return;
-    selectedUnderGroupId = parseInt(opt.getAttribute('data-group-id'), 10);
-    const placeholder = document.getElementById('customerUnderPlaceholder');
-    if (placeholder) {
-      placeholder.textContent = opt.textContent;
-      placeholder.classList.remove('select-placeholder');
-    }
-    options.querySelectorAll('.select-option').forEach((o) => o.classList.remove('selected'));
-    opt.classList.add('selected');
-    close();
-  });
-  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-}
-
+// ===== CUSTOMER REGISTRATION (Under = native select, A-Z sorted) =====
 async function loadUnderGroupOptions() {
-  const options = document.getElementById('customerUnderOptions');
-  if (!options) return;
+  const select = document.getElementById('customerUnderSelect');
+  if (!select) return;
 
   try {
     const res = await fetch('/api/admin/groups', {
-      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
     if (!data.success) return;
-    registeredGroupsCache = data.data || [];
-    renderUnderGroupOptions();
 
-    if (selectedUnderGroupId && registeredGroupsCache.some(g => g.id === selectedUnderGroupId)) {
-      const match = sortedGroups().find(g => g.id === selectedUnderGroupId);
-      const placeholder = document.getElementById('customerUnderPlaceholder');
-      if (match && placeholder) {
-        placeholder.textContent = match.group_name;
-        placeholder.classList.remove('select-placeholder');
-      }
-    }
+    const groups = [...(data.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
+    );
+    select.innerHTML = '<option value="">Select Group...</option>';
+    groups.forEach((g) => {
+      const opt = document.createElement('option');
+      opt.value = String(g.id);
+      opt.textContent = g.group_name;
+      select.appendChild(opt);
+    });
   } catch (err) {
     console.error('Error loading Under group options:', err);
   }
@@ -622,7 +525,7 @@ function initCustomerRegistration() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const mobile = document.getElementById('customerMobileInput').value.trim();
-    const underGroupId = selectedUnderGroupId;
+    const underGroupId = document.getElementById('customerUnderSelect').value;
     const password = document.getElementById('customerPasswordInput').value;
     const errBox = document.getElementById('customerRegisterErrorMsg');
     if (errBox) errBox.style.display = 'none';
@@ -652,7 +555,6 @@ function initCustomerRegistration() {
       const data = await res.json();
       if (data.success) {
         form.reset();
-        resetUnderGroupDropdown();
         alert(data.message || `Customer registered. PIN: ${data.pin}`);
         loadRegisteredCustomers();
       } else if (errBox) {
@@ -968,8 +870,7 @@ function shortFinancialYear(fy) {
 }
 
 async function loadFinancialContext() {
-  const optionsEl = document.getElementById('financialYearOptions');
-  const placeholder = document.getElementById('financialYearPlaceholder');
+  const select = document.getElementById('financialYearSelect');
   const startEl = document.getElementById('loginWeekStart');
   const endEl = document.getElementById('loginWeekEnd');
   try {
@@ -978,61 +879,40 @@ async function loadFinancialContext() {
     if (!result.success || !result.data) return;
     const ctx = result.data;
 
-    if (optionsEl) {
-      optionsEl.innerHTML = '';
+    if (select) {
+      select.innerHTML = '<option value="">Select Financial Year...</option>';
       (ctx.financialYears || []).forEach((fy) => {
-        const opt = document.createElement('div');
-        opt.className = 'select-option' + (fy === ctx.financialYear ? ' selected' : '');
-        opt.setAttribute('data-fy', fy);
+        const opt = document.createElement('option');
+        opt.value = fy;
         opt.textContent = shortFinancialYear(fy);
-        optionsEl.appendChild(opt);
+        select.appendChild(opt);
       });
+      select.value = ctx.financialYear;
     }
     selectedFinancialYear = ctx.financialYear;
-    if (placeholder) placeholder.textContent = shortFinancialYear(ctx.financialYear);
 
     if (startEl) startEl.value = ctx.weekStart;
-    if (endEl) endEl.value = ctx.weekEnd + (ctx.extensionDays ? ` (+${ctx.extensionDays} days)` : '');
+    if (endEl) endEl.value = ctx.weekEnd + (ctx.extensionDays ? ' (+' + ctx.extensionDays + ' days)' : '');
   } catch (err) {
     console.error('Financial context load error:', err);
   }
 }
 
 function initFinancialYearDropdown() {
-  const selectWrap = document.getElementById('financialYearSelect');
-  const trigger = document.getElementById('financialYearTrigger');
-  const options = document.getElementById('financialYearOptions');
-  const placeholder = document.getElementById('financialYearPlaceholder');
-  if (!selectWrap || !trigger || !options || !placeholder) return;
-
-  const close = () => { options.classList.remove('open'); trigger.classList.remove('open'); };
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = !options.classList.contains('open');
-    options.classList.toggle('open', open);
-    trigger.classList.toggle('open', open);
+  const select = document.getElementById('financialYearSelect');
+  if (!select) return;
+  select.addEventListener('change', () => {
+    selectedFinancialYear = select.value || null;
   });
-  options.addEventListener('click', (e) => {
-    const opt = e.target.closest('.select-option');
-    if (!opt) return;
-    selectedFinancialYear = opt.getAttribute('data-fy');
-    placeholder.textContent = opt.textContent;
-    placeholder.classList.remove('select-placeholder');
-    options.querySelectorAll('.select-option').forEach((o) => o.classList.remove('selected'));
-    opt.classList.add('selected');
-    close();
-  });
-  document.addEventListener('click', (e) => { if (!selectWrap.contains(e.target)) close(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 }
 
 function initLoginRoleTabs() {
   const tabs = document.querySelectorAll('.login-role-tab');
-  const options = document.querySelectorAll('#customSelectOptions .select-option');
-  const groups = document.querySelectorAll('#customSelectOptions .select-optgroup');
   const quickWrap = document.getElementById('customAccountSelect');
+  const options = quickWrap ? quickWrap.querySelectorAll('option[data-role]') : [];
+  const groups = quickWrap ? quickWrap.querySelectorAll('optgroup') : [];
   const quickGroup = quickWrap ? quickWrap.closest('.form-group') : null;
-  const triggerPlaceholder = quickWrap ? quickWrap.querySelector('.select-placeholder') : null;
+  const placeholderOption = quickWrap ? quickWrap.querySelector('option[value=""]') : null;
   const identifier = document.getElementById('mainLoginIdentifier');
   const password = document.getElementById('mainLoginPassword');
   const idLabel = document.getElementById('loginIdentifierLabel');
@@ -1054,23 +934,25 @@ function initLoginRoleTabs() {
   const applyLoginRole = (role) => {
     tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-role-tab') === role));
 
-    // Quick-login list filtered by tab
+    // Quick-login native options filtered by tab
     options.forEach((o) => {
-      o.style.display = o.getAttribute('data-role') === role ? '' : 'none';
+      const show = o.getAttribute('data-role') === role;
+      o.hidden = !show;
+      o.disabled = !show;
     });
     if (groups.length) {
-      if (groups[0]) groups[0].style.display = role === 'admin' ? '' : 'none';
-      if (groups[1]) groups[1].style.display = role === 'employee' ? '' : 'none';
+      if (groups[0]) { groups[0].hidden = role !== 'admin'; }
+      if (groups[1]) { groups[1].hidden = role !== 'employee'; }
     }
+    if (quickWrap) quickWrap.value = '';
 
     const showQuick = role === 'admin' || role === 'employee';
     if (quickGroup) quickGroup.style.display = showQuick ? '' : 'none';
-    if (triggerPlaceholder) {
-      triggerPlaceholder.textContent = role === 'admin' ? '-- Select Admin --'
+    if (placeholderOption) {
+      placeholderOption.textContent = role === 'admin' ? '-- Select Admin --'
         : role === 'employee' ? '-- Select Packing Labour --'
         : role === 'customer' ? '-- Mobile / PIN se login karein --'
         : '-- Select Account --';
-      triggerPlaceholder.classList.add('select-placeholder');
     }
 
     if (identifier) {
@@ -1127,89 +1009,43 @@ function initLoginRoleTabs() {
 // ===== LOGIN: ACTIVE FIRM / PAID LICENSE SELECTION =====
 function initFirmSelection() {
   const firmSelect = document.getElementById('firmSelect');
-  const firmTrigger = document.getElementById('firmSelectTrigger');
-  const firmOptions = document.getElementById('firmSelectOptions');
-  const firmPlaceholder = document.getElementById('firmSelectPlaceholder');
-  if (!firmSelect || !firmTrigger || !firmOptions || !firmPlaceholder) return;
-
-  const closeFirmDropdown = () => {
-    firmOptions.classList.remove('open');
-    firmTrigger.classList.remove('open');
-  };
-
-  firmTrigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isOpen = firmOptions.classList.contains('open');
-    if (isOpen) {
-      closeFirmDropdown();
-    } else {
-      firmOptions.classList.add('open');
-      firmTrigger.classList.add('open');
-    }
+  if (!firmSelect) return;
+  firmSelect.addEventListener('change', () => {
+    selectedFirmId = parseInt(firmSelect.value, 10) || null;
   });
-
-  firmOptions.addEventListener('click', (e) => {
-    const option = e.target.closest('.select-option');
-    if (!option) return;
-
-    const id = parseInt(option.getAttribute('data-firm-id'), 10);
-    if (!id) return;
-
-    selectedFirmId = id;
-    firmPlaceholder.textContent = option.textContent.trim();
-    firmOptions.querySelectorAll('.select-option').forEach((el) => el.classList.remove('selected'));
-    option.classList.add('selected');
-    closeFirmDropdown();
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!firmSelect.contains(e.target)) closeFirmDropdown();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeFirmDropdown();
-  });
-
   loadFirmOptions();
 }
 
 async function loadFirmOptions() {
-  const firmOptions = document.getElementById('firmSelectOptions');
-  const firmPlaceholder = document.getElementById('firmSelectPlaceholder');
-  if (!firmOptions || !firmPlaceholder) return;
+  const firmSelect = document.getElementById('firmSelect');
+  if (!firmSelect) return;
 
   try {
     const res = await fetch('/api/firms/active');
     const result = await res.json();
     const firms = (result.success && Array.isArray(result.data)) ? result.data : [];
 
-    firmOptions.innerHTML = '';
+    firmSelect.innerHTML = '<option value="">Select Firm...</option>';
     selectedFirmId = null;
 
     if (firms.length === 0) {
-      firmPlaceholder.textContent = 'Koi active firm license nahi';
-      if (firmHint) firmHint.textContent = 'Admin pehle Firm & License Management se firm create kare.';
+      firmSelect.innerHTML = '<option value="">Koi active firm license nahi</option>';
       return;
     }
 
-    firms.forEach((firm, index) => {
-      const option = document.createElement('div');
-      option.className = `select-option${index === 0 ? ' selected' : ''}`;
-      option.setAttribute('data-firm-id', firm.id);
-
-      const typeLabel = firm.license_type === 'owner'
-        ? 'Owner'
-        : firm.license_type === 'testing'
-          ? 'Testing'
-          : 'Lifetime';
-      option.textContent = `${firm.firm_name} — ${typeLabel}`;
-      firmOptions.appendChild(option);
+    firms.forEach((firm) => {
+      const option = document.createElement('option');
+      option.value = String(firm.id);
+      const typeLabel = firm.license_type === 'owner' ? 'Owner'
+        : firm.license_type === 'testing' ? 'Testing' : 'Lifetime';
+      option.textContent = firm.firm_name + ' — ' + typeLabel;
+      firmSelect.appendChild(option);
     });
 
+    firmSelect.value = String(firms[0].id);
     selectedFirmId = firms[0].id;
-    firmPlaceholder.textContent = firmOptions.firstElementChild.textContent;
   } catch (err) {
-    firmPlaceholder.textContent = 'Firm list load nahi hui';
+    firmSelect.innerHTML = '<option value="">Firm list load nahi hui</option>';
   }
 }
 
@@ -1223,7 +1059,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initAdminFeatures();
   initGroupCreate();
   initCustomerRegistration();
-  initCustomerUnderDropdown();
   initEmployeeRegistration();
   initNewLedgerForm();
   initDeleteGroup();
@@ -2974,82 +2809,34 @@ function renderAppUI(user) {
   syncOpsNavItems();
 }
 
-// Custom Account Select Dropdown — open/close + auto-fill identifier & password
+// Quick Account native select — auto-fill identifier & password
 const customSelect = document.getElementById('customAccountSelect');
-const customSelectTrigger = document.getElementById('customSelectTrigger');
-const customSelectOptions = document.getElementById('customSelectOptions');
-const selectArrow = document.querySelector('.select-arrow');
-const selectPlaceholder = document.getElementById('customSelectTrigger')?.querySelector('.select-placeholder');
 const mainLoginIdentifier = document.getElementById('mainLoginIdentifier');
 const mainLoginPassword = document.getElementById('mainLoginPassword');
 
-if (customSelect && customSelectTrigger && customSelectOptions && mainLoginIdentifier && mainLoginPassword) {
-  // Toggle dropdown open/close
-  customSelectTrigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isOpen = customSelectOptions.classList.contains('open');
-    if (isOpen) {
-      closeDropdown();
-    } else {
-      openDropdown();
-    }
-  });
-
-  // Option selection
-  customSelectOptions.addEventListener('click', (e) => {
-    const option = e.target.closest('.select-option');
+if (customSelect && mainLoginIdentifier && mainLoginPassword) {
+  customSelect.addEventListener('change', () => {
+    const option = customSelect.selectedOptions[0];
     if (!option) return;
-
-    const identifier = option.getAttribute('data-identifier');
-    const password = option.getAttribute('data-password');
-
-    if (identifier) {
-      mainLoginIdentifier.value = identifier;
-      mainLoginPassword.value = password || '';
-      mainLoginPassword.focus();
-
-      const selectedRole = option.getAttribute('data-role');
-      const weekEditBtn = document.getElementById('weekEndEditBtn');
-      const weekEndInput = document.getElementById('loginWeekEnd');
-      if (weekEditBtn) weekEditBtn.style.display = selectedRole === 'admin' ? '' : 'none';
-      if (selectedRole !== 'admin' && weekEndInput) {
-        weekEndInput.disabled = true;
-        if (weekEditBtn) weekEditBtn.classList.remove('active');
-      }
-
-      if (selectPlaceholder) selectPlaceholder.textContent = option.textContent;
-      
-      // Mark selected visually
-      document.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
-      option.classList.add('selected');
+    const identifier = option.value;
+    if (!identifier) {
+      mainLoginIdentifier.value = '';
+      mainLoginPassword.value = '';
+      return;
     }
+    mainLoginIdentifier.value = identifier;
+    mainLoginPassword.value = option.getAttribute('data-password') || '';
+    mainLoginPassword.focus();
 
-    closeDropdown();
-  });
-
-  // Close when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!customSelect.contains(e.target)) {
-      closeDropdown();
+    const selectedRole = option.getAttribute('data-role');
+    const weekEditBtn = document.getElementById('weekEndEditBtn');
+    const weekEndInput = document.getElementById('loginWeekEnd');
+    if (weekEditBtn) weekEditBtn.style.display = selectedRole === 'admin' ? '' : 'none';
+    if (selectedRole !== 'admin' && weekEndInput) {
+      weekEndInput.disabled = true;
+      if (weekEditBtn) weekEditBtn.classList.remove('active');
     }
   });
-
-  // Close on Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDropdown();
-  });
-}
-
-function openDropdown() {
-  customSelectOptions.classList.add('open');
-  customSelectTrigger.classList.add('open');
-  if (selectArrow) selectArrow.classList.add('open');
-}
-
-function closeDropdown() {
-  customSelectOptions.classList.remove('open');
-  customSelectTrigger.classList.remove('open');
-  if (selectArrow) selectArrow.classList.remove('open');
 }
 
 // Collapsible card toggle
