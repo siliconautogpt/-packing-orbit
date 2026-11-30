@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.72.0` (Under Dropdown A-Z + Search)
+- **Current Version:** `v0.73.0` (Employees Registration Card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,22 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 08:45:07 IST] - v0.73.0
+- **Session:** Employees Registration Card.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Admin Control Panel me naya sub-menu **"Employees Registration"** (amber accent `#fbbf24`) aur uska card.
+  - Fields exactly: **Mobile Number (username)**, **Under — native dropdown** (A→Z sorted default groups, jaise user ne bataya), **Cancel / Back** + **Register & Generate PIN**. Password field nahi.
+  - PIN system auto-generate, DB me save, admin list me "PIN (Admin View)".
+  - Nayi `employees` table: `mobile_number UNIQUE`, `under_group_id → groups`, `pin`, `is_active`, `created_at`. `users` table ke locked fields untouched (Section 15.17).
+  - Server: naya `GET/POST /api/admin/employees`; purana users-based employee route block hata diya.
+  - Client: `loadEmployeeUnderOptions()` (native select, client-side A→Z sort), `loadRegisteredEmployees()`, `initEmployeeRegistration()`, `openEmployeeRegistrationCard()`.
+  - Card toggle: ek waqt me sirf ek card (Create Group / Customer Registration / Employees Registration).
+  - Verify: register SUCCESS (PIN 996355), list OK, invalid group 400, test cleanup, server 200.
+  - Rule **Section 15.26** me mandatory record.
+  - Cache-busted `style.css?v=135` / `app.js?v=135`; DB version `v0.73.0`.
+  - Bumped version to `v0.73.0`.
+
 ### [2026-11-30 08:34:13 IST] - v0.72.0
 - **Session:** Under Dropdown — A→Z Sort + Searchable.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +361,7 @@ Packing Orbit/
   - Dropdown khulte waqt search auto-focus + empty; band karne par reset. Selection ke baad bhi state `selectedUnderGroupId` safe.
   - Verify: actual 14 groups par A-Z sort simulation OK, served hooks present, server 200.
   - Rule **Section 15.25** me update.
-  - Cache-busted `style.css?v=134` / `app.js?v=134`; DB version `v0.72.0`.
+  - Cache-busted `style.css?v=135` / `app.js?v=135`; DB version `v0.73.0`.
   - Bumped version to `v0.72.0`.
 
 ### [2026-11-30 08:05:48 IST] - v0.71.1
@@ -2515,7 +2531,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.72.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.73.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2619,6 +2635,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 | Admin Control Panel | Red | `#ef4444` |
 | Admin → Create Group | Rose | `#fb7185` |
 | Admin → Customer Registration | Green | `#34d399` |
+| Admin → Employees Registration | Amber | `#fbbf24` |
 
 - Non-active items par `border-left: 3px solid transparent` — active hone par layout shift nahi.
 - Ye colour coding **mandatory** hai; koi nayi menu add kare to uska apna alag colour choose karke is table me record karein.
@@ -2738,7 +2755,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
 - **Login ke baad ka poora area SIRF PLACEHOLDER hai** — 12 placeholder cards: Ledger, Create (Groups), Ledger Create/Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel.
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
-- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25.**
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
 
 ### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
@@ -2770,3 +2787,14 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - API: `GET /api/admin/customers` (list), `POST /api/admin/customers` `{ mobileNumber, underGroupId, password }` (register). Invalid group / duplicate mobile par friendly 400.
 - UI rule: Admin panel me ek waqt me **sirf ek card** visible — Create Group ya Customer Registration. Dono ek saath nahi.
 - Accent: Customer Registration sub-menu = green `#34d399`.
+
+### 15.26 MANDATORY — Employees Registration Card (v0.73.0)
+- **Location:** Admin Control Panel → **Employees Registration** sub-menu (admin-only). Accent amber `#fbbf24`.
+- **Fields (exact):**
+  1. **Mobile Number (username)** — 10-digit, unique.
+  2. **Under** — **native dropdown** (`<select>`) populated from all default groups, **A→Z sorted** client-side (case-insensitive). User ne explicitly native dropdown bataya hai — custom dropdown NA.
+  3. **Cancel / Back** aur **Register & Generate PIN** buttons. **Password field NA** (customer registration se alag).
+- PIN system auto-generate karta hai (6-digit), DB me save, admin list me "PIN (Admin View)".
+- DB: nayi `employees` table — `mobile_number UNIQUE`, `under_group_id → groups(id)`, `pin`, `is_active`, `created_at`. **users table (role fields) untouched** (Section 15.17).
+- API: `GET /api/admin/employees` (list), `POST /api/admin/employees` `{ mobileNumber, underGroupId }`. Invalid group / duplicate mobile → friendly 400.
+- UI rule: Admin panel me ek waqt me **sirf ek card** visible.

@@ -101,6 +101,17 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(under_group_id) REFERENCES groups(id)
   );
+
+  -- Employees (Under = default Group; PIN auto-generated)
+  CREATE TABLE IF NOT EXISTS employees (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mobile_number TEXT UNIQUE NOT NULL,
+    under_group_id INTEGER NOT NULL,
+    pin TEXT NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(under_group_id) REFERENCES groups(id)
+  );
 `);
 
 // Lightweight migrations for older databases

@@ -557,138 +557,66 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // --- API: ADMIN ONLY - Manage Employees (Packing Labours - Capacity: 3) ---
-  if (pathname === '/api/admin/employees' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
-
-      const employees = db.prepare('SELECT id, identifier, full_name, role, is_active, created_at FROM users WHERE role = ? ORDER BY is_active DESC, id ASC').all('employee');
-      const activeCount = db.prepare('SELECT COUNT(*) as count FROM users WHERE role = ? AND is_active = 1').get('employee').count;
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, data: employees, activeCount, maxCapacity: 3 }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, error: err.message }));
+  // --- API: Admin employees (Under group + generated PIN) ---
+  if (pathname === '/api/admin/employees' && (req.method === 'GET' || req.method === 'POST')) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin employee register kar sakta hai.' }));
+      return;
     }
-    return;
-  }
 
-  // --- API: ADMIN ONLY - Add New Labour ---
-  if (pathname === '/api/admin/employees/add' && req.method === 'POST') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
-
-      const { mobileNumber, fullName, pin } = await parseJsonBody(req);
-      if (!mobileNumber || !fullName || !pin) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Mobile number, labour ka naam aur PIN zaroori hain.' }));
-        return;
-      }
-
-      const activeCount = db.prepare('SELECT COUNT(*) as count FROM users WHERE role = ? AND is_active = 1').get('employee').count;
-      if (activeCount >= 3) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false, 
-          message: 'Labour limit full hai (Maximum 3 active labours). Kisi purane labour ko "Remove / Left" karke slot khali karein.' 
-        }));
-        return;
-      }
-
-      const insert = db.prepare('INSERT INTO users (identifier, full_name, role, password_hash, is_active) VALUES (?, ?, ?, ?, ?)');
-      insert.run(mobileNumber.trim(), fullName.trim(), 'employee', pin.trim(), 1);
-
+    if (req.method === 'GET') {
+      const rows = db.prepare(`
+        SELECT e.id, e.mobile_number, e.pin, e.is_active, e.created_at,
+               g.id AS group_id, g.group_name AS under_group
+        FROM employees e
+        LEFT JOIN groups g ON g.id = e.under_group_id
+        ORDER BY e.id DESC LIMIT 200
+      `).all();
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, message: 'Naya packing labour kamyabi se add ho gaya!' }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message.includes('UNIQUE') ? 'Yeh mobile number already registered hai.' : err.message }));
+      res.end(JSON.stringify({ success: true, data: rows }));
+      return;
     }
-    return;
-  }
 
-  // --- API: ADMIN ONLY - Toggle Labour Status ---
-  if (pathname === '/api/admin/employees/toggle-status' && req.method === 'POST') {
     try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
+      const body = await parseJsonBody(req);
+      const mobile = String(body.mobileNumber || '').trim();
+      const underGroupId = parseInt(body.underGroupId, 10);
 
-      const { employeeId, newStatus } = await parseJsonBody(req);
-      
-      if (newStatus === 1) {
-        const activeCount = db.prepare('SELECT COUNT(*) as count FROM users WHERE role = ? AND is_active = 1').get('employee').count;
-        if (activeCount >= 3) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: false, message: 'Maximum 3 active packing labours allowed.' }));
-          return;
-        }
-      }
-
-      db.prepare('UPDATE users SET is_active = ? WHERE id = ? AND role = ?').run(newStatus, employeeId, 'employee');
-      if (newStatus === 0) {
-        db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(employeeId);
-      }
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, message: newStatus === 1 ? 'Labour reactivate ho gaya!' : 'Labour remove/deactivate ho gaya (Job chhod di).' }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
-    }
-    return;
-  }
-
-  // --- API: ADMIN ONLY - Permanently delete an employee (re-create via Create hub) ---
-  if (pathname === '/api/admin/employees/delete' && req.method === 'POST') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || authUser.role !== 'admin') {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
-
-      const { employeeId } = await parseJsonBody(req);
-      const id = parseInt(employeeId, 10);
-      if (!id) {
+      if (!/^\d{10}$/.test(mobile)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Valid employee ID zaroori hai.' }));
+        res.end(JSON.stringify({ success: false, message: 'Valid 10-digit Mobile Number (username) zaroori hai.' }));
+        return;
+      }
+      const group = db.prepare('SELECT id, group_name FROM groups WHERE id = ?').get(underGroupId);
+      if (!group) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Under Group select karein.' }));
         return;
       }
 
-      const target = db.prepare("SELECT id, full_name FROM users WHERE id = ? AND role = 'employee'").get(id);
-      if (!target) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Employee nahi mila.' }));
-        return;
-      }
-
-      db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(id);
-      db.prepare("DELETE FROM users WHERE id = ? AND role = 'employee'").run(id);
+      const pin = String(crypto.randomInt(100000, 1000000));
+      const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
+      const result = db.prepare(`
+        INSERT INTO employees (mobile_number, under_group_id, pin, created_at)
+        VALUES (?, ?, ?, ?)
+      `).run(mobile, underGroupId, pin, createdAt);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Labour "${target.full_name}" permanently delete ho gaya. Ab Create hub → New Labour se naya banayein.`
+        message: `Employee ${mobile} registered — Under: ${group.group_name}. PIN: ${pin}`,
+        pin,
+        data: { id: Number(result.lastInsertRowid), mobile_number: mobile, under_group: group.group_name, pin }
       }));
     } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
+      const isDup = String(err.message || '').includes('UNIQUE constraint failed');
+      res.writeHead(isDup ? 400 : 500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: isDup ? 'Ye mobile number pehle se registered hai.' : err.message
+      }));
     }
     return;
   }

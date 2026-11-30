@@ -3092,3 +3092,13 @@ a.info-contact-row:hover {
   z-index: 2;
   background: #111827;
 }
+
+/* Employees Registration sub-menu accent */
+.nav-subitem[data-sub-menu="employeeRegistration"].active .nav-link {
+  border-left-color: #fbbf24;
+}
+
+#employeeUnderSelect {
+  appearance: auto;
+  cursor: pointer;
+}
