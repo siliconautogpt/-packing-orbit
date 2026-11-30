@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.73.0` (Employees Registration Card)
+- **Current Version:** `v0.74.0` (Ledger Entry Placeholder Removed)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 09:07:23 IST] - v0.74.0
+- **Session:** Ledger → Ledger Entry Placeholder Poori Tarah Delete.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - HTML se `<section id="ledgerCreatePage">` (placeholder card) hata diya.
+  - Sidebar se **Ledger → Ledger Entry** sub-menu (`data-sub-menu="ledgerCreate"`) hata diya.
+  - JS se `pageMap.ledgerCreate`, saare `'ledgerCreatePage'` array refs, `openCreateTarget` ka `ledgerCreate` target aur `initLedgerCreateForm()` function hata diya.
+  - `pageTargets` ab empty array (future placeholder pages ke liye safe).
+  - Verify: served HTML/JS me `ledgerCreatePage` = 0, `ledgerCreate` = 0; Ledger ke paas ab sirf **Edit / Alter** aur **Delete** sub-menu hain.
+  - Cache-busted `style.css?v=136` / `app.js?v=136`; DB version `v0.74.0`.
+  - Bumped version to `v0.74.0`.
+
 ### [2026-11-30 08:45:07 IST] - v0.73.0
 - **Session:** Employees Registration Card.
 - **Agent:** OpenCode AI Assistant
@@ -348,7 +360,7 @@ Packing Orbit/
   - Card toggle: ek waqt me sirf ek card (Create Group / Customer Registration / Employees Registration).
   - Verify: register SUCCESS (PIN 996355), list OK, invalid group 400, test cleanup, server 200.
   - Rule **Section 15.26** me mandatory record.
-  - Cache-busted `style.css?v=135` / `app.js?v=135`; DB version `v0.73.0`.
+  - Cache-busted `style.css?v=136` / `app.js?v=136`; DB version `v0.74.0`.
   - Bumped version to `v0.73.0`.
 
 ### [2026-11-30 08:34:13 IST] - v0.72.0
@@ -2531,7 +2543,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.73.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.74.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2753,7 +2765,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Sirf 2 cheezein fully developed hain:**
   1. **Login page** — role tabs (Admin/Employees/Customer/Subscribers), searchable firm dropdown, FY `YYYY-YY`, Week Start/End (admin pencil), quick-login list, mobile/username + password/PIN, Subscriptions button.
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
-- **Login ke baad ka poora area SIRF PLACEHOLDER hai** — 12 placeholder cards: Ledger, Create (Groups), Ledger Create/Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel.
+- **Login ke baad ka poora area SIRF PLACEHOLDER hai** — ab 11 placeholder cards: Ledger, Create (Groups), Ledger Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel. **Ledger Entry placeholder v0.74.0 me poori tarah hata diya gaya** (section + sub-menu + JS refs + init function).
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
 - **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.

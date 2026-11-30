@@ -117,7 +117,6 @@ function switchTab(tab) {
     inward: 'inwardPage',
     outward: 'outwardPage',
     create: 'universalCreatePage',
-    ledgerCreate: 'ledgerCreatePage',
     ledgerEdit: 'ledgerEditPage',
     ledgerDelete: 'ledgerDeletePage',
     download: 'downloadPage',
@@ -125,7 +124,7 @@ function switchTab(tab) {
     contacts: 'contactsPage'
   };
 
-  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -270,7 +269,9 @@ function openPricingCreateFirm() {
 
 // Universal Create hub — every creation action starts here
 function openCreateTarget(target) {
-  const pageTargets = ['ledgerCreate', 'inward', 'outward'];
+  // Placeholder pages — ab inme se koi active nahi (Ledger Entry delete ho gaya)
+  const pageTargets = [];
+
   if (pageTargets.includes(target)) {
     switchTab(target);
     return;
@@ -324,8 +325,7 @@ function showAdminPanel(viewName) {
   const panel = document.getElementById('adminControlPanelPage');
 
   // Saare doosre pages chhupayein — overlap na ho
-  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage',
-   'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage',    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -1201,11 +1201,6 @@ function syncLedgerNavItem() {
           <span class="nav-label">Create</span>
         </a>
       </li>
-      <li class="nav-subitem" data-sub-menu="ledgerCreate">
-        <a href="#ledger-create" class="nav-link">
-          <span class="nav-label">Ledger Entry</span>
-        </a>
-      </li>
       <li class="nav-subitem" data-sub-menu="ledgerEdit">
         <a href="#ledger-edit" class="nav-link">
           <span class="nav-label">Edit / Alter</span>
@@ -1565,121 +1560,6 @@ async function initMandatoryAuthGate() {
 }
 
 // ===== LEDGER > CREATE — searchable firm-customer dropdown + form =====
-function initLedgerCreateForm() {
-  const selectWrap = document.getElementById('ledgerCustomerSelect');
-  const trigger = document.getElementById('ledgerCustomerTrigger');
-  const options = document.getElementById('ledgerCustomerOptions');
-  const search = document.getElementById('ledgerCustomerSearch');
-  const list = document.getElementById('ledgerCustomerList');
-  const placeholder = document.getElementById('ledgerCustomerPlaceholder');
-  const form = document.getElementById('ledgerCreateForm');
-  const errBox = document.getElementById('ledgerErrorMsg');
-  if (!selectWrap || !trigger || !options || !search || !list || !placeholder || !form) return;
-
-  // Inline Type options (inside the card, no dropdown)
-  const typeChips = document.querySelectorAll('#ledgerTypeOptions .ledger-type-chip');
-  typeChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      selectedLedgerType = chip.getAttribute('data-value');
-      typeChips.forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
-    });
-  });
-
-  const closeOptions = () => {
-    options.classList.remove('open');
-    trigger.classList.remove('open');
-  };
-
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const willOpen = !options.classList.contains('open');
-    options.classList.toggle('open', willOpen);
-    trigger.classList.toggle('open', willOpen);
-    if (willOpen) {
-      search.value = '';
-      renderLedgerCustomerOptions('');
-      search.focus();
-    }
-  });
-
-  search.addEventListener('input', () => renderLedgerCustomerOptions(search.value.trim()));
-
-  options.addEventListener('click', (e) => {
-    const option = e.target.closest('.select-option');
-    if (!option || option.classList.contains('disabled')) return;
-    selectedLedgerCustomer = {
-      id: parseInt(option.getAttribute('data-customer-id'), 10),
-      mobile: option.getAttribute('data-mobile'),
-      partyName: option.getAttribute('data-party')
-    };
-    placeholder.textContent = `${selectedLedgerCustomer.mobile} — ${selectedLedgerCustomer.partyName}`;
-    placeholder.classList.remove('select-placeholder');
-    closeOptions();
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!selectWrap.contains(e.target)) closeOptions();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeOptions();
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (errBox) errBox.style.display = 'none';
-
-    if (!selectedLedgerCustomer) {
-      if (errBox) { errBox.textContent = 'Customer select karein (searchable dropdown se).'; errBox.style.display = 'block'; }
-      return;
-    }
-
-    const firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : null;
-    const payload = {
-      firmId,
-      customerId: selectedLedgerCustomer.id,
-      customerCode: document.getElementById('ledgerCustomerCode').value.trim(),
-      token: document.getElementById('ledgerToken').value.trim(),
-      type: selectedLedgerType,
-      quality: document.getElementById('ledgerQuality').value.trim(),
-      takhaBales: document.getElementById('ledgerTakhaBales').value
-    };
-
-    if (!payload.customerCode || !payload.token || !payload.type || !payload.quality || !payload.takhaBales) {
-      if (errBox) { errBox.textContent = 'Saari required fields bharin.'; errBox.style.display = 'block'; }
-      return;
-    }
-
-    const token = sessionStorage.getItem('packing_orbit_session');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-    try {
-      const res = await fetch('/api/admin/ledger', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.success) {
-        alert(data.message || 'Ledger entry create ho gayi!');
-        form.reset();
-        selectedLedgerCustomer = null;
-        selectedLedgerType = null;
-        document.querySelectorAll('#ledgerTypeOptions .ledger-type-chip').forEach((c) => c.classList.remove('active'));
-        placeholder.textContent = 'Customer select karein...';
-        placeholder.classList.add('select-placeholder');
-        closeOptions();
-      } else {
-        if (errBox) { errBox.textContent = data.message || 'Ledger entry create nahi ho payi.'; errBox.style.display = 'block'; }
-      }
-    } catch (err) {
-      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-}
-
 function renderLedgerCustomerOptions(query) {
   const list = document.getElementById('ledgerCustomerList');
   if (!list) return;
@@ -2758,7 +2638,7 @@ function renderAppUI(user) {
   const headerTabs = document.getElementById('headerTabs');
 
   // Any auth state change should return to the Home tab
-  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerCreatePage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
+  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
