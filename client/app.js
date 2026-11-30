@@ -187,17 +187,19 @@ function goBack() {
 // Install standard ← Back buttons on every card: top-right + bottom-left.
 // Safe to call repeatedly — also used by newly created cards in the future.
 function installCardBackButtons() {
-  // Remove older hardcoded back buttons so we never show two
-  document.querySelectorAll('.info-back-btn, .pricing-back-btn').forEach((el) => el.remove());
+  // Remove ALL old back buttons (including previously injected ones) so we
+  // never stack duplicates on a card or its wrapper.
+  document.querySelectorAll('.info-back-btn, .pricing-back-btn, .card-back-btn').forEach((el) => el.remove());
   document.querySelectorAll('button').forEach((btn) => {
-    if (!btn.classList.contains('card-back-btn') && (btn.textContent || '').includes('← Back')) {
-      btn.remove();
-    }
+    if ((btn.textContent || '').includes('← Back')) btn.remove();
   });
 
+  // Only the innermost card gets buttons. Skip wrapper containers that already
+  // contain an .info-page-card (e.g. #adminControlPanelPage) — otherwise the
+  // same card ends up with 4 back buttons (2 on wrapper + 2 on card).
   const targets = [
     ...document.querySelectorAll('.info-page-card, #pricingPage, #adminControlPanelPage')
-  ];
+  ].filter((el) => !el.querySelector('.info-page-card'));
 
   targets.forEach((card) => {
     if (card.querySelector('.card-back-top')) return;

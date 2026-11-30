@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.70.0` (Create Group Sub-menu + Overlap Fix)
+- **Current Version:** `v0.70.1` (Back Button Duplicate Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 07:39:40 IST] - v0.70.1
+- **Session:** Back Button Duplicate Fix — Create Group Card.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Wajah: `installCardBackButtons()` targets me `.info-page-card` aur `#adminControlPanelPage` dono the — isliye Create Group card par **4 back buttons** (2 wrapper + 2 card) aa gaye.
+  - Fix: targets ko filter kiya — jo element khud me `.info-page-card` rakhta hai uspar buttons nahi lagaye (wrapper skip). Ab sirf **2 buttons**: top-right + bottom-left.
+  - Removal loop ab saare purane `.card-back-btn` bhi hata deta hai taaki stale duplicate na rahein (idempotent).
+  - Verify: JS syntax OK, served JS v131 OK.
+  - Cache-busted `style.css?v=131` / `app.js?v=131`; DB version `v0.70.1`.
+  - Bumped version to `v0.70.1`.
+
 ### [2026-11-29 23:52:57 IST] - v0.70.0
 - **Session:** Admin Panel Overlap Fix + "Create Group" Sub-menu.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +357,7 @@ Packing Orbit/
   - Naye sub-menu ka accent colour rose `#fb7185` (Section 15.9 table me add).
   - Verify: served JS/CSS v130 OK, hooks present, server 200.
   - Rule **Section 15.24** me mandatory record.
-  - Cache-busted `style.css?v=130` / `app.js?v=130`; DB version `v0.70.0`.
+  - Cache-busted `style.css?v=131` / `app.js?v=131`; DB version `v0.70.1`.
   - Bumped version to `v0.70.0`.
 
 ### [2026-11-29 23:43:47 IST] - v0.69.0
@@ -2461,7 +2472,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.70.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.70.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2609,6 +2620,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - `installCardBackButtons()` har `switchTab()` par + DOMContentLoaded par chalta hai aur purane hardcoded back buttons hata deta hai.
 - **Naya card** add karne par ye system automatically lagoo hota hai — alag se back button code NA likhein.
 - Ye rule mandatory hai; koi bhi naya page/card is format ka follow karega.
+- **Back button dedupe (v0.70.1):** `installCardBackButtons()` sirf innermost `.info-page-card` par buttons lagata hai; wrapper (`#adminControlPanelPage`) skip hota hai. Har call par saare purane `.card-back-btn` hataye jate hain — ek card par hamesha **sirf 2** buttons (top-right + bottom-left).
+
 
 ### 15.15 MANDATORY — Customer Registration Firm Binding (v0.64.1)
 - Customer hamesha **logged-in admin ki active licensed firm** se linked hota hai — read-only "Licensed Firm" field me wo firm dikhti hai.
