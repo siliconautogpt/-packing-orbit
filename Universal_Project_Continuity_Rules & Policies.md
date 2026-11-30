@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.80.0` (Inward Card)
+- **Current Version:** `v0.80.1` (New Ledger: Customer First Field)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 00:16:10 IST] - v0.80.1
+- **Session:** New Ledger — Register Customer First Field.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - New Ledger card me **"Register Customer"** ko sabse pehli field ke taur par add kiya — registered customers ki inline field-dropdown list (Section 15.30 pattern).
+  - Form order ab: **Register Customer → Ledger Name → Under → Cancel/Back + Save**.
+  - DB migration: `ledgers.customer_id` (nullable, FK → customers) + ensureColumn for older DB.
+  - Server GET ledgers me customer mobile bhi; POST me customerId required (valid customer check).
+  - Created Ledgers table me nayi **Customer** column (pehli column).
+  - Verify: customer ke bina → 400 "Kripya Register Customer select karein."; customer ke saath → SUCCESS, list me mobile number ✅; test cleanup.
+  - Rule **Section 15.27** me amendment record.
+  - Cache-busted `style.css?v=143` / `app.js?v=143`; DB version `v0.80.1`.
+  - Bumped version to `v0.80.1`.
+
 ### [2026-11-30 22:47:22 IST] - v0.80.0
 - **Session:** Inward Card (Transactions → Inward).
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +359,7 @@ Packing Orbit/
   - Inward No format: `IN-DDMMYYYY-NNNN` (server generated, daily serial).
   - Verify: meta OK, save SUCCESS (`IN-30112026-0001`, 3 bales), list OK, 0 bales → 400, test data cleanup (customer safe), server 200.
   - Rule **Section 15.32** me mandatory record.
-  - Cache-busted `style.css?v=142` / `app.js?v=142`; DB version `v0.80.0`.
+  - Cache-busted `style.css?v=143` / `app.js?v=143`; DB version `v0.80.1`.
   - Bumped version to `v0.80.0`.
 
 ### [2026-11-30 11:59:22 IST] - v0.79.0
@@ -2631,7 +2645,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.80.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.80.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2903,12 +2917,13 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.27 MANDATORY — New Ledger Card (Ledger → Create) (v0.75.0)
 - **Location:** Ledger → **Create** sub-menu. Card badge: **"New Ledger"** + small plus icon.
 - **Fields (exact):**
-  1. **Ledger Name** — text box, required.
-  2. **Under \*** — **native dropdown** (`<select>`) of all default groups, **A→Z sorted** client-side.
-  3. Buttons: **Cancel / Back** aur **Save**.
-- Neeche **Created Ledger's table list**: Ledger Name · Under Group · Created (IST).
-- DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `created_at`. **users table untouched** (Section 15.17).
-- API: `GET /api/admin/ledgers` (list), `POST /api/admin/ledgers` `{ ledgerName, underGroupId }`. Invalid group par friendly 400.
+  1. **Register Customer \*** — inline field-dropdown (Section 15.30) of **registered customers** — **sabse pehli field** (v0.80.1 amendment).
+  2. **Ledger Name** — text box, required.
+  3. **Under \*** — inline field-dropdown of all default groups, **A→Z sorted**.
+  4. Buttons: **Cancel / Back** aur **Save**.
+- Neeche **Created Ledger's table list**: **Customer** · Ledger Name · Under Group · Created (IST).
+- DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `customer_id → customers(id)` (v0.80.1), `created_at`. **users table untouched** (Section 15.17).
+- API: `GET /api/admin/ledgers` (list, customer mobile ke saath), `POST /api/admin/ledgers` `{ customerId, ledgerName, underGroupId }`. Invalid customer/group par friendly 400.
 - Back button origin-aware (Section 15.14). Koi naya field khud se add NA karein.
 
 ### 15.28 MANDATORY — Delete (Only By Admin) Card (v0.76.0)

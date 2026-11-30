@@ -777,9 +777,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       const rows = db.prepare(`
         SELECT l.id, l.ledger_name, l.created_at,
-               g.id AS group_id, g.group_name AS under_group
+               g.id AS group_id, g.group_name AS under_group,
+               c.id AS customer_id, c.mobile_number
         FROM ledgers l
         LEFT JOIN groups g ON g.id = l.under_group_id
+        LEFT JOIN customers c ON c.id = l.customer_id
         ORDER BY l.id DESC LIMIT 200
       `).all();
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -791,7 +793,19 @@ const server = http.createServer(async (req, res) => {
       const body = await parseJsonBody(req);
       const name = String(body.ledgerName || '').trim().replace(/\s+/g, ' ');
       const underGroupId = parseInt(body.underGroupId, 10);
+      const customerId = parseInt(body.customerId, 10);
 
+      if (!customerId) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya Register Customer select karein.' }));
+        return;
+      }
+      const customer = db.prepare('SELECT id, mobile_number FROM customers WHERE id = ?').get(customerId);
+      if (!customer) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
+        return;
+      }
       if (!name) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Ledger Name zaroori hai.' }));
@@ -806,14 +820,14 @@ const server = http.createServer(async (req, res) => {
 
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
       const result = db.prepare(`
-        INSERT INTO ledgers (ledger_name, under_group_id, created_at) VALUES (?, ?, ?)
-      `).run(name, underGroupId, createdAt);
+        INSERT INTO ledgers (ledger_name, under_group_id, customer_id, created_at) VALUES (?, ?, ?, ?)
+      `).run(name, underGroupId, customerId, createdAt);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Ledger "${name}" create ho gaya — Under: ${group.group_name}.`,
-        data: { id: Number(result.lastInsertRowid), ledger_name: name, under_group: group.group_name }
+        message: `Ledger "${name}" create ho gaya — Customer: ${customer.mobile_number}, Under: ${group.group_name}.`,
+        data: { id: Number(result.lastInsertRowid), ledger_name: name, customer_mobile: customer.mobile_number, under_group: group.group_name }
       }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });

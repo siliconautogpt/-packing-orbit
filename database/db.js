@@ -118,8 +118,10 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ledger_name TEXT NOT NULL,
     under_group_id INTEGER NOT NULL,
+    customer_id INTEGER DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(under_group_id) REFERENCES groups(id)
+    FOREIGN KEY(under_group_id) REFERENCES groups(id),
+    FOREIGN KEY(customer_id) REFERENCES customers(id)
   );
 
   -- Records attached to a ledger (delete protection checks this table)
@@ -170,6 +172,7 @@ ensureColumn('login_logs', 'financial_year', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_start', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
+ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
 
 // Seed system info if empty
 const checkInfo = db.prepare('SELECT COUNT(*) as count FROM system_info').get();

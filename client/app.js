@@ -153,6 +153,7 @@ function switchTab(tab) {
 
   if (tab === 'create') {
     loadNewLedgerUnderOptions();
+    loadNewLedgerCustomerOptions();
     loadCreatedLedgers();
   }
   if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
@@ -784,6 +785,24 @@ async function loadNewLedgerUnderOptions() {
   }
 }
 
+async function loadNewLedgerCustomerOptions() {
+  try {
+    const res = await fetch('/api/admin/customers', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const customers = (data.data || []).map((c) => ({
+      value: String(c.id),
+      label: c.mobile_number + (c.under_group ? ' — ' + c.under_group : '')
+    }));
+    setFieldDropdown('newLedgerCustomer', customers, '');
+  } catch (err) {
+    console.error('Error loading customers for ledger:', err);
+  }
+}
+
 async function loadCreatedLedgers() {
   const tbody = document.getElementById('createdLedgersBody');
   if (!tbody) return;
@@ -797,12 +816,14 @@ async function loadCreatedLedgers() {
 
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana. Upar Ledger Name daal kar Save karein.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana. Upar Customer select karke Ledger Name daal aur Save karein.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
     rows.forEach((l) => {
       const tr = document.createElement('tr');
+      const td0 = document.createElement('td');
+      td0.textContent = l.mobile_number || '—';
       const td1 = document.createElement('td');
       const strong = document.createElement('strong');
       strong.textContent = l.ledger_name;
@@ -811,6 +832,7 @@ async function loadCreatedLedgers() {
       td2.textContent = l.under_group || '—';
       const td3 = document.createElement('td');
       td3.textContent = String(l.created_at || '—');
+      tr.appendChild(td0);
       tr.appendChild(td1);
       tr.appendChild(td2);
       tr.appendChild(td3);
@@ -830,11 +852,16 @@ function initNewLedgerForm() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const customerId = fieldDropdownValue('newLedgerCustomer');
     const name = document.getElementById('newLedgerName').value.trim();
     const underGroupId = fieldDropdownValue('newLedger');
     const errBox = document.getElementById('newLedgerErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
+    if (!customerId) {
+      if (errBox) { errBox.textContent = 'Kripya Register Customer select karein.'; errBox.style.display = 'block'; }
+      return;
+    }
     if (!name) {
       if (errBox) { errBox.textContent = 'Ledger Name zaroori hai.'; errBox.style.display = 'block'; }
       return;
@@ -851,11 +878,12 @@ function initNewLedgerForm() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
         },
-        body: JSON.stringify({ ledgerName: name, underGroupId: Number(underGroupId) })
+        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId) })
       });
       const data = await res.json();
       if (data.success) {
         form.reset();
+        clearFieldDropdown('newLedgerCustomer', 'Select Customer...');
         clearFieldDropdown('newLedger', 'Select Group...');
         alert(data.message || 'Ledger create ho gaya.');
         loadCreatedLedgers();

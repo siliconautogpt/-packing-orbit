@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=142">
+  <link rel="stylesheet" href="style.css?v=143">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -313,6 +313,14 @@
 
           <form id="newLedgerForm" class="modal-form" autocomplete="off">
             <div class="form-group">
+              <label class="form-label">Register Customer *</label>
+              <div class="field-dropdown" data-field-dropdown="newLedgerCustomer">
+                <input type="text" class="form-input-plain field-dropdown-input" id="newLedgerCustomerInput" placeholder="Select Customer..." readonly autocomplete="off">
+                <div class="field-dropdown-list" id="newLedgerCustomerList"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
               <label for="newLedgerName" class="form-label">Ledger Name *</label>
               <input type="text" id="newLedgerName" class="form-input-plain" placeholder="e.g. Ramesh Weaver" maxlength="80" required>
             </div>
@@ -336,7 +344,7 @@
           <div class="table-responsive" style="margin-top: 1rem;">
             <table class="data-table">
               <thead>
-                <tr><th>Ledger Name</th><th>Under Group</th><th>Created (IST)</th></tr>
+                <tr><th>Customer</th><th>Ledger Name</th><th>Under Group</th><th>Created (IST)</th></tr>
               </thead>
               <tbody id="createdLedgersBody">
                 <tr><td colspan="3" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
@@ -800,6 +808,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=142"></script>
+  <script src="app.js?v=143"></script>
 </body>
 </html>
