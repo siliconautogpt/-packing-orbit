@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=137">
+  <link rel="stylesheet" href="style.css?v=138">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -592,6 +592,31 @@
               </table>
             </div>
           </div>
+
+          <!-- DELETE GROUP (Only By Admin) -->
+          <div class="info-page-card ledger-create-card" id="deleteGroupCard" style="display: none;">
+            <div class="ledger-card-top">
+              <span class="ledger-card-badge">Delete (Only By Admin)</span>
+            </div>
+            <h2 class="info-page-title">Delete (Only By Admin)</h2>
+            <p class="info-page-sub">Default Group delete karein — par sirf tab jab uske under koi record na ho.</p>
+
+            <form id="deleteGroupForm" class="modal-form" autocomplete="off">
+              <div class="form-group">
+                <label for="deleteGroupSelect" class="form-label">Default Group List *</label>
+                <select id="deleteGroupSelect" class="form-input-plain" required>
+                  <option value="">Select Group...</option>
+                </select>
+              </div>
+
+              <div class="login-error-msg" id="deleteGroupMsg"></div>
+
+              <div class="modal-btn-row">
+                <button type="button" class="btn-secondary" id="deleteGroupCancelBtn">Cancel / Back</button>
+                <button type="submit" class="btn-primary btn-action-remove">Delete</button>
+              </div>
+            </form>
+          </div>
         </section>
       </div>
     </main>
@@ -733,6 +758,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=137"></script>
+  <script src="app.js?v=138"></script>
 </body>
 </html>

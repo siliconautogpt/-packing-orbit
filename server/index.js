@@ -230,6 +230,57 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Admin — delete a Default Group (only by Admin, with record check) ---
+  if (pathname === '/api/admin/groups/delete' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Sirf Admin group delete kar sakta hai.' }));
+        return;
+      }
+
+      const { groupId } = await parseJsonBody(req);
+      const id = parseInt(groupId, 10);
+      const group = db.prepare('SELECT id, group_name FROM groups WHERE id = ?').get(id);
+      if (!group) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Group nahi mila.' }));
+        return;
+      }
+
+      // Poore database me check — is group ke under koi record toh nahi
+      const checks = [
+        ['ledgers', 'Ledger'],
+        ['customers', 'Customer'],
+        ['employees', 'Employee']
+      ];
+      let blockedBy = [];
+      for (const [table, label] of checks) {
+        const exists = db.prepare(`SELECT 1 FROM ${table} WHERE under_group_id = ? LIMIT 1`).get(id);
+        if (exists) blockedBy.push(label);
+      }
+
+      if (blockedBy.length) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          message: `Cannot delete "${group.group_name}" because it's assign severals records.`,
+          blockedBy
+        }));
+        return;
+      }
+
+      db.prepare('DELETE FROM groups WHERE id = ?').run(id);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, message: `Group "${group.group_name}" delete ho gaya.` }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
   // --- API: Admin customers (banking-style; Under group + generated PIN) ---
   if (pathname === '/api/admin/customers' && (req.method === 'GET' || req.method === 'POST')) {
     const authUser = getAuthUser(req);

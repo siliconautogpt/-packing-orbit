@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.75.0` (New Ledger Card)
+- **Current Version:** `v0.76.0` (Delete Group Card + Record Check)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,21 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-11-30 11:08:16 IST] - v0.76.0
+- **Session:** Delete (Only By Admin) Card — Group Delete With Record Check.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Admin Control Panel me naya sub-menu **"Delete (Only By Admin)"** (red accent `#f87171`) aur uska card.
+  - Field: **Default Group List** (native dropdown, A→Z sorted). Buttons: **Cancel / Back**, **Delete**.
+  - **Safety check:** Delete tap par server poori DB me search karta hai — `ledgers`, `customers`, `employees` (sab tables jo `under_group_id` se linked hain).
+  - Agar koi record milta hai → exact message: `Cannot delete "Selected Group Name" because it's assign severals records.` (HTTP 400) + `blockedBy` list. Group **delete nahi** hota.
+  - Agar koi record nahi → group delete ho jata hai.
+  - API: `POST /api/admin/groups/delete` `{ groupId }`, admin-only.
+  - Verify: temp group + ledger → delete BLOCKED with exact message ✅; ledger hata kar delete → SUCCESS ✅; temp data cleanup, 18 real groups safe.
+  - Rule **Section 15.28** me mandatory record.
+  - Cache-busted `style.css?v=138` / `app.js?v=138`; DB version `v0.76.0`.
+  - Bumped version to `v0.76.0`.
+
 ### [2026-11-30 09:53:04 IST] - v0.75.0
 - **Session:** Ledger → Create — "New Ledger" Card.
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +362,7 @@ Packing Orbit/
   - Client: `loadNewLedgerUnderOptions()`, `loadCreatedLedgers()`, `initNewLedgerForm()`; `switchTab('create')` par dono load.
   - Verify: save SUCCESS, list OK, invalid group 400, test cleanup, served card hooks, server 200.
   - Rule **Section 15.27** me mandatory record.
-  - Cache-busted `style.css?v=137` / `app.js?v=137`; DB version `v0.75.0`.
+  - Cache-busted `style.css?v=138` / `app.js?v=138`; DB version `v0.76.0`.
   - Bumped version to `v0.75.0`.
 
 ### [2026-11-30 09:07:23 IST] - v0.74.0
@@ -2558,7 +2573,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.75.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.76.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2663,6 +2678,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 | Admin → Create Group | Rose | `#fb7185` |
 | Admin → Customer Registration | Green | `#34d399` |
 | Admin → Employees Registration | Amber | `#fbbf24` |
+| Admin → Delete (Only By Admin) | Red | `#f87171` |
 
 - Non-active items par `border-left: 3px solid transparent` — active hone par layout shift nahi.
 - Ye colour coding **mandatory** hai; koi nayi menu add kare to uska apna alag colour choose karke is table me record karein.
@@ -2782,7 +2798,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Subscription / Pricing page** — Lifetime + AMC pricing cards, **Firm / License** section (payment-protected; owner `admin` exempt), contact/quotation link, `createFirmModal`, license certificate modal.
 - **Login ke baad ka poora area SIRF PLACEHOLDER hai** — ab 11 placeholder cards: Ledger, Create (Groups), Ledger Edit/Delete, Inward, Outward, Download, Help, Support & Help, Dashboard, Admin Control Panel. **Ledger Entry placeholder v0.74.0 me poori tarah hata diya gaya** (section + sub-menu + JS refs + init function).
 - **DB sirf 5 tables:** `system_info`, `users`, `auth_sessions`, `login_logs`, `firms`. Baaki sab tables drop aur `db.js` se unke CREATE statements hata diye gaye.
-- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26; (v0.75.0) New Ledger — Section 15.27.**
+- **Koi naya feature/card/group tab tak add NA karein jab tak user khud na batayein.** Placeholder ko tab badlein jab user explicit instruction de. **Exceptions: (v0.69.0) Default Group creation — Section 15.23; (v0.71.0) Customer Registration — Section 15.25; (v0.73.0) Employees Registration — Section 15.26; (v0.75.0) New Ledger — Section 15.27; (v0.76.0) Delete Group — Section 15.28.**
 - Back-button rule (15.14), accent colours (15.9), badge spec (15.6) ab **sirf tab lagoo honge jab naya card develop hoga** — abhi unka koi working card nahi.
 
 ### 15.23 MANDATORY — Default Group Creation in Admin Control Panel (v0.69.0)
@@ -2836,3 +2852,15 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `created_at`. **users table untouched** (Section 15.17).
 - API: `GET /api/admin/ledgers` (list), `POST /api/admin/ledgers` `{ ledgerName, underGroupId }`. Invalid group par friendly 400.
 - Back button origin-aware (Section 15.14). Koi naya field khud se add NA karein.
+
+### 15.28 MANDATORY — Delete (Only By Admin) Card (v0.76.0)
+- **Location:** Admin Control Panel → **Delete (Only By Admin)** sub-menu (admin-only). Accent red `#f87171`. Prefix/suffix the language given by user.
+- **Field (exact):** **Default Group List** — native dropdown of all groups, A→Z sorted. Buttons: **Cancel / Back** aur **Delete**. Koi aur field nahi.
+- **MANDATORY verification step:** Delete button par turant server-side check hona chahiye —
+  - Tables check: `ledgers`, `customers`, `employees` (sab jo `under_group_id` se linked hain).
+  - Koi bhi record mile to group **delete NA karein** aur exact message dikhaayein:
+    `Cannot delete "Selected Group Name" because it's assign severals records.`
+  - Koi record na mile to hi `DELETE FROM groups` karein.
+- Ye check **server-side** hai — client hide/alert se nahi chalta.
+- API: `POST /api/admin/groups/delete` `{ groupId }`, admin-only.
+- Nayi table jo group ko reference kare to is check list me zaroor add karein.

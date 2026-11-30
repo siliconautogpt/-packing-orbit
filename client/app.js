@@ -298,6 +298,12 @@ function openAdminControlPanel() {
   showAdminPanel('Admin Control Panel');
 }
 
+// Admin Control Panel → "Delete (Only By Admin)" sub-menu
+function openDeleteGroupCard() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  showAdminPanel('Delete (Only By Admin)');
+}
+
 // Admin Control Panel → "Employees Registration" sub-menu
 function openEmployeeRegistrationCard() {
   if (!currentUser || currentUser.role !== 'admin') return;
@@ -345,12 +351,14 @@ function showAdminPanel(viewName) {
   // Keval wahi card dikhaayein jo sub-menu se khula hai (overlap nahi)
   const isCustomer = viewName === 'Customer Registration';
   const isEmployee = viewName === 'Employees Registration';
+  const isDelete = viewName === 'Delete (Only By Admin)';
   const cards = document.querySelectorAll('#adminControlPanelPage .info-page-card');
   cards.forEach((card) => {
     let show = false;
-    if (!isCustomer && !isEmployee) show = card.id === '' || !card.id.startsWith('employee') && !card.id.startsWith('customer');
-    else if (isCustomer) show = card.id === 'customerRegistrationCard';
-    else show = card.id === 'employeeRegistrationCard';
+    if (isCustomer) show = card.id === 'customerRegistrationCard';
+    else if (isEmployee) show = card.id === 'employeeRegistrationCard';
+    else if (isDelete) show = card.id === 'deleteGroupCard';
+    else show = card.id !== 'customerRegistrationCard' && card.id !== 'employeeRegistrationCard' && card.id !== 'deleteGroupCard';
     card.style.display = show ? '' : 'none';
   });
 
@@ -362,6 +370,7 @@ function showAdminPanel(viewName) {
   if (isEmployee) loadRegisteredEmployees();
   if (isCustomer) loadUnderGroupOptions();
   if (isEmployee) loadEmployeeUnderOptions();
+  if (isDelete) loadDeleteGroupOptions();
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -652,6 +661,79 @@ function initCustomerRegistration() {
       }
     } catch (err) {
       if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
+}
+
+// ===== DELETE DEFAULT GROUP (Only By Admin) =====
+async function loadDeleteGroupOptions() {
+  const select = document.getElementById('deleteGroupSelect');
+  if (!select) return;
+
+  try {
+    const res = await fetch('/api/admin/groups', {
+      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const groups = [...(data.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
+    );
+    select.innerHTML = '<option value="">Select Group...</option>';
+    groups.forEach((g) => {
+      const opt = document.createElement('option');
+      opt.value = String(g.id);
+      opt.textContent = g.group_name;
+      select.appendChild(opt);
+    });
+  } catch (err) {
+    console.error('Error loading delete group options:', err);
+  }
+}
+
+function initDeleteGroup() {
+  const form = document.getElementById('deleteGroupForm');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('deleteGroupCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const groupId = document.getElementById('deleteGroupSelect').value;
+    const msg = document.getElementById('deleteGroupMsg');
+    const select = document.getElementById('deleteGroupSelect');
+    const groupName = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].textContent : '';
+    if (msg) msg.style.display = 'none';
+
+    if (!groupId) {
+      if (msg) { msg.textContent = 'Kripya Group select karein.'; msg.style.display = 'block'; }
+      return;
+    }
+    if (!confirm(`"${groupName}" ko delete karna hai?`)) return;
+
+    try {
+      const res = await fetch('/api/admin/groups/delete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
+        },
+        body: JSON.stringify({ groupId: Number(groupId) })
+      });
+      const data = await res.json();
+      if (msg) {
+        msg.textContent = data.message || (data.success ? 'Group delete ho gaya.' : 'Delete nahi ho paya.');
+        msg.style.display = 'block';
+        msg.classList.toggle('locked', !data.success);
+      }
+      if (data.success) {
+        loadDeleteGroupOptions();
+        loadGroupsList();
+      }
+    } catch (err) {
+      if (msg) { msg.textContent = 'Server error: ' + err.message; msg.style.display = 'block'; }
     }
   });
 }
@@ -1144,6 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCustomerUnderDropdown();
   initEmployeeRegistration();
   initNewLedgerForm();
+  initDeleteGroup();
   initLoginRoleTabs();
   initFinancialYearDropdown();
   loadFinancialContext();
@@ -1477,6 +1560,11 @@ function syncAdminNavItem() {
           <span class="nav-label">Employees Registration</span>
         </a>
       </li>
+      <li class="nav-subitem" data-sub-menu="deleteGroup">
+        <a href="#delete-group" class="nav-link">
+          <span class="nav-label">Delete (Only By Admin)</span>
+        </a>
+      </li>
     </ul>
   `;
   adminLi.classList.add('ledger-parent');
@@ -1504,6 +1592,9 @@ function syncAdminNavItem() {
       } else if (subMenu === 'employeeRegistration') {
         if (currentView) currentView.textContent = 'Employees Registration';
         openEmployeeRegistrationCard();
+      } else if (subMenu === 'deleteGroup') {
+        if (currentView) currentView.textContent = 'Delete (Only By Admin)';
+        openDeleteGroupCard();
       } else {
         if (currentView) currentView.textContent = 'Create Group';
         openCreateGroupCard();

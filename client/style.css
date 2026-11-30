@@ -3107,3 +3107,17 @@ a.info-contact-row:hover {
   appearance: auto;
   cursor: pointer;
 }
+
+/* Delete-group sub-menu accent */
+.nav-subitem[data-sub-menu="deleteGroup"].active .nav-link {
+  border-left-color: #f87171;
+}
+
+#deleteGroupSelect {
+  appearance: auto;
+  cursor: pointer;
+}
+
+#deleteGroupMsg.locked {
+  color: #fca5a5;
+}
