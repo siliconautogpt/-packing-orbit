@@ -130,6 +130,29 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(ledger_id) REFERENCES ledgers(id) ON DELETE CASCADE
   );
+
+  -- Inward entries (Transactions → Inward)
+  CREATE TABLE IF NOT EXISTS inward_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inward_no TEXT UNIQUE NOT NULL,
+    inward_at TEXT NOT NULL,
+    customer_id INTEGER NOT NULL,
+    customer_code TEXT DEFAULT NULL,
+    customer_token TEXT DEFAULT NULL,
+    quality TEXT DEFAULT NULL,
+    total_takha INTEGER DEFAULT NULL,
+    total_bales INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(customer_id) REFERENCES customers(id)
+  );
+
+  -- Bale numbers of an inward entry (multi entry, 1 to 30)
+  CREATE TABLE IF NOT EXISTS inward_bales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inward_id INTEGER NOT NULL,
+    bale_number TEXT NOT NULL,
+    FOREIGN KEY(inward_id) REFERENCES inward_entries(id) ON DELETE CASCADE
+  );
 `);
 
 // Lightweight migrations for older databases

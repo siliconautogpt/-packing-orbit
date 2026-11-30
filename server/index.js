@@ -864,173 +864,109 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // --- API: INWARD options from Ledger Create data (Admin + Employee) ---
-  if (pathname === '/api/inward/options' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
-      const firmId = parseInt(url.searchParams.get('firmId'), 10);
-      const customerId = parseInt(url.searchParams.get('customerId'), 10);
-      const rows = db.prepare(`
-        SELECT customer_code, token, type, quality, takha_bales
-        FROM ledger_entries
-        WHERE firm_id = ? AND customer_id = ?
-        ORDER BY id DESC LIMIT 500
-      `).all(firmId, customerId);
-
-      const unique = (key) => [...new Set(rows.map((r) => r[key]).filter(Boolean))];
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
-        success: true,
-        data: {
-          rows,
-          customerCodes: unique('customer_code'),
-          tokens: unique('token'),
-          types: unique('type'),
-          qualities: unique('quality')
-        }
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
+  // --- API: INWARD meta (date/time + next inward no + customers) ---
+  if (pathname === '/api/inward/meta' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
     }
+
+    const customers = db.prepare(`
+      SELECT c.id, c.mobile_number, g.group_name AS under_group
+      FROM customers c LEFT JOIN groups g ON g.id = c.under_group_id
+      ORDER BY c.mobile_number ASC
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      data: { nowIST: getISTTimestamp(), nextInwardNo: generateInwardNo(), customers }
+    }));
     return;
   }
 
-  // --- API: INWARD add (Admin + Employee), max 30 bales at a time ---
+  // --- API: INWARD add (date/time + inward no + bales) ---
   if (pathname === '/api/inward/add' && req.method === 'POST') {
     try {
       const authUser = getAuthUser(req);
-      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      if (!authUser || authUser.role !== 'admin') {
         res.writeHead(403, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
         return;
       }
 
       const body = await parseJsonBody(req);
-      const firmId = parseInt(body.firmId, 10);
       const customerId = parseInt(body.customerId, 10);
       const customerCode = String(body.customerCode || '').trim();
-      const token = String(body.token || '').trim();
-      let type = String(body.type || '').trim();
-      if (type === 'Roto') type = 'Roti'; // UI spelling 'Roto', stored value kept for DB CHECK
+      const customerToken = String(body.customerToken || '').trim();
       const quality = String(body.quality || '').trim();
+      const totalTakha = parseInt(body.totalTakha, 10);
       const baleList = Array.isArray(body.baleNumbers)
         ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean)
         : [];
 
-      if (!customerId || !customerCode || !token || !type || !quality) {
+      if (!customerId || !customerCode || !customerToken || !quality) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Saari required fields bharin.' }));
+        res.end(JSON.stringify({ success: false, message: 'Customer, Code, Token aur Quality zaroori hain.' }));
         return;
       }
       if (baleList.length < 1 || baleList.length > 30) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Minimum 1 aur maximum 30 bale numbers daalein.' }));
+        res.end(JSON.stringify({ success: false, message: 'Bale Numbers 1 se 30 ke beech honi chahiye.' }));
         return;
       }
-      if (baleList.some((b) => b.length > 12) || new Set(baleList).size !== baleList.length) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Bale numbers 12 characters se chhote aur unique hone chahiye.' }));
-        return;
-      }
-
-      const customer = db.prepare(`
-        SELECT id, identifier, party_name, full_name FROM users
-        WHERE id = ? AND role = 'customer' AND firm_id = ? AND is_active = 1
-      `).get(customerId, firmId);
+      const customer = db.prepare('SELECT id FROM customers WHERE id = ?').get(customerId);
       if (!customer) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Customer is firm se linked nahi hai.' }));
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
         return;
       }
 
       const inwardNo = generateInwardNo();
-      const inwardAt = getISTInwardDateTime();
-
-      // Ledger me quality-wise har bale ke takha record hain — unse total takha nikaltein hain
-      const ledger = db.prepare(`
-        SELECT takha_bales FROM ledger_entries
-        WHERE firm_id = ? AND customer_id = ? AND customer_code = ?
-          AND token = ? AND type = ? AND quality = ?
-        ORDER BY id DESC LIMIT 1
-      `).get(firmId, customer.id, customerCode, token, type, quality);
-      const takhaPerBale = ledger ? ledger.takha_bales : 0;
-      const totalTakha = takhaPerBale * baleList.length;
-
+      const nowIST = getISTTimestamp();
       const result = db.prepare(`
         INSERT INTO inward_entries
-          (firm_id, customer_id, customer_code, token, type, quality, bale_numbers, inward_no, inward_at,
-           takha_per_bale, total_takha, financial_year, week_start, week_end, created_by)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        firmId, customer.id, customerCode, token, type, quality, baleList.length,
-        inwardNo, inwardAt, takhaPerBale, totalTakha,
-        body.financialYear || null, body.weekStart || null, body.weekEnd || null,
-        authUser.id
-      );
+          (inward_no, inward_at, customer_id, customer_code, customer_token, quality, total_takha, total_bales)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(inwardNo, nowIST, customerId, customerCode, customerToken, quality,
+        Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length);
 
-      const inwardId = result.lastInsertRowid;
-      const insertBale = db.prepare(`
-        INSERT INTO inward_bales (inward_id, firm_id, bale_number) VALUES (?, ?, ?)
-      `);
-      baleList.forEach((b) => insertBale.run(inwardId, firmId, b));
+      const insertBale = db.prepare('INSERT INTO inward_bales (inward_id, bale_number) VALUES (?, ?)');
+      baleList.forEach((bale) => insertBale.run(Number(result.lastInsertRowid), bale));
 
-      const entry = db.prepare('SELECT * FROM inward_entries WHERE id = ?').get(inwardId);
-      const bales = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? ORDER BY id ASC').all(inwardId);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
         message: `Inward ${inwardNo} save ho gaya — ${baleList.length} bale(s).`,
-        data: { entry, bales: bales.map((b) => b.bale_number) }
+        data: { inwardNo, inwardAt: nowIST, totalBales: baleList.length, bales: baleList }
       }));
     } catch (err) {
       const isUnique = String(err.message || '').includes('UNIQUE constraint failed');
       res.writeHead(isUnique ? 400 : 500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: false,
-        message: isUnique
-          ? 'Duplicate inward number ya is inward me bale number pehle se maujood hai.'
-          : err.message
+        message: isUnique ? 'Duplicate inward number ya bale number.' : err.message
       }));
     }
     return;
   }
 
-  // --- API: INWARD list with bale numbers (Admin + Employee) ---
+  // --- API: INWARD list ---
   if (pathname === '/api/inward/list' && req.method === 'GET') {
-    try {
-      const authUser = getAuthUser(req);
-      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
-        return;
-      }
-      const firmId = parseInt(url.searchParams.get('firmId'), 10);
-      const entries = db.prepare(`
-        SELECT i.*, u.identifier AS mobile, u.party_name
-        FROM inward_entries i
-        LEFT JOIN users u ON i.customer_id = u.id
-        WHERE i.firm_id = ?
-        ORDER BY i.id DESC LIMIT 200
-      `).all(firmId);
-
-      const baleStmt = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? ORDER BY id ASC');
-      const data = entries.map((e) => ({
-        ...e,
-        bales: baleStmt.all(e.id).map((b) => b.bale_number)
-      }));
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, data }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, message: err.message }));
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
     }
+    const rows = db.prepare(`
+      SELECT i.*, c.mobile_number
+      FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
+      ORDER BY i.id DESC LIMIT 200
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
     return;
   }
 

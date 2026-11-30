@@ -3215,3 +3215,24 @@ select.form-input-plain {
   color: var(--text-dim);
   cursor: default;
 }
+
+/* Inward form helpers */
+.login-success-msg {
+  display: none;
+  font-size: 0.78rem;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  margin-top: 0.5rem;
+}
+
+#inwardBaleCount.over-limit {
+  color: #fca5a5;
+}
+
+#inwardBaleNumbers {
+  resize: vertical;
+  min-height: 84px;
+}

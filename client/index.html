@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=141">
+  <link rel="stylesheet" href="style.css?v=142">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -387,12 +387,74 @@
 
       <!-- 2.6 INWARD ENTRY (Admin + Employee) -->
       <section class="info-page" id="inwardPage" style="display: none;">
-        <div class="info-page-card placeholder-card">
+        <div class="info-page-card ledger-create-card">
           <div class="ledger-card-top">
-            <span class="ledger-card-badge">Placeholder</span>
+            <span class="ledger-card-badge">Inward</span>
           </div>
           <h2 class="info-page-title">Inward</h2>
-          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
+          <p class="info-page-sub">Inward entry save karein — Inward No aur Date/Time system khud generate karta hai.</p>
+
+          <form id="inwardForm" class="modal-form" autocomplete="off">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Date &amp; Time (IST)</label>
+                <input type="text" id="inwardAtInput" class="form-input-plain" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Inward No.</label>
+                <input type="text" id="inwardNoInput" class="form-input-plain" readonly>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Customer *</label>
+              <div class="field-dropdown" data-field-dropdown="inwardCustomer">
+                <input type="text" class="form-input-plain field-dropdown-input" id="inwardCustomerInput" placeholder="Select Customer..." readonly autocomplete="off">
+                <div class="field-dropdown-list" id="inwardCustomerList"></div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="inwardCustomerCode" class="form-label">Customer Code *</label>
+                <input type="text" id="inwardCustomerCode" class="form-input-plain" maxlength="40" required>
+              </div>
+              <div class="form-group">
+                <label for="inwardCustomerToken" class="form-label">Customer Token *</label>
+                <input type="text" id="inwardCustomerToken" class="form-input-plain" maxlength="40" required>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="inwardQuality" class="form-label">Quality *</label>
+                <input type="text" id="inwardQuality" class="form-input-plain" maxlength="80" required>
+              </div>
+              <div class="form-group">
+                <label for="inwardTotalTakha" class="form-label">Total Takha</label>
+                <input type="number" id="inwardTotalTakha" class="form-input-plain" min="0" value="0">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inwardBaleNumbers" class="form-label">Bale Numbers (1–30) *</label>
+              <textarea id="inwardBaleNumbers" class="form-input-plain" rows="4" placeholder="Har line par ek bale number daalein..."></textarea>
+              <p class="form-hint" id="inwardBaleCount">0 / 30 bales</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Total Bales</label>
+              <input type="text" id="inwardTotalBales" class="form-input-plain" value="0" readonly>
+            </div>
+
+            <div class="login-error-msg" id="inwardErrorMsg"></div>
+            <div class="login-success-msg" id="inwardResult" style="display:none;"></div>
+
+            <div class="modal-btn-row">
+              <button type="button" class="btn-secondary" id="inwardCancelBtn">Cancel / Back</button>
+              <button type="submit" class="btn-primary">Save Inward</button>
+            </div>
+          </form>
         </div>
       </section>
 
@@ -738,6 +800,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=141"></script>
+  <script src="app.js?v=142"></script>
 </body>
 </html>

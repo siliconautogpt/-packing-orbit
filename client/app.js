@@ -156,6 +156,7 @@ function switchTab(tab) {
     loadCreatedLedgers();
   }
   if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
+  if (tab === 'inward') loadInwardMeta();
 
   installCardBackButtons();
 
@@ -931,6 +932,118 @@ function initDeleteLedger() {
   });
 }
 
+// ===== INWARD (Transactions → Inward) =====
+function parseBaleNumbers() {
+  const el = document.getElementById('inwardBaleNumbers');
+  if (!el) return [];
+  return el.value.split(/[\n,]+/).map((v) => v.trim()).filter(Boolean);
+}
+
+function refreshBaleCount() {
+  const count = parseBaleNumbers().length;
+  const label = document.getElementById('inwardBaleCount');
+  const total = document.getElementById('inwardTotalBales');
+  if (label) {
+    label.textContent = count + ' / 30 bales';
+    label.classList.toggle('over-limit', count > 30);
+  }
+  if (total) total.value = String(count);
+}
+
+async function loadInwardMeta() {
+  try {
+    const res = await fetch('/api/inward/meta', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success || !data.data) return;
+
+    const d = data.data;
+    const at = document.getElementById('inwardAtInput');
+    const no = document.getElementById('inwardNoInput');
+    if (at) at.value = d.nowIST || '';
+    if (no) no.value = d.nextInwardNo || '';
+
+    const customers = (d.customers || []).map((c) => ({
+      value: String(c.id),
+      label: c.mobile_number + (c.under_group ? ' — ' + c.under_group : '')
+    }));
+    setFieldDropdown('inwardCustomer', customers, '');
+  } catch (err) {
+    console.error('Error loading inward meta:', err);
+  }
+}
+
+function initInwardForm() {
+  const form = document.getElementById('inwardForm');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('inwardCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
+  const bales = document.getElementById('inwardBaleNumbers');
+  if (bales) bales.addEventListener('input', refreshBaleCount);
+  refreshBaleCount();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('inwardErrorMsg');
+    const resultBox = document.getElementById('inwardResult');
+    if (errBox) errBox.style.display = 'none';
+    if (resultBox) resultBox.style.display = 'none';
+
+    const customerId = fieldDropdownValue('inwardCustomer');
+    const customerCode = document.getElementById('inwardCustomerCode').value.trim();
+    const customerToken = document.getElementById('inwardCustomerToken').value.trim();
+    const quality = document.getElementById('inwardQuality').value.trim();
+    const totalTakha = document.getElementById('inwardTotalTakha').value;
+    const baleNumbers = parseBaleNumbers();
+
+    if (!customerId || !customerCode || !customerToken || !quality) {
+      if (errBox) { errBox.textContent = 'Customer, Code, Token aur Quality zaroori hain.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (baleNumbers.length < 1 || baleNumbers.length > 30) {
+      if (errBox) { errBox.textContent = 'Bale Numbers 1 se 30 ke beech daalein.'; errBox.style.display = 'block'; }
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/inward/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session')
+        },
+        body: JSON.stringify({
+          customerId: Number(customerId),
+          customerCode,
+          customerToken,
+          quality,
+          totalTakha: Number(totalTakha || 0),
+          baleNumbers
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        clearFieldDropdown('inwardCustomer', 'Select Customer...');
+        refreshBaleCount();
+        if (resultBox) {
+          resultBox.textContent = data.message || ('Inward ' + data.data.inwardNo + ' save ho gaya.');
+          resultBox.style.display = 'block';
+        }
+        loadInwardMeta();
+      } else if (errBox) {
+        errBox.textContent = data.message || 'Inward save nahi ho paya.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
+}
+
 // ===== EMPLOYEES REGISTRATION (native Under dropdown, sorted A-Z) =====
 async function loadEmployeeUnderOptions() {
   try {
@@ -1214,6 +1327,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initEmployeeRegistration();
   initNewLedgerForm();
   initDeleteLedger();
+  initInwardForm();
   initDeleteGroup();
   initLoginRoleTabs();
   loadFinancialContext();
