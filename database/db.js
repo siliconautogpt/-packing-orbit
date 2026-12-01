@@ -143,6 +143,7 @@ db.exec(`
     inward_no TEXT UNIQUE NOT NULL,
     inward_at TEXT NOT NULL,
     customer_id INTEGER NOT NULL,
+    customer_name TEXT DEFAULT NULL,
     customer_code TEXT DEFAULT NULL,
     customer_token TEXT DEFAULT NULL,
     quality TEXT DEFAULT NULL,
@@ -178,6 +179,7 @@ ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
 ensureColumn('customers', 'customer_name', 'TEXT DEFAULT NULL');
+ensureColumn('inward_entries', 'customer_name', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'customer_code', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'customer_token', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'quality', 'TEXT DEFAULT NULL');

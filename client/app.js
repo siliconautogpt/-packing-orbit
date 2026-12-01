@@ -2507,42 +2507,7 @@ async function loadInwardOptions(customerId) {
   }
 }
 
-async function loadInwardList() {
-  const token = sessionStorage.getItem('packing_orbit_session');
-  const tbody = document.getElementById('inwardListBody');
-  if (!token || !tbody) return;
-  const firmId = (currentUser && currentUser.firmId) ? currentUser.firmId : null;
-  try {
-    const res = await fetch(`/api/inward/list?firmId=${encodeURIComponent(firmId || '')}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const result = await res.json();
-    const entries = (result.success && Array.isArray(result.data)) ? result.data : [];
-    inwardEntryCache = entries;
-    if (!entries.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#9ca3af;">Koi inward entry nahi.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = '';
-    entries.forEach((e) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${escapeHtml(e.inward_no || '—')}</td>
-        <td>${escapeHtml(e.inward_at || '—')}</td>
-        <td>${escapeHtml(e.mobile || '')}<br><span style="font-size:0.68rem;color:#9ca3af;">${escapeHtml(e.party_name || '')}</span></td>
-        <td>${escapeHtml(e.customer_code)}</td>
-        <td>${escapeHtml(e.token)}</td>
-        <td>${escapeHtml(e.bale_numbers)}</td>
-        <td><strong>${escapeHtml(e.total_takha != null ? e.total_takha : '—')}</strong></td>
-        <td>${(e.bales || []).map(escapeHtml).join(', ')}</td>
-        <td><button class="btn-action-reinstate" onclick="shareInwardOnWhatsApp(${e.id})">Share Badge</button></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  } catch (err) {
-    console.error('Inward list load error:', err);
-  }
-}
+
 
 function crc32(bytes) {
   let c = ~0;

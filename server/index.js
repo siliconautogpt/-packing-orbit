@@ -964,7 +964,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, message: 'Bale Numbers 1 se 30 ke beech honi chahiye.' }));
         return;
       }
-      const customer = db.prepare('SELECT id FROM customers WHERE id = ?').get(customerId);
+      const customer = db.prepare('SELECT id, customer_name FROM customers WHERE id = ?').get(customerId);
       if (!customer) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
@@ -975,9 +975,9 @@ const server = http.createServer(async (req, res) => {
       const nowIST = getISTInwardDateTime();
       const result = db.prepare(`
         INSERT INTO inward_entries
-          (inward_no, inward_at, customer_id, customer_code, customer_token, quality, total_takha, total_bales)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(inwardNo, nowIST, customerId, customerCode, customerToken, quality,
+          (inward_no, inward_at, customer_id, customer_name, customer_code, customer_token, quality, total_takha, total_bales)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(inwardNo, nowIST, customerId, customer.customer_name || '', customerCode, customerToken, quality,
         Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length);
 
       const insertBale = db.prepare('INSERT INTO inward_bales (inward_id, bale_number) VALUES (?, ?)');
@@ -1009,7 +1009,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT i.*, c.customer_name, c.mobile_number,
+      SELECT i.*, c.mobile_number,
              (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b WHERE b.inward_id = i.id) AS bale_numbers
       FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
       ORDER BY i.id DESC LIMIT 200

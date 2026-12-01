@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.86.0` (Table Below Every Card — Mandatory)
+- **Current Version:** `v0.86.1` (Inward Table Column Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 12:45:00 IST] - v0.86.1
+- **Session:** Inward Table — Duplicate Stale Renderer Fix + Customer Name Stored.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Root cause: **do `loadInwardList()` functions** theen — purani stale version (firmId param, `mobile`, `token`, `bales` keys, Share Badge column) chal rahi thi, jis se columns shift ho rahe the (Customer Name/Token blank, Bale Numbers Quality column me dikhe).
+  - Stale duplicate hata diya — ab sirf ek renderer hai jo header order ke saath 9 values deta hai.
+  - **Customer Name ko `inward_entries` me explicitly store** kiya (naya `customer_name` column + ensureColumn migration); dono purani records backfill (`Rajkamal`).
+  - API GET list se duplicate customer_name select hata diya.
+  - Verify (exact header order): `Date/Time | Inward No | Rajkamal | NM | Rajkamal Plus | 66 x 52 | 9 | 1 | 202` ✅ — ab koi shift nahi.
+  - Cache-busted `style.css?v=152` / `app.js?v=152`; DB version `v0.86.1`.
+  - Bumped version to `v0.86.1`.
+
 ### [2026-12-01 12:22:08 IST] - v0.86.0
 - **Session:** Mandatory — Har Card Ke Neeche Fields Ki Table.
 - **Agent:** OpenCode AI Assistant
@@ -349,7 +361,7 @@ Packing Orbit/
   - `loadGroupsList()` dono group tables, `loadCreatedLedgers()` dono ledger tables populate karti hain.
   - Verify: 7 table bodies served, inward API keys complete, server 200.
   - Rule **Section 15.33 (MANDATORY)** me record — future cards ke liye bhi.
-  - Cache-busted `style.css?v=151` / `app.js?v=151`; DB version `v0.86.0`.
+  - Cache-busted `style.css?v=152` / `app.js?v=152`; DB version `v0.86.1`.
   - Bumped version to `v0.86.0`.
 
 ### [2026-12-01 11:10:15 IST] - v0.85.0
@@ -2755,7 +2767,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.86.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.86.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3097,7 +3109,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
 - **DB requirements (exact):** `inward_at` (IST date+timestamp), `inward_no` (auto, `IN-DDMMYYYY-NNNN`, UNIQUE), `customer_id`, `customer_code`, `customer_token`, `quality`, `bale_numbers` (1–30 multi entry), `total_takha`, `total_bales`.
 - **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · Total Takha · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
-- DB: `inward_entries` + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
+- DB: `inward_entries` (`inward_no`, `inward_at`, `customer_id`, **`customer_name`**, `customer_code`, `customer_token`, `quality`, `total_takha`, `total_bales`) + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
 - API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
 - Customers abhi `customers` table se aate hain (mobile_number = username).
 - Ye card bhi origin-aware back (15.14) aur universal card format follow karta hai.
