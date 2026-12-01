@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.88.1` (Takha Column Only Quality Tables)
+- **Current Version:** `v0.89.0` (Auto Total Takha Formula)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 23:04:45 IST] - v0.89.0
+- **Session:** Inward — Auto Total Takha Formula.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - PC Quality ledger `PC - 62 x 42 - 13 takha` me Per Bales Takha = 13 stored hai.
+  - Inward card me Quality dropdown se yah ledger select karte hi `inwardPerBalesTakha` set hota hai aur **Total Takha = Per Bales Takha × Total Bales** automatically calculate ho kar readonly field me likha jata hai.
+  - Bale Numbers badalne par bhi formula turant recalc; hint me `13 × 2 = 26` dikhta hai.
+  - Customer badalne / save ke baad takha reset.
+  - API `GET /api/inward/ledger-options` ab `per_bales_takha` bhi deta hai.
+  - Verify: quality options me per_bales_takha=13 ✅; 2 bales ke saath save → total_takha 26 ✅; cleanup.
+  - Rule **Section 15.32** me amendment record.
+  - Cache-busted `style.css?v=158` / `app.js?v=158`; DB version `v0.89.0`.
+  - Bumped version to `v0.89.0`.
+
 ### [2026-12-01 22:01:52 IST] - v0.88.1
 - **Session:** Per Bales Takha Column Sirf Quality Group Table Me.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +357,7 @@ Packing Orbit/
   - Fix: `buildGroupTables()` ab optional `headersForGroup`/`cellsForGroup` support karta hai; group name me `quality` ho to hi extra column, warna base columns.
   - Ledger Create/Delete tables: non-Quality → Customer, Ledger Name, Under Group, Created; Quality (incl. PC/Cotton/Roto Quality) → + Per Bales Takha.
   - Verify: served JS me conditional check present, JS syntax OK, server 200.
-  - Cache-busted `style.css?v=157` / `app.js?v=157`; DB version `v0.88.1`.
+  - Cache-busted `style.css?v=158` / `app.js?v=158`; DB version `v0.89.0`.
   - Bumped version to `v0.88.1`.
 
 ### [2026-12-01 21:44:58 IST] - v0.88.0
@@ -2828,7 +2842,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.88.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.89.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3170,7 +3184,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
 - **DB requirements (exact):** `inward_at` (IST date+timestamp), `inward_no` (auto, `IN-DDMMYYYY-NNNN`, UNIQUE), `customer_id`, `customer_code`, `customer_token`, `quality`, `bale_numbers` (1–30 multi entry), `total_takha`, `total_bales`.
-- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · Total Takha · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
+- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · **Total Takha (readonly, auto = selected Quality ledger ka Per Bales Takha × Total Bales — `recalcInwardTakha()`)** · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
 - DB: `inward_entries` (`inward_no`, `inward_at`, `customer_id`, **`customer_name`**, `customer_code`, `customer_token`, `quality`, `total_takha`, `total_bales`) + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
 - API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
 - Customers abhi `customers` table se aate hain (mobile_number = username).

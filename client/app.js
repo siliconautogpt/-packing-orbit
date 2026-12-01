@@ -1084,6 +1084,18 @@ function refreshBaleCount() {
     label.classList.toggle('over-limit', count > 30);
   }
   if (total) total.value = String(count);
+  recalcInwardTakha();
+}
+
+// Per Bales Takha × Total Bales = Total Takha (auto, Quality ledger se)
+let inwardPerBalesTakha = 0;
+function recalcInwardTakha() {
+  const totalEl = document.getElementById('inwardTotalTakha');
+  if (!totalEl) return;
+  const baleCount = parseBaleNumbers().length;
+  totalEl.value = String((Number(inwardPerBalesTakha) || 0) * baleCount);
+  const hint = document.getElementById('inwardTakhaHint');
+  if (hint) hint.textContent = (Number(inwardPerBalesTakha) || 0) + ' × ' + baleCount + ' = ' + totalEl.value;
 }
 
 async function loadInwardMeta() {
@@ -1122,6 +1134,8 @@ async function loadInwardMeta() {
       clearFieldDropdown('inwardCode', 'Select Code...');
       clearFieldDropdown('inwardToken', 'Select Token...');
       clearFieldDropdown('inwardQuality', 'Select Quality...');
+      inwardPerBalesTakha = 0;
+      recalcInwardTakha();
       loadInwardLedgerOptions(chosen.value);
     });
   } catch (err) {
@@ -1146,7 +1160,11 @@ async function loadInwardLedgerOptions(customerId) {
     // Group (Under) ke hisaab se alag-alag lists
     setFieldDropdown('inwardCode', toOpts(names((r) => String(r.group_name || '') === 'Customer Code')), '');
     setFieldDropdown('inwardToken', toOpts(names((r) => String(r.group_name || '') === 'Customer Token')), '');
-    setFieldDropdown('inwardQuality', toOpts(names((r) => String(r.group_name || '').toLowerCase().includes('quality'))), '');
+    setFieldDropdown('inwardQuality', toOpts(names((r) => String(r.group_name || '').toLowerCase().includes('quality'))), '', (chosen) => {
+      const match = rows.find((r) => String(r.ledger_name || '').trim() === String(chosen.value || '').trim());
+      inwardPerBalesTakha = match && match.per_bales_takha != null ? Number(match.per_bales_takha) : 0;
+      recalcInwardTakha();
+    });
   } catch (err) {
     console.error('Error loading inward ledger options:', err);
   }
@@ -1245,6 +1263,7 @@ function initInwardForm() {
         clearFieldDropdown('inwardCode', 'Select Code...');
         clearFieldDropdown('inwardToken', 'Select Token...');
         clearFieldDropdown('inwardQuality', 'Select Quality...');
+        inwardPerBalesTakha = 0;
         refreshBaleCount();
         if (resultBox) {
           resultBox.textContent = data.message || ('Inward ' + data.data.inwardNo + ' save ho gaya.');

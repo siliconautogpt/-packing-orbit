@@ -934,7 +934,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT l.ledger_name, g.group_name
+      SELECT l.ledger_name, g.group_name, l.per_bales_takha
       FROM ledgers l
       LEFT JOIN groups g ON g.id = l.under_group_id
       WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 200
