@@ -924,8 +924,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT customer_code, customer_token, quality, ledger_name
-      FROM ledgers WHERE customer_id = ? ORDER BY id DESC LIMIT 200
+      SELECT l.ledger_name, g.group_name
+      FROM ledgers l
+      LEFT JOIN groups g ON g.id = l.under_group_id
+      WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 200
     `).all(customerId);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data: rows }));

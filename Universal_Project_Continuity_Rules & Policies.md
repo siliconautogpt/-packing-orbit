@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.84.0` (Per-Column Ledger Dropdowns)
+- **Current Version:** `v0.85.0` (Inward Dropdowns By Ledger Group)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,22 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 11:10:15 IST] - v0.85.0
+- **Session:** Inward Dropdowns — Filter by Ledger's Under Group.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Root cause: purane ledgers me `customer_code/customer_token/quality` columns khali the → teeno dropdowns me "Koi option nahi" aa jata tha.
+  - User ki asli requirement: **dropdown list ledger ke "Under" (Group) se filter hoti hai** — alag columns se nahi.
+  - Fix: `GET /api/inward/ledger-options` ab `ledger_name + group_name` deta hai; client teeno lists ko group name se filter karta hai:
+    - Customer Code → group `Customer Code`
+    - Customer Token → group `Customer Token`
+    - Quality → group name me `Quality` (PC Quality, Cotton Quality)
+  - New Ledger se unused Code/Token/Quality text fields hata diye (source ab Group hai).
+  - Verify (customer Rajkamal): Code `[NM]`, Token `[Rajkamal Plus]`, Quality `[66 x 52, 60 x 50]`; Customer Name list `[Rajkamal, Rashid Seth]` ✅.
+  - Rule **Section 15.32** me amendment record.
+  - Cache-busted `style.css?v=150` / `app.js?v=150`; DB version `v0.85.0`.
+  - Bumped version to `v0.85.0`.
+
 ### [2026-12-01 10:45:37 IST] - v0.84.0
 - **Session:** Inward Code/Token/Quality — Alag-Alag Ledger Column Lists.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +360,7 @@ Packing Orbit/
   - Values create karne ke liye **New Ledger** card me 3 naye fields add kiye: **Customer Code**, **Customer Token**, **Quality** (text, optional) — server unhe `ledgers` me save karta hai.
   - Verify: ek ledger with CODE-ZZ / TOKEN-ZZ / QUALITY-ZZ create kiya → codes `['CODE-ZZ']`, tokens `['TOKEN-ZZ']`, qualities `['QUALITY-ZZ']` (ab cross-mix nahi) ✅; test cleanup, 13 real ledgers safe.
   - Rule **Section 15.32 + 15.27** me amendment record.
-  - Cache-busted `style.css?v=149` / `app.js?v=149`; DB version `v0.84.0`.
+  - Cache-busted `style.css?v=150` / `app.js?v=150`; DB version `v0.85.0`.
   - Bumped version to `v0.84.0`.
 
 ### [2026-12-01 10:28:18 IST] - v0.83.1
@@ -2722,7 +2738,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.84.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.85.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2973,7 +2989,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   1. **Customer Name \*** — text box, required — **sabse pehli field** (v0.81.0 amendment).
   2. **Mobile Number (Customer username)** — 10-digit, unique.
   3. **Under** — inline field-dropdown (Section 15.30), A→Z sorted groups list.
-  4. **Customer Code / Customer Token / Quality** — text, optional (Inward dropdowns ke liye values yahin se aati hain).
   5. **Password** — required.
   5. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.
@@ -3003,7 +3018,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   4. Buttons: **Cancel / Back** aur **Save**.
 - Neeche **Created Ledger's table list**: **Customer Name** (mobile chhote gray text me saath) · Ledger Name · Under Group · Created (IST).
 - DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `customer_id → customers(id)` (v0.80.1), `created_at`. **users table untouched** (Section 15.17).
-- API: `GET /api/admin/ledgers` (list, customer **name** + mobile ke saath), `POST /api/admin/ledgers` `{ customerId, ledgerName, underGroupId, customerCode?, customerToken?, quality? }`. Invalid customer/group par friendly 400.
+- API: `GET /api/admin/ledgers` (list, customer **name** + mobile ke saath), `POST /api/admin/ledgers` `{ customerId, ledgerName, underGroupId }`. Invalid customer/group par friendly 400.
 - Back button origin-aware (Section 15.14). Koi naya field khud se add NA karein.
 
 ### 15.28 MANDATORY — Delete (Only By Admin) Card (v0.76.0)
@@ -3064,7 +3079,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
 - **DB requirements (exact):** `inward_at` (IST date+timestamp), `inward_no` (auto, `IN-DDMMYYYY-NNNN`, UNIQUE), `customer_id`, `customer_code`, `customer_token`, `quality`, `bale_numbers` (1–30 multi entry), `total_takha`, `total_bales`.
-- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** ke **apne-apne column** se — Code sirf `customer_code`, Token sirf `customer_token`, Quality sirf `quality`. **Koi fallback nahi** — cross-mix mana hai.) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · Total Takha · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
+- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · Total Takha · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
 - DB: `inward_entries` + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
 - API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
 - Customers abhi `customers` table se aate hain (mobile_number = username).

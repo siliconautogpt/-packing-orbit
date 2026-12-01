@@ -875,9 +875,6 @@ function initNewLedgerForm() {
     const customerId = fieldDropdownValue('newLedgerCustomer');
     const name = document.getElementById('newLedgerName').value.trim();
     const underGroupId = fieldDropdownValue('newLedger');
-    const customerCode = document.getElementById('newLedgerCode').value.trim();
-    const customerToken = document.getElementById('newLedgerToken').value.trim();
-    const quality = document.getElementById('newLedgerQuality').value.trim();
     const errBox = document.getElementById('newLedgerErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
@@ -901,7 +898,7 @@ function initNewLedgerForm() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
         },
-        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId), customerCode, customerToken, quality })
+        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId) })
       });
       const data = await res.json();
       if (data.success) {
@@ -1053,14 +1050,15 @@ async function loadInwardLedgerOptions(customerId) {
     if (!data.success) return;
 
     const rows = data.data || [];
-    const unique = (key) => [...new Set(
-      rows.map((r) => String(r[key] || '').trim()).filter(Boolean)
+    const names = (predicate) => [...new Set(
+      rows.filter(predicate).map((r) => String(r.ledger_name || '').trim()).filter(Boolean)
     )];
     const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
 
-    setFieldDropdown('inwardCode', toOpts(unique('customer_code')), '');
-    setFieldDropdown('inwardToken', toOpts(unique('customer_token')), '');
-    setFieldDropdown('inwardQuality', toOpts(unique('quality')), '');
+    // Group (Under) ke hisaab se alag-alag lists
+    setFieldDropdown('inwardCode', toOpts(names((r) => String(r.group_name || '') === 'Customer Code')), '');
+    setFieldDropdown('inwardToken', toOpts(names((r) => String(r.group_name || '') === 'Customer Token')), '');
+    setFieldDropdown('inwardQuality', toOpts(names((r) => String(r.group_name || '').toLowerCase().includes('quality'))), '');
   } catch (err) {
     console.error('Error loading inward ledger options:', err);
   }
