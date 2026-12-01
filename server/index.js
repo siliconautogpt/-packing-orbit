@@ -292,7 +292,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       const rows = db.prepare(`
-        SELECT c.id, c.mobile_number, c.pin, c.is_active, c.created_at,
+        SELECT c.id, c.customer_name, c.mobile_number, c.pin, c.is_active, c.created_at,
                g.id AS group_id, g.group_name AS under_group
         FROM customers c
         LEFT JOIN groups g ON g.id = c.under_group_id
@@ -305,10 +305,16 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const body = await parseJsonBody(req);
+      const customerName = String(body.customerName || '').trim();
       const mobile = String(body.mobileNumber || '').trim();
       const password = String(body.password || '').trim();
       const underGroupId = parseInt(body.underGroupId, 10);
 
+      if (!customerName) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer Name zaroori hai.' }));
+        return;
+      }
       if (!/^\d{10}$/.test(mobile)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Valid 10-digit Customer Mobile Number (username) zaroori hai.' }));
@@ -329,16 +335,16 @@ const server = http.createServer(async (req, res) => {
       const pin = String(crypto.randomInt(100000, 1000000));
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
       const result = db.prepare(`
-        INSERT INTO customers (mobile_number, under_group_id, password_hash, pin, created_at)
-        VALUES (?, ?, ?, ?, ?)
-      `).run(mobile, underGroupId, password, pin, createdAt);
+        INSERT INTO customers (customer_name, mobile_number, under_group_id, password_hash, pin, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(customerName, mobile, underGroupId, password, pin, createdAt);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Customer ${mobile} registered — Under: ${group.group_name}. PIN: ${pin}`,
+        message: `Customer ${customerName} (${mobile}) registered — Under: ${group.group_name}. PIN: ${pin}`,
         pin,
-        data: { id: Number(result.lastInsertRowid), mobile_number: mobile, under_group: group.group_name, pin }
+        data: { id: Number(result.lastInsertRowid), customer_name: customerName, mobile_number: mobile, under_group: group.group_name, pin }
       }));
     } catch (err) {
       const isDup = String(err.message || '').includes('UNIQUE constraint failed');

@@ -93,6 +93,7 @@ db.exec(`
   -- "Under" groups se linked — users table ke locked fields ko touch nahi karta.
   CREATE TABLE IF NOT EXISTS customers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_name TEXT DEFAULT NULL,
     mobile_number TEXT UNIQUE NOT NULL,
     under_group_id INTEGER NOT NULL,
     password_hash TEXT NOT NULL,
@@ -173,6 +174,7 @@ ensureColumn('login_logs', 'week_start', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
+ensureColumn('customers', 'customer_name', 'TEXT DEFAULT NULL');
 
 // Seed system info if empty
 const checkInfo = db.prepare('SELECT COUNT(*) as count FROM system_info').get();

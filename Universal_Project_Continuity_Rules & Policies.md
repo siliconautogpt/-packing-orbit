@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.80.1` (New Ledger: Customer First Field)
+- **Current Version:** `v0.81.0` (Customer Name First Field)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 08:19:39 IST] - v0.81.0
+- **Session:** Customer Registration — Customer Name First Field.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Customer Registration card me **Customer Name \*** ko sabse pehli field ke taur par add kiya.
+  - Field order ab: **Customer Name → Mobile Number (Customer username) → Under → Password**.
+  - DB migration: `customers.customer_name` (CREATE TABLE + ensureColumn for older DB).
+  - Server GET customers me name; POST me `customerName` required with validation; INSERT/response/include name.
+  - Customers table me nayi pehli column **Customer Name**; New Ledger aur Inward customer dropdowns me bhi `Name — mobile (Group)` dikhaya.
+  - Verify: name ke bina → 400 "Customer Name zaroori hai."; name ke saath → SUCCESS with PIN; test cleanup, 3 real customers safe.
+  - Rule **Section 15.25** me amendment record.
+  - Cache-busted `style.css?v=144` / `app.js?v=144`; DB version `v0.81.0`.
+  - Bumped version to `v0.81.0`.
+
 ### [2026-12-01 00:16:10 IST] - v0.80.1
 - **Session:** New Ledger — Register Customer First Field.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +360,7 @@ Packing Orbit/
   - Created Ledgers table me nayi **Customer** column (pehli column).
   - Verify: customer ke bina → 400 "Kripya Register Customer select karein."; customer ke saath → SUCCESS, list me mobile number ✅; test cleanup.
   - Rule **Section 15.27** me amendment record.
-  - Cache-busted `style.css?v=143` / `app.js?v=143`; DB version `v0.80.1`.
+  - Cache-busted `style.css?v=144` / `app.js?v=144`; DB version `v0.81.0`.
   - Bumped version to `v0.80.1`.
 
 ### [2026-11-30 22:47:22 IST] - v0.80.0
@@ -2645,7 +2659,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.80.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.81.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2893,13 +2907,14 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.25 MANDATORY — Customer Registration Card (v0.71.0)
 - **Location:** Admin Control Panel → **Customer Registration** sub-menu (admin-only). Back button origin-aware (Section 15.14).
 - **Fields (exact, koi extra field nahi):**
-  1. **Customer Mobile Number (username)** — 10-digit, unique.
-  2. **Under** — **custom in-card dropdown** (native `<select>` NA — mobile par full-screen picker kholta hai). Options poori screen par nahi, **card ke andar** dikhti hain. List **A→Z sorted** (case-insensitive `localeCompare`, API insertion order se alag) aur **searchable** — sticky search input `#customerUnderSearch` type karte hi filter. Groups `groups` table se. State: `selectedUnderGroupId`; toggle/select/outside-click/Escape `initCustomerUnderDropdown()` me; render `renderUnderGroupOptions(query)`.
-  3. **Password** — required.
-  4. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
+  1. **Customer Name \*** — text box, required — **sabse pehli field** (v0.81.0 amendment).
+  2. **Mobile Number (Customer username)** — 10-digit, unique.
+  3. **Under** — inline field-dropdown (Section 15.30), A→Z sorted groups list.
+  4. **Password** — required.
+  5. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.
-- DB: nayi `customers` table — `mobile_number UNIQUE`, `under_group_id → groups(id)`, `password_hash`, `pin`, `is_active`, `created_at`. **users table (role fields) ko touch NA karein** (Section 15.17).
-- API: `GET /api/admin/customers` (list), `POST /api/admin/customers` `{ mobileNumber, underGroupId, password }` (register). Invalid group / duplicate mobile par friendly 400.
+- DB: nayi `customers` table — `customer_name`, `mobile_number` UNIQUE, `under_group_id → groups(id)`, `password_hash`, `pin`, `is_active`, `created_at`. **users table (role fields) ko touch NA karein** (Section 15.17).
+- API: `GET /api/admin/customers` (list), `POST /api/admin/customers` `{ customerName, mobileNumber, underGroupId, password }` (register). Missing name / invalid group / duplicate mobile par friendly 400.
 - UI rule: Admin panel me ek waqt me **sirf ek card** visible — Create Group ya Customer Registration. Dono ek saath nahi.
 - Accent: Customer Registration sub-menu = green `#34d399`.
 

@@ -625,12 +625,14 @@ async function loadRegisteredCustomers() {
 
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
     rows.forEach((c) => {
       const tr = document.createElement('tr');
+      const td0 = document.createElement('td');
+      td0.textContent = c.customer_name || '—';
       const td1 = document.createElement('td');
       td1.textContent = c.mobile_number;
       const td2 = document.createElement('td');
@@ -639,6 +641,7 @@ async function loadRegisteredCustomers() {
       const strong = document.createElement('strong');
       strong.textContent = c.pin;
       td3.appendChild(strong);
+      tr.appendChild(td0);
       tr.appendChild(td1);
       tr.appendChild(td2);
       tr.appendChild(td3);
@@ -658,6 +661,7 @@ function initCustomerRegistration() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const customerName = document.getElementById('customerNameInput').value.trim();
     const mobile = document.getElementById('customerMobileInput').value.trim();
     const underGroupId = fieldDropdownValue('customerUnder');
     const password = document.getElementById('customerPasswordInput').value;
@@ -684,7 +688,7 @@ function initCustomerRegistration() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
         },
-        body: JSON.stringify({ mobileNumber: mobile, underGroupId: Number(underGroupId), password })
+        body: JSON.stringify({ customerName, mobileNumber: mobile, underGroupId: Number(underGroupId), password })
       });
       const data = await res.json();
       if (data.success) {
@@ -795,7 +799,7 @@ async function loadNewLedgerCustomerOptions() {
 
     const customers = (data.data || []).map((c) => ({
       value: String(c.id),
-      label: c.mobile_number + (c.under_group ? ' — ' + c.under_group : '')
+      label: (c.customer_name ? c.customer_name + ' — ' : '') + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
     }));
     setFieldDropdown('newLedgerCustomer', customers, '');
   } catch (err) {
@@ -994,7 +998,7 @@ async function loadInwardMeta() {
 
     const customers = (d.customers || []).map((c) => ({
       value: String(c.id),
-      label: c.mobile_number + (c.under_group ? ' — ' + c.under_group : '')
+      label: (c.customer_name ? c.customer_name + ' — ' : '') + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
     }));
     setFieldDropdown('inwardCustomer', customers, '');
   } catch (err) {
@@ -1141,6 +1145,10 @@ function initEmployeeRegistration() {
     const errBox = document.getElementById('employeeRegisterErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
+    if (!customerName) {
+      if (errBox) { errBox.textContent = 'Customer Name zaroori hai.'; errBox.style.display = 'block'; }
+      return;
+    }
     if (!/^\d{10}$/.test(mobile)) {
       if (errBox) { errBox.textContent = 'Valid 10-digit Mobile Number daalein.'; errBox.style.display = 'block'; }
       return;
