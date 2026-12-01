@@ -625,7 +625,7 @@ async function loadRegisteredCustomers() {
 
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
@@ -645,6 +645,14 @@ async function loadRegisteredCustomers() {
       tr.appendChild(td1);
       tr.appendChild(td2);
       tr.appendChild(td3);
+      const td4 = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-action-reinstate';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openEditCustomer(c));
+      td4.appendChild(editBtn);
+      tr.appendChild(td4);
       tbody.appendChild(tr);
     });
   } catch (err) {
@@ -1076,6 +1084,112 @@ function initInwardForm() {
   });
 }
 
+// ===== CUSTOMER EDIT / ALTER =====
+async function loadEditCustomerGroups() {
+  try {
+    const res = await fetch('/api/admin/groups', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const groups = [...(data.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
+    );
+    setFieldDropdown('editCustomerUnder', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '');
+  } catch (err) {
+    console.error('Error loading groups for customer edit:', err);
+  }
+}
+
+function openEditCustomer(customer) {
+  const modal = document.getElementById('editCustomerModal');
+  if (!modal) return;
+
+  const idEl = document.getElementById('editCustomerId');
+  const nameEl = document.getElementById('editCustomerName');
+  const mobileEl = document.getElementById('editCustomerMobile');
+  const pwEl = document.getElementById('editCustomerPassword');
+  const errBox = document.getElementById('editCustomerErrorMsg');
+
+  if (idEl) idEl.value = String(customer.id);
+  if (nameEl) nameEl.value = customer.customer_name || '';
+  if (mobileEl) mobileEl.value = customer.mobile_number || '';
+  if (pwEl) pwEl.value = '';
+  if (errBox) errBox.style.display = 'none';
+
+  loadEditCustomerGroups().then(() => {
+    if (customer.group_id) setFieldDropdown('editCustomerUnder',
+      (fieldDropdownState['editCustomerUnder'] || {}).options || [],
+      String(customer.group_id), null);
+  });
+
+  modal.classList.add('open');
+}
+
+function closeEditCustomerModal() {
+  const modal = document.getElementById('editCustomerModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function initCustomerEdit() {
+  const modal = document.getElementById('editCustomerModal');
+  if (!modal) return;
+
+  const closeBtn = document.getElementById('editCustomerModalCloseBtn');
+  const cancelBtn = document.getElementById('editCustomerCancelBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeEditCustomerModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeEditCustomerModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeEditCustomerModal(); });
+
+  const form = document.getElementById('editCustomerForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('editCustomerErrorMsg');
+      if (errBox) errBox.style.display = 'none';
+
+      const customerId = parseInt(document.getElementById('editCustomerId').value, 10);
+      const customerName = document.getElementById('editCustomerName').value.trim();
+      const mobileNumber = document.getElementById('editCustomerMobile').value.trim();
+      const underGroupId = fieldDropdownValue('editCustomerUnder');
+      const password = document.getElementById('editCustomerPassword').value.trim();
+
+      if (!customerName || !/^\d{10}$/.test(mobileNumber) || !underGroupId) {
+        if (errBox) {
+          errBox.textContent = 'Customer Name, 10-digit mobile aur Under zaroori hain.';
+          errBox.style.display = 'block';
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/admin/customers/update', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session')
+          },
+          body: JSON.stringify({ customerId, customerName, mobileNumber, underGroupId: Number(underGroupId), password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeEditCustomerModal();
+          form.reset();
+          clearFieldDropdown('editCustomerUnder', 'Select Group...');
+          alert(data.message || 'Customer update ho gaya.');
+          loadRegisteredCustomers();
+        } else if (errBox) {
+          errBox.textContent = data.message || 'Update nahi ho paya.';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+      }
+    });
+  }
+}
+
 // ===== EMPLOYEES REGISTRATION (native Under dropdown, sorted A-Z) =====
 async function loadEmployeeUnderOptions() {
   try {
@@ -1360,6 +1474,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAdminFeatures();
   initGroupCreate();
   initCustomerRegistration();
+  initCustomerEdit();
   initEmployeeRegistration();
   initNewLedgerForm();
   initDeleteLedger();

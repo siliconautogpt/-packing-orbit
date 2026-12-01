@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.81.0` (Customer Name First Field)
+- **Current Version:** `v0.82.0` (Customer Edit / Alter)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 08:41:17 IST] - v0.82.0
+- **Session:** Customer Edit / Alter.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Customer Registration list me har row par **Edit** button (Action column) + **Edit / Alter Customer** modal.
+  - Edit fields: **Customer Name**, **Mobile Number (username)**, **Under** (inline field-dropdown), **Password (blank = unchanged)**. PIN same rehta hai.
+  - Server route `/api/admin/customers/update` purane users-based version se replace kiya — ab `customers` table par kaam karta hai. Duplicate mobile check, valid group check, optional password.
+  - Client: `openEditCustomer()`, `loadEditCustomerGroups()`, `initCustomerEdit()`.
+  - Verify: update without password → password unchanged (`oldpass`) ✅; with password → updated ✅; duplicate mobile → friendly 400 ✅; test cleanup, 3 real customers safe.
+  - Rule **Section 15.25** me amendment record.
+  - Cache-busted `style.css?v=145` / `app.js?v=145`; DB version `v0.82.0`.
+  - Bumped version to `v0.82.0`.
+
 ### [2026-12-01 08:19:39 IST] - v0.81.0
 - **Session:** Customer Registration — Customer Name First Field.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +359,7 @@ Packing Orbit/
   - Customers table me nayi pehli column **Customer Name**; New Ledger aur Inward customer dropdowns me bhi `Name — mobile (Group)` dikhaya.
   - Verify: name ke bina → 400 "Customer Name zaroori hai."; name ke saath → SUCCESS with PIN; test cleanup, 3 real customers safe.
   - Rule **Section 15.25** me amendment record.
-  - Cache-busted `style.css?v=144` / `app.js?v=144`; DB version `v0.81.0`.
+  - Cache-busted `style.css?v=145` / `app.js?v=145`; DB version `v0.82.0`.
   - Bumped version to `v0.81.0`.
 
 ### [2026-12-01 00:16:10 IST] - v0.80.1
@@ -2659,7 +2672,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.81.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.82.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2913,6 +2926,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   4. **Password** — required.
   5. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.
+- **Edit / Alter (v0.82.0):** list me har row par **Edit** button → modal (Customer Name, Mobile, Under inline dropdown, Password blank = unchanged). PIN same rehta hai. API: `POST /api/admin/customers/update` `{ customerId, customerName, mobileNumber, underGroupId, password? }` — duplicate mobile / invalid group par friendly 400.
 - DB: nayi `customers` table — `customer_name`, `mobile_number` UNIQUE, `under_group_id → groups(id)`, `password_hash`, `pin`, `is_active`, `created_at`. **users table (role fields) ko touch NA karein** (Section 15.17).
 - API: `GET /api/admin/customers` (list), `POST /api/admin/customers` `{ customerName, mobileNumber, underGroupId, password }` (register). Missing name / invalid group / duplicate mobile par friendly 400.
 - UI rule: Admin panel me ek waqt me **sirf ek card** visible — Create Group ya Customer Registration. Dono ek saath nahi.

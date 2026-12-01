@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=144">
+  <link rel="stylesheet" href="style.css?v=145">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -597,10 +597,10 @@
             <div class="table-responsive" style="margin-top: 1rem;">
               <table class="data-table">
                 <thead>
-                  <tr><th>Customer Name</th><th>Mobile (Username)</th><th>Under Group</th><th>PIN (Admin View)</th></tr>
+                  <tr><th>Customer Name</th><th>Mobile (Username)</th><th>Under Group</th><th>PIN (Admin View)</th><th>Action</th></tr>
                 </thead>
                 <tbody id="registeredCustomersBody">
-                  <tr><td colspan="4" style="text-align:center; color:#9ca3af;">Loading customers...</td></tr>
+                  <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Loading customers...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -790,6 +790,49 @@
     </div>
   </div>
 
+  <!-- EDIT / ALTER CUSTOMER MODAL -->
+  <div class="modal-backdrop" id="editCustomerModal">
+    <div class="modal-dialog-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Edit / Alter Customer</h3>
+          <p class="modal-sub">Registered customer ki details badalein (PIN same rahega)</p>
+        </div>
+        <button class="modal-close-btn" id="editCustomerModalCloseBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="editCustomerForm" class="modal-form" autocomplete="off">
+        <input type="hidden" id="editCustomerId">
+        <div class="form-group">
+          <label for="editCustomerName" class="form-label">Customer Name *</label>
+          <input type="text" id="editCustomerName" class="form-input-plain" maxlength="80" required>
+        </div>
+        <div class="form-group">
+          <label for="editCustomerMobile" class="form-label">Mobile Number (username) *</label>
+          <input type="tel" id="editCustomerMobile" class="form-input-plain" maxlength="10" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Under *</label>
+          <div class="field-dropdown" data-field-dropdown="editCustomerUnder">
+            <input type="text" class="form-input-plain field-dropdown-input" id="editCustomerUnder" placeholder="Select Group..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="editCustomerUnderList"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editCustomerPassword" class="form-label">Password (blank = unchanged)</label>
+          <input type="text" id="editCustomerPassword" class="form-input-plain" maxlength="80" placeholder="Blank chhodlein to purana password rahega">
+        </div>
+
+        <div class="login-error-msg" id="editCustomerErrorMsg"></div>
+
+        <div class="modal-btn-row">
+          <button type="button" class="btn-secondary" id="editCustomerCancelBtn">Cancel / Back</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LICENSE COPY / CERTIFICATE MODAL -->
   <div class="modal-backdrop" id="licenseCertificateModal">
     <div class="modal-dialog-box modal-dialog-wide">
@@ -813,6 +856,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=144"></script>
+  <script src="app.js?v=145"></script>
 </body>
 </html>

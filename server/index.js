@@ -1014,63 +1014,66 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // --- API: ADMIN ONLY - Update firm customer (Edit / Alter) ---
+  // --- API: Admin — Edit / Alter customer (customers table) ---
   if (pathname === '/api/admin/customers/update' && req.method === 'POST') {
     try {
       const authUser = getAuthUser(req);
       if (!authUser || authUser.role !== 'admin') {
         res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Only Admins can edit customers.' }));
+        res.end(JSON.stringify({ success: false, message: 'Sirf Admin customer edit kar sakta hai.' }));
         return;
       }
 
       const body = await parseJsonBody(req);
-      const id = parseInt(body.id, 10);
-      const firmId = parseInt(body.firmId, 10);
+      const id = parseInt(body.customerId, 10);
+      const customerName = String(body.customerName || '').trim();
       const mobile = String(body.mobileNumber || '').trim();
-      const partyName = String(body.partyName || '').trim();
-      const pin = String(body.pin || '').trim();
+      const underGroupId = parseInt(body.underGroupId, 10);
+      const password = String(body.password || '').trim();
 
-      if (!id || !firmId || !/^\d{10}$/.test(mobile) || !partyName) {
+      if (!id || !customerName || !/^\d{10}$/.test(mobile)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Customer ID, 10-digit mobile aur party name zaroori hai.' }));
+        res.end(JSON.stringify({ success: false, message: 'Customer ID, Name aur 10-digit mobile zaroori hain.' }));
         return;
       }
-      if (pin && !/^\d{4,6}$/.test(pin)) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'PIN 4 se 6 digits ka hona chahiye.' }));
-        return;
-      }
-
-      const customer = db.prepare(`
-        SELECT id, identifier, full_name, party_name, password_hash FROM users
-        WHERE id = ? AND role = 'customer' AND firm_id = ?
-      `).get(id, firmId);
+      const customer = db.prepare('SELECT id FROM customers WHERE id = ?').get(id);
       if (!customer) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Customer is firm mein nahi mila.' }));
+        res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
         return;
       }
-
-      const duplicate = db.prepare('SELECT id FROM users WHERE identifier = ? AND id <> ?').get(mobile, id);
+      const duplicate = db.prepare('SELECT id FROM customers WHERE mobile_number = ? AND id <> ?').get(mobile, id);
       if (duplicate) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, message: 'Yeh mobile number doosre user se already registered hai.' }));
+        res.end(JSON.stringify({ success: false, message: 'Yeh mobile number doosre customer se already registered hai.' }));
+        return;
+      }
+      const group = db.prepare('SELECT id, group_name FROM groups WHERE id = ?').get(underGroupId);
+      if (!group) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Under Group select karein.' }));
         return;
       }
 
-      const newPin = pin || customer.password_hash;
-      db.prepare(`
-        UPDATE users
-        SET identifier = ?, full_name = ?, party_name = ?, password_hash = ?
-        WHERE id = ?
-      `).run(mobile, partyName, partyName, newPin, id);
+      if (password) {
+        db.prepare(`
+          UPDATE customers
+          SET customer_name = ?, mobile_number = ?, under_group_id = ?, password_hash = ?
+          WHERE id = ?
+        `).run(customerName, mobile, underGroupId, password, id);
+      } else {
+        db.prepare(`
+          UPDATE customers
+          SET customer_name = ?, mobile_number = ?, under_group_id = ?
+          WHERE id = ?
+        `).run(customerName, mobile, underGroupId, id);
+      }
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Customer "${partyName}" update ho gaya!`,
-        data: { id, identifier: mobile, partyName, pin: newPin }
+        message: `Customer "${customerName}" update ho gaya!`,
+        data: { id, customer_name: customerName, mobile_number: mobile, under_group: group.group_name }
       }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
