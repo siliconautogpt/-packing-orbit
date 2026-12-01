@@ -1012,11 +1012,25 @@ async function loadInwardMeta() {
     if (at) at.value = d.nowIST || '';
     if (no) no.value = d.nextInwardNo || '';
 
-    const customers = (d.customers || []).map((c) => ({
-      value: String(c.id),
-      label: (c.customer_name ? c.customer_name + ' — ' : '') + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
-    }));
-    setFieldDropdown('inwardCustomer', customers, '', (chosen) => {
+    // Customer Name bhi CREATED LEDGERS se — registered customers se nahi
+    const ledgersRes = await fetch('/api/admin/ledgers', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const ledgersData = await ledgersRes.json();
+    const rows = (ledgersData.success && Array.isArray(ledgersData.data)) ? ledgersData.data : [];
+
+    const seen = new Set();
+    const customerOptions = [];
+    rows.forEach((l) => {
+      if (!l.customer_id || seen.has(String(l.customer_id))) return;
+      seen.add(String(l.customer_id));
+      customerOptions.push({
+        value: String(l.customer_id),
+        label: (l.customer_name || '—') + (l.mobile_number ? ' — ' + l.mobile_number : '')
+      });
+    });
+
+    setFieldDropdown('inwardCustomer', customerOptions, '', (chosen) => {
       clearFieldDropdown('inwardCode', 'Select Code...');
       clearFieldDropdown('inwardToken', 'Select Token...');
       clearFieldDropdown('inwardQuality', 'Select Quality...');
