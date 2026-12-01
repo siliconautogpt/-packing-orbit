@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=155">
+  <link rel="stylesheet" href="style.css?v=156">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -346,16 +346,7 @@
             </div>
           </form>
 
-          <div class="table-responsive" style="margin-top: 1rem;">
-            <table class="data-table">
-              <thead>
-                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Per Bales Takha</th><th>Created (IST)</th></tr>
-              </thead>
-              <tbody id="createdLedgersBody">
-                <tr><td colspan="3" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
-              </tbody>
-            </table>
-          </div>
+                    <div id="ledgerGroupTables" class="group-tables"></div>
         </div>
       </section>
 
@@ -396,16 +387,7 @@
             </div>
           </form>
 
-          <div class="table-responsive" style="margin-top: 1rem;">
-            <table class="data-table">
-              <thead>
-                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Per Bales Takha</th><th>Created (IST)</th></tr>
-              </thead>
-              <tbody id="ledgerDeleteTableBody">
-                <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
-              </tbody>
-            </table>
-          </div>
+                    <div id="ledgerDeleteGroupTables" class="group-tables"></div>
         </div>
       </section>
 
@@ -489,19 +471,7 @@
             </div>
           </form>
 
-          <div class="table-responsive" style="margin-top: 1rem;">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Date &amp; Time</th><th>Inward No.</th><th>Customer Name</th><th>Customer Code</th>
-                  <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th>
-                </tr>
-              </thead>
-              <tbody id="inwardListBody">
-                <tr><td colspan="9" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
-              </tbody>
-            </table>
-          </div>
+                    <div id="inwardGroupTables" class="group-tables"></div>
         </div>
       </section>
 
@@ -906,6 +876,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=155"></script>
+  <script src="app.js?v=156"></script>
 </body>
 </html>

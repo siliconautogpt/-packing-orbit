@@ -834,35 +834,103 @@ async function loadNewLedgerCustomerOptions() {
   }
 }
 
+async function fetchDefaultGroups() {
+  const res = await fetch('/api/admin/groups', {
+    headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
+  });
+  const data = await res.json();
+  if (!data.success) return [];
+  return [...(data.data || [])].sort((a, b) =>
+    String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
+  );
+}
+
+function buildGroupTables(container, groups, rows, groupOf, headers, cellValues) {
+  if (!container) return;
+  if (!groups.length) {
+    container.innerHTML = '<p class="info-page-sub">Koi Default Group nahi — pehle Create Group karein.</p>';
+    return;
+  }
+  container.innerHTML = '';
+  groups.forEach((g) => {
+    const name = String(g.group_name || '');
+    const matching = rows.filter((r) => String(groupOf(r)) === name);
+    const block = document.createElement('div');
+    block.className = 'group-table-block';
+    const heading = document.createElement('h4');
+    heading.className = 'admin-card-title group-table-title';
+    heading.textContent = name;
+    block.appendChild(heading);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'table-responsive';
+    const table = document.createElement('table');
+    table.className = 'data-table';
+    const thead = document.createElement('thead');
+    const htr = document.createElement('tr');
+    headers.forEach((h) => {
+      const th = document.createElement('th');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    if (!matching.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = headers.length;
+      td.style.textAlign = 'center';
+      td.style.color = '#9ca3af';
+      td.textContent = 'Is group ke under abhi koi record nahi.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      matching.forEach((r) => {
+        const tr = document.createElement('tr');
+        cellValues(r).forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = String(v == null || v === '' ? '—' : v);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    block.appendChild(wrap);
+    container.appendChild(block);
+  });
+}
+
 async function loadCreatedLedgers() {
-  const targets = [
-    document.getElementById('createdLedgersBody'),
-    document.getElementById('ledgerDeleteTableBody')
+  const containers = [
+    document.getElementById('ledgerGroupTables'),
+    document.getElementById('ledgerDeleteGroupTables')
   ].filter(Boolean);
-  if (!targets.length) return;
+  if (!containers.length) return;
 
   try {
-    const res = await fetch('/api/admin/ledgers', {
-      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
-    });
-    const data = await res.json();
-    if (!data.success) return;
+    const [groupsRes, ledgersRes] = await Promise.all([
+      fetch('/api/admin/groups', { headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` } }),
+      fetch('/api/admin/ledgers', { headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` } })
+    ]);
+    const groupsData = await groupsRes.json();
+    const ledgersData = await ledgersRes.json();
+    const groups = groupsData.success ? [...(groupsData.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })) : [];
+    const rows = ledgersData.success ? (ledgersData.data || []) : [];
 
-    const rows = data.data || [];
-    const html = !rows.length
-      ? '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana.</td></tr>'
-      : rows.map((l) => {
-          const cust = l.customer_name || '—';
-          const mob = l.mobile_number ? ' <small style="color:#9ca3af;">(' + l.mobile_number + ')</small>' : '';
-          return '<tr><td><strong>' + escapeHtml(cust) + '</strong>' + mob + '</td>' +
-            '<td><strong>' + escapeHtml(l.ledger_name || '') + '</strong></td>' +
-            '<td>' + escapeHtml(l.under_group || '—') + '</td>' +
-            '<td>' + (l.per_bales_takha != null && l.per_bales_takha !== '' ? escapeHtml(String(l.per_bales_takha)) : '—') + '</td>' +
-            '<td>' + escapeHtml(String(l.created_at || '—')) + '</td></tr>';
-        }).join('');
-    targets.forEach((el) => { el.innerHTML = html; });
+    const headers = ['Customer Name', 'Ledger Name', 'Under Group', 'Per Bales Takha', 'Created (IST)'];
+    const cells = (l) => [
+      l.customer_name || '—', l.ledger_name || '', l.under_group || '—',
+      l.per_bales_takha != null && l.per_bales_takha !== '' ? l.per_bales_takha : '—',
+      l.created_at || '—'
+    ];
+    containers.forEach((c) => buildGroupTables(c, groups, rows, (l) => l.under_group, headers, cells));
   } catch (err) {
-    console.error('Error loading ledgers:', err);
+    console.error('Error loading grouped ledgers:', err);
   }
 }
 
@@ -1076,37 +1144,38 @@ async function loadInwardLedgerOptions(customerId) {
 }
 
 async function loadInwardList() {
-  const tbody = document.getElementById('inwardListBody');
-  if (!tbody) return;
+  const container = document.getElementById('inwardGroupTables');
+  if (!container) return;
 
   try {
-    const res = await fetch('/api/inward/list', {
-      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
-    });
-    const data = await res.json();
-    if (!data.success) return;
+    const headersList = { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` };
+    const [groupsRes, customersRes, inwardRes] = await Promise.all([
+      fetch('/api/admin/groups', { headers: headersList }),
+      fetch('/api/admin/customers', { headers: headersList }),
+      fetch('/api/inward/list', { headers: headersList })
+    ]);
+    const groupsData = await groupsRes.json();
+    const customersData = await customersRes.json();
+    const inwardData = await inwardRes.json();
 
-    const rows = data.data || [];
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = '';
-    rows.forEach((e) => {
-      const tr = document.createElement('tr');
-      const vals = [
-        e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
-        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '—'
-      ];
-      vals.forEach((v) => {
-        const td = document.createElement('td');
-        td.textContent = String(v == null || v === '' ? '—' : v);
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
+    const groups = groupsData.success ? [...(groupsData.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })) : [];
+    const customerGroup = {};
+    (customersData.data || []).forEach((c) => {
+      if (c.mobile_number) customerGroup[c.mobile_number] = c.under_group || '';
     });
+    const rows = inwardData.success ? (inwardData.data || []) : [];
+
+    const headers = ['Date & Time', 'Inward No.', 'Customer Name', 'Customer Code', 'Customer Token',
+      'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
+    const cells = (e) => [
+      e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
+      e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '—'
+    ];
+    buildGroupTables(container, groups, rows,
+      (e) => customerGroup[e.mobile_number] || '—', headers, cells);
   } catch (err) {
-    console.error('Error loading inward list:', err);
+    console.error('Error loading grouped inward list:', err);
   }
 }
 

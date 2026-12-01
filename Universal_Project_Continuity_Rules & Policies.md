@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.87.2` (All Quality Groups → Takha)
+- **Current Version:** `v0.88.0` (Group-Wise Tables)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,21 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 21:44:58 IST] - v0.88.0
+- **Session:** Group-Wise Tables (Ledger + Inward).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki requirement: har record apne **Default Group (Under)** ke hisaab se apni table me dikhe — ek combined table nahi.
+  - Poore 14 default groups check kiye (Admins, Bale Numbers, Cotton Quality, Customer Code, Customer Registration, Customer Token, Labour, PC Quality, Per Bales Takha, Quality, Roto Quality, Tempo Numbers, Transport, Transport Hammal).
+  - Generic renderer `buildGroupTables()` banaya — har group ke liye alag table with heading = group name, columns = card fields (Section 15.33).
+  - Ledger → Create + Ledger → Delete: rows group by `under_group`. Abhi ledgers 0 hain (user ne delete kiye) — sab group tables empty state dikhenge.
+  - Inward card: rows group by customer ke `under_group` (customer → group map from `/api/admin/customers`). Abhi 3 customers bhi group `Customer Registration` me hain → 4 inward records usi table me.
+  - HTML containers: `ledgerGroupTables`, `ledgerDeleteGroupTables`, `inwardGroupTables`; purane combined table bodies hataye.
+  - Verify: 3 containers served, renderer hooks present, 14 groups, customer group map OK, server 200.
+  - Rule **Section 15.33** me update (group-wise mandatory).
+  - Cache-busted `style.css?v=156` / `app.js?v=156`; DB version `v0.88.0`.
+  - Bumped version to `v0.88.0`.
+
 ### [2026-12-01 19:12:11 IST] - v0.87.2
 - **Session:** Per Bales Takha — All Quality Groups.
 - **Agent:** OpenCode AI Assistant
@@ -342,7 +357,7 @@ Packing Orbit/
   - User ne bataya field abhi bhi open nahi ho rahi — possible wajah: exact "Quality" check tha jabki user ne **PC Quality / Cotton Quality / Roto Quality** select kiya ho.
   - Fix: condition ab `group name.toLowerCase().includes('quality')` — **Quality, PC Quality, Cotton Quality, Roto Quality** sab me field khulegi; server validation bhi same.
   - Verify: 4 quality groups (id 9,18,19,20); PC Quality ledger with takha SUCCESS, bina takha 400; served JS + Android bundle me `includes('quality')` present.
-  - Cache-busted `style.css?v=155` / `app.js?v=155`; DB version `v0.87.2`.
+  - Cache-busted `style.css?v=156` / `app.js?v=156`; DB version `v0.88.0`.
   - Bumped version to `v0.87.2`.
 
 ### [2026-12-01 19:03:02 IST] - v0.87.1
@@ -2802,7 +2817,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.87.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.88.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3154,7 +3169,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 > **Poore project ke liye hamesha ke liye rule.** Koi bhi naya card banana ho to ye rule ignore nahi karna.
 - **Har card ki jitni bhi fields hain (aur aage jo bhi fields aayengi), usi card ke neeche ek table honi chahiye** — column order card ke fields ke according.
 - Table header me card ki fields + `Created (IST)` (jahan timestamp relevant ho).
-- Table body ```<tbody id="...">``` ko card load/database se populate karna hota hai; empty state me placeholder row dikhein.
+- Table body card load/database se populate hota hai; empty state me placeholder row dikhein.
+- **Group-wise mandatory (v0.88.0):** jis card ka record kisi **Default Group (Under)** se linked ho, uski table **ek combined table nahi** — har group ke liye alag table, heading = group name, columns = card fields. Generic renderer `buildGroupTables(container, groups, rows, groupOf, headers, cellValues)` use karein. Ledger Create/Delete → `under_group`; Inward → customer ka `under_group`.
 - Password/PIN jaisi sensitive fields dikhaane ho to **mask** karke dikhaayein (e.g. `••••••`) — raw password kabhi na dikhaayein. PIN admin-visible hai, password mask.
 - Kisi bhi card me naya field add karein to uski column table me bhi add karein — aur API se value bhi bhejein.
 - Current coverage:
