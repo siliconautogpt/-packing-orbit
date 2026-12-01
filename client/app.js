@@ -790,7 +790,7 @@ function syncPerBalesTakhaVisibility(groupLabel) {
     const sel = state.options.find((o) => String(o.value) === String(state.value));
     label = sel ? String(sel.label || '') : '';
   }
-  const isQuality = label.toLowerCase() === 'quality';
+  const isQuality = label.toLowerCase().includes('quality');
   wrap.style.display = isQuality ? '' : 'none';
   const input = document.getElementById('perBalesTakha');
   if (!isQuality && input) input.value = '';

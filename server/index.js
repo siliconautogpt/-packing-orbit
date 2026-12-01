@@ -828,7 +828,7 @@ const server = http.createServer(async (req, res) => {
 
       const perBalesTakha = parseInt(body.perBalesTakha, 10);
 
-      if (String(group.group_name || '').toLowerCase() === 'quality' &&
+      if (String(group.group_name || '').toLowerCase().includes('quality') &&
           (!Number.isFinite(perBalesTakha) || perBalesTakha < 0)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Quality group ke liye Per Bales Takha zaroori hai.' }));
