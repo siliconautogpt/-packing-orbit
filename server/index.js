@@ -25,6 +25,20 @@ function getISTTimestamp() {
   return istTime.toISOString().replace('T', ' ').substring(0, 19) + ' IST';
 }
 
+// Inward display format: DDMMYYYY hh:mm:ss AM/PM (12-hour, IST)
+function getISTInwardDateTime() {
+  const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = now.getUTCFullYear();
+  let h = now.getUTCHours();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const mi = String(now.getUTCMinutes()).padStart(2, '0');
+  const ss = String(now.getUTCSeconds()).padStart(2, '0');
+  return `${dd}${mm}${yyyy} ${String(h).padStart(2, '0')}:${mi}:${ss} ${ampm}`;
+}
+
 // License keys are generated ONLY on the server (never trusted from the client)
 function generateLicenseKey() {
   const part = () => crypto.randomBytes(2).toString('hex').toUpperCase();
@@ -85,22 +99,6 @@ function generateInwardNo() {
   });
 
   return prefix + String(maxSerial + 1).padStart(4, '0');
-}
-
-// Inward date/time display — DDMMYYYY hh:mm:ss AM/PM (IST)
-function getISTInwardDateTime() {
-  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
-  const dd = String(ist.getUTCDate()).padStart(2, '0');
-  const mm = String(ist.getUTCMonth() + 1).padStart(2, '0');
-  const yyyy = ist.getUTCFullYear();
-  let h = ist.getUTCHours();
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12;
-  if (h === 0) h = 12;
-  const hh = String(h).padStart(2, '0');
-  const mi = String(ist.getUTCMinutes()).padStart(2, '0');
-  const ss = String(ist.getUTCSeconds()).padStart(2, '0');
-  return `${dd}-${mm}-${yyyy} ${hh}:${mi}:${ss} ${ampm}`;
 }
 
 // Financial context — Indian FY (April-March) + Monday-Saturday week
@@ -784,7 +782,8 @@ const server = http.createServer(async (req, res) => {
       const rows = db.prepare(`
         SELECT l.id, l.ledger_name, l.created_at,
                g.id AS group_id, g.group_name AS under_group,
-               c.id AS customer_id, c.customer_name, c.mobile_number
+               c.id AS customer_id, c.customer_name, c.mobile_number,
+               l.customer_code, l.customer_token, l.quality
         FROM ledgers l
         LEFT JOIN groups g ON g.id = l.under_group_id
         LEFT JOIN customers c ON c.id = l.customer_id
@@ -901,8 +900,31 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       success: true,
-      data: { nowIST: getISTTimestamp(), nextInwardNo: generateInwardNo(), customers }
+      data: { nowIST: getISTInwardDateTime(), nextInwardNo: generateInwardNo(), customers }
     }));
+    return;
+  }
+
+  // --- API: INWARD ledger options for selected customer (Code/Token/Quality) ---
+  if (pathname === '/api/inward/ledger-options' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const customerId = parseInt(url.searchParams.get('customerId'), 10);
+    if (!customerId) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Customer ID zaroori hai.' }));
+      return;
+    }
+    const rows = db.prepare(`
+      SELECT customer_code, customer_token, quality, ledger_name
+      FROM ledgers WHERE customer_id = ? ORDER BY id DESC LIMIT 200
+    `).all(customerId);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
     return;
   }
 
@@ -944,7 +966,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const inwardNo = generateInwardNo();
-      const nowIST = getISTTimestamp();
+      const nowIST = getISTInwardDateTime();
       const result = db.prepare(`
         INSERT INTO inward_entries
           (inward_no, inward_at, customer_id, customer_code, customer_token, quality, total_takha, total_bales)

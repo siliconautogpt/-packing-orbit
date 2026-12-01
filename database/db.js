@@ -120,6 +120,9 @@ db.exec(`
     ledger_name TEXT NOT NULL,
     under_group_id INTEGER NOT NULL,
     customer_id INTEGER DEFAULT NULL,
+    customer_code TEXT DEFAULT NULL,
+    customer_token TEXT DEFAULT NULL,
+    quality TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(under_group_id) REFERENCES groups(id),
     FOREIGN KEY(customer_id) REFERENCES customers(id)
@@ -175,6 +178,9 @@ ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
 ensureColumn('customers', 'customer_name', 'TEXT DEFAULT NULL');
+ensureColumn('ledgers', 'customer_code', 'TEXT DEFAULT NULL');
+ensureColumn('ledgers', 'customer_token', 'TEXT DEFAULT NULL');
+ensureColumn('ledgers', 'quality', 'TEXT DEFAULT NULL');
 
 // Seed system info if empty
 const checkInfo = db.prepare('SELECT COUNT(*) as count FROM system_info').get();

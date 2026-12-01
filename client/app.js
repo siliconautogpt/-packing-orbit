@@ -1016,9 +1016,36 @@ async function loadInwardMeta() {
       value: String(c.id),
       label: (c.customer_name ? c.customer_name + ' — ' : '') + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
     }));
-    setFieldDropdown('inwardCustomer', customers, '');
+    setFieldDropdown('inwardCustomer', customers, '', (chosen) => {
+      clearFieldDropdown('inwardCode', 'Select Code...');
+      clearFieldDropdown('inwardToken', 'Select Token...');
+      clearFieldDropdown('inwardQuality', 'Select Quality...');
+      loadInwardLedgerOptions(chosen.value);
+    });
   } catch (err) {
     console.error('Error loading inward meta:', err);
+  }
+}
+
+async function loadInwardLedgerOptions(customerId) {
+  try {
+    const res = await fetch('/api/inward/ledger-options?customerId=' + encodeURIComponent(customerId), {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const rows = data.data || [];
+    const unique = (key, fallback) => [...new Set(
+      rows.map((r) => String(r[key] || r[fallback] || '').trim()).filter(Boolean)
+    )];
+    const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
+
+    setFieldDropdown('inwardCode', toOpts(unique('customer_code', 'ledger_name')), '');
+    setFieldDropdown('inwardToken', toOpts(unique('customer_token', 'ledger_name')), '');
+    setFieldDropdown('inwardQuality', toOpts(unique('quality', 'ledger_name')), '');
+  } catch (err) {
+    console.error('Error loading inward ledger options:', err);
   }
 }
 
@@ -1041,9 +1068,9 @@ function initInwardForm() {
     if (resultBox) resultBox.style.display = 'none';
 
     const customerId = fieldDropdownValue('inwardCustomer');
-    const customerCode = document.getElementById('inwardCustomerCode').value.trim();
-    const customerToken = document.getElementById('inwardCustomerToken').value.trim();
-    const quality = document.getElementById('inwardQuality').value.trim();
+    const customerCode = fieldDropdownValue('inwardCode');
+    const customerToken = fieldDropdownValue('inwardToken');
+    const quality = fieldDropdownValue('inwardQuality');
     const totalTakha = document.getElementById('inwardTotalTakha').value;
     const baleNumbers = parseBaleNumbers();
 
@@ -1076,6 +1103,9 @@ function initInwardForm() {
       if (data.success) {
         form.reset();
         clearFieldDropdown('inwardCustomer', 'Select Customer...');
+        clearFieldDropdown('inwardCode', 'Select Code...');
+        clearFieldDropdown('inwardToken', 'Select Token...');
+        clearFieldDropdown('inwardQuality', 'Select Quality...');
         refreshBaleCount();
         if (resultBox) {
           resultBox.textContent = data.message || ('Inward ' + data.data.inwardNo + ' save ho gaya.');
@@ -2410,250 +2440,7 @@ function makeInwardDropdown(key, onSelect) {
   };
 }
 
-function initInwardForm() {
-  const form = document.getElementById('inwardForm');
-  if (!form) return;
-  const errBox = document.getElementById('inwardErrorMsg');
 
-  inwardCustomerCtrl = makeInwardDropdown('Customer', (value) => {
-    inwardSelection.customer = inwardCustomers.find((c) => `${c.mobile} — ${c.partyName}` === value) || null;
-    inwardSelection.code = inwardSelection.token = inwardSelection.type = inwardSelection.quality = null;
-    inwardSelection.takhaPerBale = 0;
-    updateTakhaSummary();
-    inwardCodeCtrl.clear('Code select karein');
-    tokenCtrl.clear('Pehle code select karein');
-    typeCtrl.clear('Pehle token select karein');
-    qualityCtrl.clear('Pehle type select karein');
-    if (inwardSelection.customer) loadInwardOptions(inwardSelection.customer.id);
-  });
-
-  inwardCodeCtrl = makeInwardDropdown('Code', (value) => {
-    inwardSelection.code = value;
-    inwardSelection.token = inwardSelection.type = inwardSelection.quality = null;
-    inwardSelection.takhaPerBale = 0;
-    updateTakhaSummary();
-    tokenCtrl.clear('Token select karein');
-    typeCtrl.clear('Pehle token select karein');
-    qualityCtrl.clear('Pehle type select karein');
-    const tokens = [...new Set(inwardRows.filter((r) => r.customer_code === value).map((r) => r.token).filter(Boolean))];
-    tokenCtrl.setValues(tokens, 'Token select karein');
-  });
-
-  const tokenCtrl = makeInwardDropdown('Token', (value) => {
-    inwardSelection.token = value;
-    inwardSelection.type = inwardSelection.quality = null;
-    inwardSelection.takhaPerBale = 0;
-    updateTakhaSummary();
-    typeCtrl.clear('Type select karein');
-    qualityCtrl.clear('Pehle type select karein');
-    const types = [...new Set(inwardRows.filter((r) => r.customer_code === inwardSelection.code && r.token === value).map((r) => r.type).filter(Boolean))];
-    typeCtrl.setValues(types, 'Type select karein');
-  });
-
-  const typeCtrl = makeInwardDropdown('Type', (value) => {
-    inwardSelection.type = value;
-    inwardSelection.quality = null;
-    inwardSelection.takhaPerBale = 0;
-    updateTakhaSummary();
-    qualityCtrl.clear('Quality select karein');
-    const qualities = [...new Set(inwardRows
-      .filter((r) => r.customer_code === inwardSelection.code && r.token === inwardSelection.token && r.type === value)
-      .map((r) => r.quality).filter(Boolean))];
-    qualityCtrl.setValues(qualities, 'Quality select karein');
-  });
-
-  const qualityCtrl = makeInwardDropdown('Quality', (value) => {
-    inwardSelection.quality = value;
-    const match = inwardRows.find((r) =>
-      r.customer_code === inwardSelection.code && r.token === inwardSelection.token &&
-      r.type === inwardSelection.type && r.quality === value);
-    inwardSelection.takhaPerBale = match ? (match.takha_bales || 0) : 0;
-    updateTakhaSummary();
-  });
-
-  function updateTakhaSummary() {
-    const totalEl = document.getElementById('inwardTotalTakhaInput');
-    if (!totalEl) return;
-    const count = baleRows ? baleRows.querySelectorAll('.inward-bale-input').length : 0;
-    totalEl.value = String((inwardSelection.takhaPerBale || 0) * count);
-  }
-
-  // Bale rows — each bale entered separately (min 1, max 30)
-  const baleRows = document.getElementById('inwardBaleRows');
-  const addBaleBtn = document.getElementById('inwardAddBaleBtn');
-  const baleCount = document.getElementById('inwardBaleCount');
-
-  const updateBaleCount = () => {
-    if (!baleRows || !baleCount) return;
-    const count = baleRows.querySelectorAll('.inward-bale-input').length;
-    baleCount.textContent = `${count} / 30 bales`;
-    if (addBaleBtn) addBaleBtn.disabled = count >= 30;
-    baleRows.querySelectorAll('.bale-remove').forEach((btn) => {
-      btn.disabled = count <= 1;
-    });
-    updateTakhaSummary();
-  };
-
-  const addBaleRow = (value = '') => {
-    if (!baleRows) return null;
-    const rows = baleRows.querySelectorAll('.bale-row');
-    if (rows.length >= 30) return null;
-    const row = document.createElement('div');
-    row.className = 'bale-row';
-    row.innerHTML = `
-      <input type="text" inputmode="numeric" class="form-input-plain inward-bale-input" placeholder="Bale ${rows.length + 1}" maxlength="12">
-      <button type="button" class="btn-action-remove bale-remove" title="Remove">&times;</button>
-    `;
-    const input = row.querySelector('input');
-    input.value = value;
-    baleRows.appendChild(row);
-    updateBaleCount();
-    return input;
-  };
-
-  if (addBaleBtn && baleRows) {
-    addBaleBtn.addEventListener('click', () => {
-      const next = addBaleRow();
-      if (next) next.focus();
-    });
-
-    // FAST MODE: Enter par turant agla bale box khul jayega
-    baleRows.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || !e.target.classList.contains('inward-bale-input')) return;
-      e.preventDefault();
-      const next = addBaleRow();
-      if (next) next.focus();
-    });
-
-    // FAST MODE: "1,2,3,4" type karte hi alag-alag rows ban jayengi
-    baleRows.addEventListener('input', (e) => {
-      const input = e.target;
-      if (!input.classList.contains('inward-bale-input') || !input.value.includes(',')) return;
-      const parts = input.value.split(',').map((v) => v.trim()).filter(Boolean);
-      if (parts.length < 2) return;
-      input.value = parts[0];
-      let last = input;
-      for (let i = 1; i < parts.length; i++) {
-        const next = addBaleRow(parts[i]);
-        if (!next) break;
-        last = next;
-      }
-      last.focus();
-    });
-
-    baleRows.addEventListener('click', (e) => {
-      const btn = e.target.closest('.bale-remove');
-      if (!btn) return;
-      const rows = baleRows.querySelectorAll('.bale-row');
-      if (rows.length <= 1) return;
-      btn.closest('.bale-row').remove();
-      updateBaleCount();
-    });
-    updateBaleCount();
-  }
-
-  const collectBales = () => Array.from(document.querySelectorAll('.inward-bale-input'))
-    .flatMap((input) => input.value.split(','))
-    .map((v) => v.trim())
-    .filter(Boolean);
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (errBox) errBox.style.display = 'none';
-
-    const baleList = collectBales();
-    if (!inwardSelection.customer || !inwardSelection.code || !inwardSelection.token || !inwardSelection.type || !inwardSelection.quality) {
-      if (errBox) { errBox.textContent = 'Saare 5 dropdown fields select karein.'; errBox.style.display = 'block'; }
-      return;
-    }
-    if (baleList.length < 1 || baleList.length > 30) {
-      if (errBox) { errBox.textContent = 'Minimum 1 aur maximum 30 bale numbers daalein.'; errBox.style.display = 'block'; }
-      return;
-    }
-    if (new Set(baleList).size !== baleList.length) {
-      if (errBox) { errBox.textContent = 'Bale numbers unique hone chahiye.'; errBox.style.display = 'block'; }
-      return;
-    }
-
-    const token = sessionStorage.getItem('packing_orbit_session');
-    const payload = {
-      firmId: (currentUser && currentUser.firmId) ? currentUser.firmId : null,
-      customerId: inwardSelection.customer.id,
-      customerCode: inwardSelection.code,
-      token: inwardSelection.token,
-      type: inwardSelection.type,
-      quality: inwardSelection.quality,
-      baleNumbers: baleList,
-      financialYear: sessionStorage.getItem('packing_orbit_financial_year'),
-      weekStart: sessionStorage.getItem('packing_orbit_week_start'),
-      weekEnd: sessionStorage.getItem('packing_orbit_week_end')
-    };
-
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-    try {
-      const res = await fetch('/api/inward/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.success) {
-        const resultBox = document.getElementById('inwardResult');
-        const noEl = document.getElementById('inwardNoValue');
-        const atEl = document.getElementById('inwardAtValue');
-        const entry = data.data && data.data.entry ? data.data.entry : {};
-        if (resultBox) resultBox.style.display = 'block';
-        if (noEl) noEl.textContent = entry.inward_no || '—';
-        if (atEl) atEl.textContent = entry.inward_at || '—';
-        const shareBtn = document.getElementById('shareNewInwardBtn');
-        if (shareBtn && entry.id) {
-          const savedCustomer = inwardSelection.customer;
-          inwardEntryCache.push({
-            id: entry.id,
-            inward_no: entry.inward_no,
-            inward_at: entry.inward_at,
-            customer_code: entry.customer_code,
-            token: entry.token,
-            quality: entry.quality,
-            bale_numbers: entry.bale_numbers,
-            total_takha: entry.total_takha,
-            bales: (data.data && data.data.bales) || [],
-            mobile: savedCustomer ? savedCustomer.mobile : '',
-            party_name: savedCustomer ? savedCustomer.partyName : ''
-          });
-          shareBtn.onclick = () => window.shareInwardOnWhatsApp(entry.id);
-        }
-        alert(data.message || 'Inward entry save ho gayi!');
-        form.reset();
-        inwardSelection.customer = inwardSelection.code = inwardSelection.token = inwardSelection.type = inwardSelection.quality = null;
-        inwardSelection.takhaPerBale = 0;
-        updateTakhaSummary();
-        inwardCustomerCtrl.clear('Customer select karein...');
-        inwardCodeCtrl.clear('Pehle customer select karein');
-        tokenCtrl.clear('Pehle code select karein');
-        typeCtrl.clear('Pehle token select karein');
-        qualityCtrl.clear('Pehle type select karein');
-        if (baleRows) {
-          baleRows.innerHTML = `
-            <div class="bale-row">
-              <input type="text" inputmode="numeric" class="form-input-plain inward-bale-input" placeholder="Bale 1" maxlength="12">
-              <button type="button" class="btn-action-remove bale-remove" title="Remove">&times;</button>
-            </div>
-          `;
-          updateBaleCount();
-        }
-        loadInwardList();
-      } else {
-        if (errBox) { errBox.textContent = data.message || 'Inward save nahi ho paya.'; errBox.style.display = 'block'; }
-      }
-    } catch (err) {
-      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-}
 
 async function loadInwardCustomers() {
   const token = sessionStorage.getItem('packing_orbit_session');

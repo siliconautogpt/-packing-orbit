@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.82.1` (Ledger Table Customer Name)
+- **Current Version:** `v0.83.0` (Inward Field Amendments)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,22 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 09:28:45 IST] - v0.83.0
+- **Session:** Inward Amendments — Date Format + Customer Dropdown Fields.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Date & Time (IST) readonly field ab **`DDMMYYYY hh:mm:ss AM/PM`** (12-hour) format me (pehle `YYYY-MM-DD ... IST` tha). Inward No. `IN-DDMMYYYY-NNNN` waise hi.
+  - **Customer \*** label → **Customer Name \*** (dropdown registered customers se — waise hi).
+  - **Customer Code / Customer Token / Quality** ab text boxes se **inline dropdown lists** banaye — options sirf **usi Customer Name se assigned Created Ledgers** se aate hain.
+  - Server: `getISTInwardDateTime()` (duplicate purana helper hata diya), nayi API `GET /api/inward/ledger-options?customerId=`, GET ledgers me code/token/quality columns.
+  - DB: `ledgers.customer_code`, `customer_token`, `quality` columns (nullable) + ensureColumn migrations. Agar ye blank hain to dropdown me ledger_name fallback dikhta hai.
+  - Client: customer select karte hi 3 dropdowns clear+reload; submit par `fieldDropdownValue()` se values; success par sab clear.
+  - Stale duplicate `initInwardForm()` (purani dead implementation) hata diya.
+  - Verify: meta `01122026 09:29:22 AM` ✅, Inward No `IN-01122026-0001` ✅, customer 5 ke 8 ledgers options me ✅, customer 2/4 ke liye empty (sahi — unke paas ledger nahi), save with new format ✅, cleanup.
+  - Rule **Section 15.32** me amendment record.
+  - Cache-busted `style.css?v=147` / `app.js?v=147`; DB version `v0.83.0`.
+  - Bumped version to `v0.83.0`.
+
 ### [2026-12-01 08:53:13 IST] - v0.82.1
 - **Session:** Ledger Table — Registered Customer Name.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +359,7 @@ Packing Orbit/
   - API GET `/api/admin/ledgers` me `c.customer_name` bhi select kiya.
   - Table header **Customer** → **Customer Name**.
   - Verify: live ledger `NOORI` → customer `Rashid Seth` (9172800584) dikh gaya; served header OK, server 200.
-  - Cache-busted `style.css?v=146` / `app.js?v=146`; DB version `v0.82.1`.
+  - Cache-busted `style.css?v=147` / `app.js?v=147`; DB version `v0.83.0`.
   - Bumped version to `v0.82.1`.
 
 ### [2026-12-01 08:41:17 IST] - v0.82.0
@@ -2683,7 +2699,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.82.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.83.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3024,8 +3040,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
 - **DB requirements (exact):** `inward_at` (IST date+timestamp), `inward_no` (auto, `IN-DDMMYYYY-NNNN`, UNIQUE), `customer_id`, `customer_code`, `customer_token`, `quality`, `bale_numbers` (1–30 multi entry), `total_takha`, `total_bales`.
-- **UI fields:** Date & Time (readonly auto) · Inward No. (readonly auto) · Customer (inline field-dropdown from registered customers, Section 15.30) · Customer Code · Customer Token · Quality · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · Total Takha · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
-- DB: `inward_entries` + `inward_bales` (bale numbers alag rows me). `users` table untouched.
-- API: `GET /api/inward/meta`, `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
+- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, registered customers) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se; blank hone par ledger_name fallback) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · Total Takha · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
+- DB: `inward_entries` + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
+- API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
 - Customers abhi `customers` table se aate hain (mobile_number = username).
 - Ye card bhi origin-aware back (15.14) aur universal card format follow karta hai.
