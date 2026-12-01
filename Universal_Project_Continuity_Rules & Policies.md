@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.88.0` (Group-Wise Tables)
+- **Current Version:** `v0.88.1` (Takha Column Only Quality Tables)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 22:01:52 IST] - v0.88.1
+- **Session:** Per Bales Takha Column Sirf Quality Group Table Me.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: group-wise tables me **Per Bales Takha** column har table me aa raha tha.
+  - Fix: `buildGroupTables()` ab optional `headersForGroup`/`cellsForGroup` support karta hai; group name me `quality` ho to hi extra column, warna base columns.
+  - Ledger Create/Delete tables: non-Quality → Customer, Ledger Name, Under Group, Created; Quality (incl. PC/Cotton/Roto Quality) → + Per Bales Takha.
+  - Verify: served JS me conditional check present, JS syntax OK, server 200.
+  - Cache-busted `style.css?v=157` / `app.js?v=157`; DB version `v0.88.1`.
+  - Bumped version to `v0.88.1`.
+
 ### [2026-12-01 21:44:58 IST] - v0.88.0
 - **Session:** Group-Wise Tables (Ledger + Inward).
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +358,7 @@ Packing Orbit/
   - HTML containers: `ledgerGroupTables`, `ledgerDeleteGroupTables`, `inwardGroupTables`; purane combined table bodies hataye.
   - Verify: 3 containers served, renderer hooks present, 14 groups, customer group map OK, server 200.
   - Rule **Section 15.33** me update (group-wise mandatory).
-  - Cache-busted `style.css?v=156` / `app.js?v=156`; DB version `v0.88.0`.
+  - Cache-busted `style.css?v=157` / `app.js?v=157`; DB version `v0.88.1`.
   - Bumped version to `v0.88.0`.
 
 ### [2026-12-01 19:12:11 IST] - v0.87.2
@@ -2817,7 +2828,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.88.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.88.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3170,7 +3181,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Har card ki jitni bhi fields hain (aur aage jo bhi fields aayengi), usi card ke neeche ek table honi chahiye** — column order card ke fields ke according.
 - Table header me card ki fields + `Created (IST)` (jahan timestamp relevant ho).
 - Table body card load/database se populate hota hai; empty state me placeholder row dikhein.
-- **Group-wise mandatory (v0.88.0):** jis card ka record kisi **Default Group (Under)** se linked ho, uski table **ek combined table nahi** — har group ke liye alag table, heading = group name, columns = card fields. Generic renderer `buildGroupTables(container, groups, rows, groupOf, headers, cellValues)` use karein. Ledger Create/Delete → `under_group`; Inward → customer ka `under_group`.
+- **Group-wise mandatory (v0.88.0):** jis card ka record kisi **Default Group (Under)** se linked ho, uski table **ek combined table nahi** — har group ke liye alag table, heading = group name, columns = card fields. Generic renderer `buildGroupTables(container, groups, rows, groupOf, headers, cellValues, headersForGroup, cellsForGroup)` use karein. **Per Bales Takha column sirf un group tables me jinka group name `quality` se match ho (Quality, PC Quality, Cotton Quality, Roto Quality) — doosri tables me ye column nahi.** Ledger Create/Delete → `under_group`; Inward → customer ka `under_group`.
 - Password/PIN jaisi sensitive fields dikhaane ho to **mask** karke dikhaayein (e.g. `••••••`) — raw password kabhi na dikhaayein. PIN admin-visible hai, password mask.
 - Kisi bhi card me naya field add karein to uski column table me bhi add karein — aur API se value bhi bhejein.
 - Current coverage:

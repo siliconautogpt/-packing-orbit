@@ -845,7 +845,7 @@ async function fetchDefaultGroups() {
   );
 }
 
-function buildGroupTables(container, groups, rows, groupOf, headers, cellValues) {
+function buildGroupTables(container, groups, rows, groupOf, headers, cellValues, headersForGroup, cellsForGroup) {
   if (!container) return;
   if (!groups.length) {
     container.innerHTML = '<p class="info-page-sub">Koi Default Group nahi — pehle Create Group karein.</p>';
@@ -854,6 +854,9 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues)
   container.innerHTML = '';
   groups.forEach((g) => {
     const name = String(g.group_name || '');
+    const isQualityGroup = name.toLowerCase().includes('quality');
+    const groupHeaders = typeof headersForGroup === 'function' ? headersForGroup(isQualityGroup, headers) : headers;
+    const groupCells = typeof cellsForGroup === 'function' ? cellsForGroup(isQualityGroup, cellValues) : cellValues;
     const matching = rows.filter((r) => String(groupOf(r)) === name);
     const block = document.createElement('div');
     block.className = 'group-table-block';
@@ -868,7 +871,7 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues)
     table.className = 'data-table';
     const thead = document.createElement('thead');
     const htr = document.createElement('tr');
-    headers.forEach((h) => {
+    groupHeaders.forEach((h) => {
       const th = document.createElement('th');
       th.textContent = h;
       htr.appendChild(th);
@@ -880,7 +883,7 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues)
     if (!matching.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = headers.length;
+      td.colSpan = groupHeaders.length;
       td.style.textAlign = 'center';
       td.style.color = '#9ca3af';
       td.textContent = 'Is group ke under abhi koi record nahi.';
@@ -889,7 +892,7 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues)
     } else {
       matching.forEach((r) => {
         const tr = document.createElement('tr');
-        cellValues(r).forEach((v) => {
+        groupCells(r).forEach((v) => {
           const td = document.createElement('td');
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
@@ -922,13 +925,19 @@ async function loadCreatedLedgers() {
       String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })) : [];
     const rows = ledgersData.success ? (ledgersData.data || []) : [];
 
-    const headers = ['Customer Name', 'Ledger Name', 'Under Group', 'Per Bales Takha', 'Created (IST)'];
-    const cells = (l) => [
+    const baseHeaders = ['Customer Name', 'Ledger Name', 'Under Group', 'Created (IST)'];
+    const baseCells = (l) => [l.customer_name || '—', l.ledger_name || '', l.under_group || '—', l.created_at || '—'];
+    const qHeaders = ['Customer Name', 'Ledger Name', 'Under Group', 'Per Bales Takha', 'Created (IST)'];
+    const qCells = (l) => [
       l.customer_name || '—', l.ledger_name || '', l.under_group || '—',
       l.per_bales_takha != null && l.per_bales_takha !== '' ? l.per_bales_takha : '—',
       l.created_at || '—'
     ];
-    containers.forEach((c) => buildGroupTables(c, groups, rows, (l) => l.under_group, headers, cells));
+    containers.forEach((c) => buildGroupTables(c, groups, rows, (l) => l.under_group,
+      baseHeaders, baseCells,
+      (isQuality, hdrs) => (isQuality ? qHeaders : hdrs),
+      (isQuality, cells) => (isQuality ? qCells : cells)
+    ));
   } catch (err) {
     console.error('Error loading grouped ledgers:', err);
   }
