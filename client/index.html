@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=150">
+  <link rel="stylesheet" href="style.css?v=151">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -390,6 +390,17 @@
               <button type="submit" class="btn-primary btn-action-remove">Delete</button>
             </div>
           </form>
+
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Created (IST)</th></tr>
+              </thead>
+              <tbody id="ledgerDeleteTableBody">
+                <tr><td colspan="4" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -472,6 +483,20 @@
               <button type="submit" class="btn-primary">Save Inward</button>
             </div>
           </form>
+
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th><th>Inward No.</th><th>Customer Name</th><th>Customer Code</th>
+                  <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th>
+                </tr>
+              </thead>
+              <tbody id="inwardListBody">
+                <tr><td colspan="9" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -606,10 +631,10 @@
             <div class="table-responsive" style="margin-top: 1rem;">
               <table class="data-table">
                 <thead>
-                  <tr><th>Customer Name</th><th>Mobile (Username)</th><th>Under Group</th><th>PIN (Admin View)</th><th>Action</th></tr>
+                  <tr><th>Customer Name</th><th>Mobile (Username)</th><th>Under Group</th><th>Password</th><th>PIN (Admin View)</th><th>Action</th></tr>
                 </thead>
                 <tbody id="registeredCustomersBody">
-                  <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Loading customers...</td></tr>
+                  <tr><td colspan="6" style="text-align:center; color:#9ca3af;">Loading customers...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -681,6 +706,17 @@
                 <button type="submit" class="btn-primary btn-action-remove">Delete</button>
               </div>
             </form>
+
+            <div class="table-responsive" style="margin-top: 1rem;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Group Name</th><th>Created (IST)</th></tr>
+                </thead>
+                <tbody id="deleteGroupsTableBody">
+                  <tr><td colspan="2" style="text-align:center; color:#9ca3af;">Loading groups...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </div>
@@ -865,6 +901,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=150"></script>
+  <script src="app.js?v=151"></script>
 </body>
 </html>

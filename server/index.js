@@ -1009,7 +1009,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT i.*, c.mobile_number
+      SELECT i.*, c.customer_name, c.mobile_number,
+             (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b WHERE b.inward_id = i.id) AS bale_numbers
       FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
       ORDER BY i.id DESC LIMIT 200
     `).all();

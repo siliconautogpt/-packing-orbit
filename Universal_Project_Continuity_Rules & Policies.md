@@ -113,8 +113,8 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.85.0` (Inward Dropdowns By Ledger Group)
-- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
+- **Current Version:** `v0.86.0` (Table Below Every Card — Mandatory)
+- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -335,6 +335,23 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 12:22:08 IST] - v0.86.0
+- **Session:** Mandatory — Har Card Ke Neeche Fields Ki Table.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne rule diya: **har card ki jitni bhi fields hain (aur rahengi), unke according card ke neeche table honi chahiye** — poore project ke liye mandatory.
+  - Missing tables add kiye:
+    - Delete Group card → Groups table (Group Name, Created IST)
+    - Ledger → Delete card → Ledgers table (Customer Name, Ledger Name, Under Group, Created)
+    - Inward card → Inward entries table (Date/Time, Inward No, Customer Name, Code, Token, Quality, Total Takha, Total Bales, Bale Numbers)
+  - Existing tables: Create Group, Customer Registration (ab Password column bhi), Employees Registration, New Ledger — sab fields ke according.
+  - `GET /api/inward/list` me `customer_name` + `bale_numbers` (group_concat) add kiye.
+  - `loadGroupsList()` dono group tables, `loadCreatedLedgers()` dono ledger tables populate karti hain.
+  - Verify: 7 table bodies served, inward API keys complete, server 200.
+  - Rule **Section 15.33 (MANDATORY)** me record — future cards ke liye bhi.
+  - Cache-busted `style.css?v=151` / `app.js?v=151`; DB version `v0.86.0`.
+  - Bumped version to `v0.86.0`.
+
 ### [2026-12-01 11:10:15 IST] - v0.85.0
 - **Session:** Inward Dropdowns — Filter by Ledger's Under Group.
 - **Agent:** OpenCode AI Assistant
@@ -348,7 +365,7 @@ Packing Orbit/
   - New Ledger se unused Code/Token/Quality text fields hata diye (source ab Group hai).
   - Verify (customer Rajkamal): Code `[NM]`, Token `[Rajkamal Plus]`, Quality `[66 x 52, 60 x 50]`; Customer Name list `[Rajkamal, Rashid Seth]` ✅.
   - Rule **Section 15.32** me amendment record.
-  - Cache-busted `style.css?v=150` / `app.js?v=150`; DB version `v0.85.0`.
+  - Cache-busted `style.css?v=151` / `app.js?v=151`; DB version `v0.86.0`.
   - Bumped version to `v0.85.0`.
 
 ### [2026-12-01 10:45:37 IST] - v0.84.0
@@ -2738,7 +2755,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.85.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.86.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3084,3 +3101,19 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
 - Customers abhi `customers` table se aate hain (mobile_number = username).
 - Ye card bhi origin-aware back (15.14) aur universal card format follow karta hai.
+
+### 15.33 MANDATORY — Field Table Below Every Card (v0.86.0)
+> **Poore project ke liye hamesha ke liye rule.** Koi bhi naya card banana ho to ye rule ignore nahi karna.
+- **Har card ki jitni bhi fields hain (aur aage jo bhi fields aayengi), usi card ke neeche ek table honi chahiye** — column order card ke fields ke according.
+- Table header me card ki fields + `Created (IST)` (jahan timestamp relevant ho).
+- Table body ```<tbody id="...">``` ko card load/database se populate karna hota hai; empty state me placeholder row dikhein.
+- Password/PIN jaisi sensitive fields dikhaane ho to **mask** karke dikhaayein (e.g. `••••••`) — raw password kabhi na dikhaayein. PIN admin-visible hai, password mask.
+- Kisi bhi card me naya field add karein to uski column table me bhi add karein — aur API se value bhi bhejein.
+- Current coverage:
+  1. Create Group → Group Name, Created
+  2. Customer Registration → Name, Mobile, Under, Password(mask), PIN, Action
+  3. Employees Registration → Mobile, Under, PIN
+  4. Delete Group → Group Name, Created
+  5. New Ledger → Customer, Ledger Name, Under, Created
+  6. Ledger Delete → Customer, Ledger Name, Under, Created
+  7. Inward → Date/Time, Inward No, Customer Name, Code, Token, Quality, Total Takha, Total Bales, Bale Numbers

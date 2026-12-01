@@ -156,8 +156,8 @@ function switchTab(tab) {
     loadNewLedgerCustomerOptions();
     loadCreatedLedgers();
   }
-  if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
-  if (tab === 'inward') loadInwardMeta();
+  if (tab === 'ledgerDelete') { loadDeleteLedgerOptions(); loadCreatedLedgers(); }
+  if (tab === 'inward') { loadInwardMeta(); loadInwardList(); }
 
   installCardBackButtons();
 
@@ -526,7 +526,8 @@ function closeAdminControlPanel() {
 async function loadGroupsList() {
   const token = sessionStorage.getItem('packing_orbit_session');
   const tbody = document.getElementById('groupsTableBody');
-  if (!token || !tbody) return;
+  const deleteTbody = document.getElementById('deleteGroupsTableBody');
+  if (!token || (!tbody && !deleteTbody)) return;
 
   try {
     const res = await fetch('/api/admin/groups', {
@@ -536,21 +537,11 @@ async function loadGroupsList() {
     if (!result.success) return;
 
     const groups = result.data || [];
-    if (!groups.length) {
-      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = '';
-    groups.forEach((g) => {
-      const tr = document.createElement('tr');
-      const td1 = document.createElement('td');
-      td1.innerHTML = `<strong>${escapeHtml(g.group_name)}</strong>`;
-      const td2 = document.createElement('td');
-      td2.textContent = String(g.created_at || '—');
-      tr.appendChild(td1);
-      tr.appendChild(td2);
-      tbody.appendChild(tr);
-    });
+    const targets = [tbody, deleteTbody].filter(Boolean);
+    const rowsHtml = !groups.length
+      ? '<tr><td colspan="2" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>'
+      : groups.map((g) => '<tr><td><strong>' + escapeHtml(g.group_name) + '</strong></td><td>' + escapeHtml(String(g.created_at || '—')) + '</td></tr>').join('');
+    targets.forEach((el) => { el.innerHTML = rowsHtml; });
   } catch (err) {
     console.error('Error loading groups:', err);
   }
@@ -625,7 +616,7 @@ async function loadRegisteredCustomers() {
 
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#9ca3af;">Abhi koi customer register nahi hua.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
@@ -637,6 +628,8 @@ async function loadRegisteredCustomers() {
       td1.textContent = c.mobile_number;
       const td2 = document.createElement('td');
       td2.textContent = c.under_group || '—';
+      const tdPw = document.createElement('td');
+      tdPw.textContent = '••••••';
       const td3 = document.createElement('td');
       const strong = document.createElement('strong');
       strong.textContent = c.pin;
@@ -644,6 +637,7 @@ async function loadRegisteredCustomers() {
       tr.appendChild(td0);
       tr.appendChild(td1);
       tr.appendChild(td2);
+      tr.appendChild(tdPw);
       tr.appendChild(td3);
       const td4 = document.createElement('td');
       const editBtn = document.createElement('button');
@@ -816,8 +810,11 @@ async function loadNewLedgerCustomerOptions() {
 }
 
 async function loadCreatedLedgers() {
-  const tbody = document.getElementById('createdLedgersBody');
-  if (!tbody) return;
+  const targets = [
+    document.getElementById('createdLedgersBody'),
+    document.getElementById('ledgerDeleteTableBody')
+  ].filter(Boolean);
+  if (!targets.length) return;
 
   try {
     const res = await fetch('/api/admin/ledgers', {
@@ -827,37 +824,17 @@ async function loadCreatedLedgers() {
     if (!data.success) return;
 
     const rows = data.data || [];
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana. Upar Customer select karke Ledger Name daal aur Save karein.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = '';
-    rows.forEach((l) => {
-      const tr = document.createElement('tr');
-      const td0 = document.createElement('td');
-      const custStrong = document.createElement('strong');
-      custStrong.textContent = l.customer_name || '—';
-      td0.appendChild(custStrong);
-      if (l.mobile_number) {
-        const mobileSmall = document.createElement('small');
-        mobileSmall.style.color = '#9ca3af';
-        mobileSmall.textContent = ' (' + l.mobile_number + ')';
-        td0.appendChild(mobileSmall);
-      }
-      const td1 = document.createElement('td');
-      const strong = document.createElement('strong');
-      strong.textContent = l.ledger_name;
-      td1.appendChild(strong);
-      const td2 = document.createElement('td');
-      td2.textContent = l.under_group || '—';
-      const td3 = document.createElement('td');
-      td3.textContent = String(l.created_at || '—');
-      tr.appendChild(td0);
-      tr.appendChild(td1);
-      tr.appendChild(td2);
-      tr.appendChild(td3);
-      tbody.appendChild(tr);
-    });
+    const html = !rows.length
+      ? '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana.</td></tr>'
+      : rows.map((l) => {
+          const cust = l.customer_name || '—';
+          const mob = l.mobile_number ? ' <small style="color:#9ca3af;">(' + l.mobile_number + ')</small>' : '';
+          return '<tr><td><strong>' + escapeHtml(cust) + '</strong>' + mob + '</td>' +
+            '<td><strong>' + escapeHtml(l.ledger_name || '') + '</strong></td>' +
+            '<td>' + escapeHtml(l.under_group || '—') + '</td>' +
+            '<td>' + escapeHtml(String(l.created_at || '—')) + '</td></tr>';
+        }).join('');
+    targets.forEach((el) => { el.innerHTML = html; });
   } catch (err) {
     console.error('Error loading ledgers:', err);
   }
@@ -1064,6 +1041,41 @@ async function loadInwardLedgerOptions(customerId) {
   }
 }
 
+async function loadInwardList() {
+  const tbody = document.getElementById('inwardListBody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/inward/list', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+
+    const rows = data.data || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach((e) => {
+      const tr = document.createElement('tr');
+      const vals = [
+        e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
+        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '—'
+      ];
+      vals.forEach((v) => {
+        const td = document.createElement('td');
+        td.textContent = String(v == null || v === '' ? '—' : v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Error loading inward list:', err);
+  }
+}
+
 function initInwardForm() {
   const form = document.getElementById('inwardForm');
   if (!form) return;
@@ -1127,6 +1139,7 @@ function initInwardForm() {
           resultBox.style.display = 'block';
         }
         loadInwardMeta();
+        loadInwardList();
       } else if (errBox) {
         errBox.textContent = data.message || 'Inward save nahi ho paya.';
         errBox.style.display = 'block';
