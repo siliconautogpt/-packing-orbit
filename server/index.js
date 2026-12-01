@@ -784,7 +784,7 @@ const server = http.createServer(async (req, res) => {
       const rows = db.prepare(`
         SELECT l.id, l.ledger_name, l.created_at,
                g.id AS group_id, g.group_name AS under_group,
-               c.id AS customer_id, c.mobile_number
+               c.id AS customer_id, c.customer_name, c.mobile_number
         FROM ledgers l
         LEFT JOIN groups g ON g.id = l.under_group_id
         LEFT JOIN customers c ON c.id = l.customer_id

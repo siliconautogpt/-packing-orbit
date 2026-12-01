@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.82.0` (Customer Edit / Alter)
+- **Current Version:** `v0.82.1` (Ledger Table Customer Name)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). **Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi). 15.29 override ho gaya.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 08:53:13 IST] - v0.82.1
+- **Session:** Ledger Table — Registered Customer Name.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Ledger → Create ki table me Customer column ab **Registered Customer ka naam** dikhata hai (mobile number chhote gray text me saath).
+  - API GET `/api/admin/ledgers` me `c.customer_name` bhi select kiya.
+  - Table header **Customer** → **Customer Name**.
+  - Verify: live ledger `NOORI` → customer `Rashid Seth` (9172800584) dikh gaya; served header OK, server 200.
+  - Cache-busted `style.css?v=146` / `app.js?v=146`; DB version `v0.82.1`.
+  - Bumped version to `v0.82.1`.
+
 ### [2026-12-01 08:41:17 IST] - v0.82.0
 - **Session:** Customer Edit / Alter.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +356,7 @@ Packing Orbit/
   - Client: `openEditCustomer()`, `loadEditCustomerGroups()`, `initCustomerEdit()`.
   - Verify: update without password → password unchanged (`oldpass`) ✅; with password → updated ✅; duplicate mobile → friendly 400 ✅; test cleanup, 3 real customers safe.
   - Rule **Section 15.25** me amendment record.
-  - Cache-busted `style.css?v=145` / `app.js?v=145`; DB version `v0.82.0`.
+  - Cache-busted `style.css?v=146` / `app.js?v=146`; DB version `v0.82.1`.
   - Bumped version to `v0.82.0`.
 
 ### [2026-12-01 08:19:39 IST] - v0.81.0
@@ -2672,7 +2683,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.82.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.82.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -2950,9 +2961,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Ledger Name** — text box, required.
   3. **Under \*** — inline field-dropdown of all default groups, **A→Z sorted**.
   4. Buttons: **Cancel / Back** aur **Save**.
-- Neeche **Created Ledger's table list**: **Customer** · Ledger Name · Under Group · Created (IST).
+- Neeche **Created Ledger's table list**: **Customer Name** (mobile chhote gray text me saath) · Ledger Name · Under Group · Created (IST).
 - DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `customer_id → customers(id)` (v0.80.1), `created_at`. **users table untouched** (Section 15.17).
-- API: `GET /api/admin/ledgers` (list, customer mobile ke saath), `POST /api/admin/ledgers` `{ customerId, ledgerName, underGroupId }`. Invalid customer/group par friendly 400.
+- API: `GET /api/admin/ledgers` (list, customer **name** + mobile ke saath), `POST /api/admin/ledgers` `{ customerId, ledgerName, underGroupId }`. Invalid customer/group par friendly 400.
 - Back button origin-aware (Section 15.14). Koi naya field khud se add NA karein.
 
 ### 15.28 MANDATORY — Delete (Only By Admin) Card (v0.76.0)

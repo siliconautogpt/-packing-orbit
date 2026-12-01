@@ -835,7 +835,15 @@ async function loadCreatedLedgers() {
     rows.forEach((l) => {
       const tr = document.createElement('tr');
       const td0 = document.createElement('td');
-      td0.textContent = l.mobile_number || '—';
+      const custStrong = document.createElement('strong');
+      custStrong.textContent = l.customer_name || '—';
+      td0.appendChild(custStrong);
+      if (l.mobile_number) {
+        const mobileSmall = document.createElement('small');
+        mobileSmall.style.color = '#9ca3af';
+        mobileSmall.textContent = ' (' + l.mobile_number + ')';
+        td0.appendChild(mobileSmall);
+      }
       const td1 = document.createElement('td');
       const strong = document.createElement('strong');
       strong.textContent = l.ledger_name;
