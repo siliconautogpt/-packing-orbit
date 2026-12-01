@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=152">
+  <link rel="stylesheet" href="style.css?v=153">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -333,6 +333,11 @@
               </div>
             </div>
 
+            <div class="form-group" id="perBalesTakhaGroup" style="display: none;">
+              <label for="perBalesTakha" class="form-label">Per Bales Takha *</label>
+              <input type="number" id="perBalesTakha" class="form-input-plain" min="0" placeholder="e.g. 9">
+            </div>
+
             <div class="login-error-msg" id="newLedgerErrorMsg"></div>
 
             <div class="modal-btn-row">
@@ -344,7 +349,7 @@
           <div class="table-responsive" style="margin-top: 1rem;">
             <table class="data-table">
               <thead>
-                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Created (IST)</th></tr>
+                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Per Bales Takha</th><th>Created (IST)</th></tr>
               </thead>
               <tbody id="createdLedgersBody">
                 <tr><td colspan="3" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
@@ -394,10 +399,10 @@
           <div class="table-responsive" style="margin-top: 1rem;">
             <table class="data-table">
               <thead>
-                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Created (IST)</th></tr>
+                <tr><th>Customer Name</th><th>Ledger Name</th><th>Under Group</th><th>Per Bales Takha</th><th>Created (IST)</th></tr>
               </thead>
               <tbody id="ledgerDeleteTableBody">
-                <tr><td colspan="4" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
+                <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Loading ledgers...</td></tr>
               </tbody>
             </table>
           </div>
@@ -901,6 +906,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=152"></script>
+  <script src="app.js?v=153"></script>
 </body>
 </html>

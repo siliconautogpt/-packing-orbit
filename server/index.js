@@ -783,7 +783,7 @@ const server = http.createServer(async (req, res) => {
         SELECT l.id, l.ledger_name, l.created_at,
                g.id AS group_id, g.group_name AS under_group,
                c.id AS customer_id, c.customer_name, c.mobile_number,
-               l.customer_code, l.customer_token, l.quality
+               l.customer_code, l.customer_token, l.quality, l.per_bales_takha
         FROM ledgers l
         LEFT JOIN groups g ON g.id = l.under_group_id
         LEFT JOIN customers c ON c.id = l.customer_id
@@ -826,11 +826,21 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      const perBalesTakha = parseInt(body.perBalesTakha, 10);
+
+      if (String(group.group_name || '').toLowerCase() === 'quality' &&
+          (!Number.isFinite(perBalesTakha) || perBalesTakha < 0)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Quality group ke liye Per Bales Takha zaroori hai.' }));
+        return;
+      }
+
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
       const result = db.prepare(`
-        INSERT INTO ledgers (ledger_name, under_group_id, customer_id, customer_code, customer_token, quality, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).run(name, underGroupId, customerId, customerCode || null, customerToken || null, quality || null, createdAt);
+        INSERT INTO ledgers (ledger_name, under_group_id, customer_id, per_bales_takha, created_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(name, underGroupId, customerId,
+        Number.isFinite(perBalesTakha) ? perBalesTakha : null, createdAt);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({

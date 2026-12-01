@@ -774,6 +774,21 @@ function initDeleteGroup() {
 }
 
 // ===== NEW LEDGER (Ledger → Create) =====
+function syncPerBalesTakhaVisibility(groupLabel) {
+  const wrap = document.getElementById('perBalesTakhaGroup');
+  if (!wrap) return;
+  const state = fieldDropdownState['newLedger'];
+  let label = String(groupLabel || '');
+  if (!label && state && state.value) {
+    const sel = state.options.find((o) => String(o.value) === String(state.value));
+    label = sel ? String(sel.label || '') : '';
+  }
+  const isQuality = label.toLowerCase() === 'quality';
+  wrap.style.display = isQuality ? '' : 'none';
+  const input = document.getElementById('perBalesTakha');
+  if (!isQuality && input) input.value = '';
+}
+
 async function loadNewLedgerUnderOptions() {
   try {
     const res = await fetch('/api/admin/groups', {
@@ -785,7 +800,10 @@ async function loadNewLedgerUnderOptions() {
     const groups = [...(data.data || [])].sort((a, b) =>
       String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })
     );
-    setFieldDropdown('newLedger', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '');
+    setFieldDropdown('newLedger', groups.map((g) => ({ value: String(g.id), label: g.group_name })), '', (chosen) => {
+      syncPerBalesTakhaVisibility(chosen.label);
+    });
+    syncPerBalesTakhaVisibility();
   } catch (err) {
     console.error('Error loading Ledger Under options:', err);
   }
@@ -825,13 +843,14 @@ async function loadCreatedLedgers() {
 
     const rows = data.data || [];
     const html = !rows.length
-      ? '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana.</td></tr>'
+      ? '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Abhi koi Ledger nahi bana.</td></tr>'
       : rows.map((l) => {
           const cust = l.customer_name || '—';
           const mob = l.mobile_number ? ' <small style="color:#9ca3af;">(' + l.mobile_number + ')</small>' : '';
           return '<tr><td><strong>' + escapeHtml(cust) + '</strong>' + mob + '</td>' +
             '<td><strong>' + escapeHtml(l.ledger_name || '') + '</strong></td>' +
             '<td>' + escapeHtml(l.under_group || '—') + '</td>' +
+            '<td>' + (l.per_bales_takha != null && l.per_bales_takha !== '' ? escapeHtml(String(l.per_bales_takha)) : '—') + '</td>' +
             '<td>' + escapeHtml(String(l.created_at || '—')) + '</td></tr>';
         }).join('');
     targets.forEach((el) => { el.innerHTML = html; });
@@ -852,6 +871,9 @@ function initNewLedgerForm() {
     const customerId = fieldDropdownValue('newLedgerCustomer');
     const name = document.getElementById('newLedgerName').value.trim();
     const underGroupId = fieldDropdownValue('newLedger');
+    const showTakha = document.getElementById('perBalesTakhaGroup')
+      && document.getElementById('perBalesTakhaGroup').style.display !== 'none';
+    const perBalesTakha = document.getElementById('perBalesTakha').value.trim();
     const errBox = document.getElementById('newLedgerErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
@@ -867,6 +889,10 @@ function initNewLedgerForm() {
       if (errBox) { errBox.textContent = 'Kripya Under Group select karein.'; errBox.style.display = 'block'; }
       return;
     }
+    if (showTakha && (perBalesTakha === '' || Number(perBalesTakha) < 0)) {
+      if (errBox) { errBox.textContent = 'Quality group ke liye Per Bales Takha zaroori hai.'; errBox.style.display = 'block'; }
+      return;
+    }
 
     try {
       const res = await fetch('/api/admin/ledgers', {
@@ -875,13 +901,14 @@ function initNewLedgerForm() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
         },
-        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId) })
+        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId), perBalesTakha: showTakha ? Number(perBalesTakha) : null })
       });
       const data = await res.json();
       if (data.success) {
         form.reset();
         clearFieldDropdown('newLedgerCustomer', 'Select Customer...');
         clearFieldDropdown('newLedger', 'Select Group...');
+        syncPerBalesTakhaVisibility();
         alert(data.message || 'Ledger create ho gaya.');
         loadCreatedLedgers();
       } else if (errBox) {

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.86.1` (Inward Table Column Fix)
+- **Current Version:** `v0.87.0` (Quality → Per Bales Takha)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 18:54:10 IST] - v0.87.0
+- **Session:** Quality Group → Per Bales Takha Field.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - New Ledger card me conditional field add kiya: jab **Under** me **"Quality"** (exact) select hota hai, turant **"Per Bales Takha \*"** number input dikhta hai. Doosre group me hidden + value clear.
+  - `syncPerBalesTakhaVisibility()` select handler se call hota hai; submit par required validation (client + server dono taraf).
+  - DB: `ledgers.per_bales_takha` (nullable) + ensureColumn migration.
+  - Server POST: Quality group ke liye takha required (400 warna); GET me value.
+  - Table columns (Section 15.33): New Ledger aur Ledger Delete dono tables me **Per Bales Takha** column add.
+  - Verify: Quality ledger with takha 9 → SUCCESS; bina takha → 400; cleanup, served hooks + 2 table headers, server 200.
+  - Rule **Section 15.27** me amendment record.
+  - Cache-busted `style.css?v=153` / `app.js?v=153`; DB version `v0.87.0`.
+  - Bumped version to `v0.87.0`.
+
 ### [2026-12-01 12:45:00 IST] - v0.86.1
 - **Session:** Inward Table — Duplicate Stale Renderer Fix + Customer Name Stored.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +358,7 @@ Packing Orbit/
   - **Customer Name ko `inward_entries` me explicitly store** kiya (naya `customer_name` column + ensureColumn migration); dono purani records backfill (`Rajkamal`).
   - API GET list se duplicate customer_name select hata diya.
   - Verify (exact header order): `Date/Time | Inward No | Rajkamal | NM | Rajkamal Plus | 66 x 52 | 9 | 1 | 202` ✅ — ab koi shift nahi.
-  - Cache-busted `style.css?v=152` / `app.js?v=152`; DB version `v0.86.1`.
+  - Cache-busted `style.css?v=153` / `app.js?v=153`; DB version `v0.87.0`.
   - Bumped version to `v0.86.1`.
 
 ### [2026-12-01 12:22:08 IST] - v0.86.0
@@ -2767,7 +2781,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.86.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.87.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3018,7 +3032,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   1. **Customer Name \*** — text box, required — **sabse pehli field** (v0.81.0 amendment).
   2. **Mobile Number (Customer username)** — 10-digit, unique.
   3. **Under** — inline field-dropdown (Section 15.30), A→Z sorted groups list.
-  5. **Password** — required.
+  5. **Per Bales Takha \*** — conditional: sirf tab dikh jab **Under = "Quality"** (exact); client + server validation required.
+  6. **Password** — required.
   5. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.
 - **Edit / Alter (v0.82.0):** list me har row par **Edit** button → modal (Customer Name, Mobile, Under inline dropdown, Password blank = unchanged). PIN same rehta hai. API: `POST /api/admin/customers/update` `{ customerId, customerName, mobileNumber, underGroupId, password? }` — duplicate mobile / invalid group par friendly 400.
@@ -3045,7 +3060,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   2. **Ledger Name** — text box, required.
   3. **Under \*** — inline field-dropdown of all default groups, **A→Z sorted**.
   4. Buttons: **Cancel / Back** aur **Save**.
-- Neeche **Created Ledger's table list**: **Customer Name** (mobile chhote gray text me saath) · Ledger Name · Under Group · Created (IST).
+- Neeche **Created Ledger's table list**: **Customer Name** (mobile chhote gray text me saath) · Ledger Name · Under Group · **Per Bales Takha** · Created (IST).
 - DB: nayi `ledgers` table — `ledger_name`, `under_group_id → groups(id)`, `customer_id → customers(id)` (v0.80.1), `created_at`. **users table untouched** (Section 15.17).
 - API: `GET /api/admin/ledgers` (list, customer **name** + mobile ke saath), `POST /api/admin/ledgers` `{ customerId, ledgerName, underGroupId }`. Invalid customer/group par friendly 400.
 - Back button origin-aware (Section 15.14). Koi naya field khud se add NA karein.

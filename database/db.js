@@ -123,6 +123,7 @@ db.exec(`
     customer_code TEXT DEFAULT NULL,
     customer_token TEXT DEFAULT NULL,
     quality TEXT DEFAULT NULL,
+    per_bales_takha INTEGER DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(under_group_id) REFERENCES groups(id),
     FOREIGN KEY(customer_id) REFERENCES customers(id)
@@ -180,6 +181,7 @@ ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
 ensureColumn('customers', 'customer_name', 'TEXT DEFAULT NULL');
 ensureColumn('inward_entries', 'customer_name', 'TEXT DEFAULT NULL');
+ensureColumn('ledgers', 'per_bales_takha', 'INTEGER DEFAULT NULL');
 ensureColumn('ledgers', 'customer_code', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'customer_token', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'quality', 'TEXT DEFAULT NULL');
