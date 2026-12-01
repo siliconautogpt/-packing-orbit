@@ -875,6 +875,9 @@ function initNewLedgerForm() {
     const customerId = fieldDropdownValue('newLedgerCustomer');
     const name = document.getElementById('newLedgerName').value.trim();
     const underGroupId = fieldDropdownValue('newLedger');
+    const customerCode = document.getElementById('newLedgerCode').value.trim();
+    const customerToken = document.getElementById('newLedgerToken').value.trim();
+    const quality = document.getElementById('newLedgerQuality').value.trim();
     const errBox = document.getElementById('newLedgerErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
@@ -898,7 +901,7 @@ function initNewLedgerForm() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
         },
-        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId) })
+        body: JSON.stringify({ customerId: Number(customerId), ledgerName: name, underGroupId: Number(underGroupId), customerCode, customerToken, quality })
       });
       const data = await res.json();
       if (data.success) {
@@ -1050,14 +1053,14 @@ async function loadInwardLedgerOptions(customerId) {
     if (!data.success) return;
 
     const rows = data.data || [];
-    const unique = (key, fallback) => [...new Set(
-      rows.map((r) => String(r[key] || r[fallback] || '').trim()).filter(Boolean)
+    const unique = (key) => [...new Set(
+      rows.map((r) => String(r[key] || '').trim()).filter(Boolean)
     )];
     const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
 
-    setFieldDropdown('inwardCode', toOpts(unique('customer_code', 'ledger_name')), '');
-    setFieldDropdown('inwardToken', toOpts(unique('customer_token', 'ledger_name')), '');
-    setFieldDropdown('inwardQuality', toOpts(unique('quality', 'ledger_name')), '');
+    setFieldDropdown('inwardCode', toOpts(unique('customer_code')), '');
+    setFieldDropdown('inwardToken', toOpts(unique('customer_token')), '');
+    setFieldDropdown('inwardQuality', toOpts(unique('quality')), '');
   } catch (err) {
     console.error('Error loading inward ledger options:', err);
   }

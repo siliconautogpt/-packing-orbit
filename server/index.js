@@ -799,6 +799,9 @@ const server = http.createServer(async (req, res) => {
       const name = String(body.ledgerName || '').trim().replace(/\s+/g, ' ');
       const underGroupId = parseInt(body.underGroupId, 10);
       const customerId = parseInt(body.customerId, 10);
+      const customerCode = String(body.customerCode || '').trim();
+      const customerToken = String(body.customerToken || '').trim();
+      const quality = String(body.quality || '').trim();
 
       if (!customerId) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -825,8 +828,9 @@ const server = http.createServer(async (req, res) => {
 
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
       const result = db.prepare(`
-        INSERT INTO ledgers (ledger_name, under_group_id, customer_id, created_at) VALUES (?, ?, ?, ?)
-      `).run(name, underGroupId, customerId, createdAt);
+        INSERT INTO ledgers (ledger_name, under_group_id, customer_id, customer_code, customer_token, quality, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(name, underGroupId, customerId, customerCode || null, customerToken || null, quality || null, createdAt);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
