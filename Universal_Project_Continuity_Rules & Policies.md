@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.87.0` (Quality → Per Bales Takha)
+- **Current Version:** `v0.87.1` (Quality Field Toggle Reliable)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-01 19:03:02 IST] - v0.87.1
+- **Session:** Quality → Per Bales Takha Field — Reliable Toggle.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Field dynamically open nahi ho raha tha — handler registration par depend tha.
+  - Fix: field dropdown ke option-click handler me **unconditional** `syncPerBalesTakhaVisibility(chosen.label)` call add kiya (key `newLedger` ke liye).
+  - Extra safety: global document click par bhi conditional field sync — ab kisi bhi click ke baad state ke according field dikhega/chhupega.
+  - Verify: served JS + Android bundle me dono guarantees present, group label exact `Quality` confirmed, server 200.
+  - Cache-busted `style.css?v=154` / `app.js?v=154`; DB version `v0.87.1`.
+  - Bumped version to `v0.87.1`.
+
 ### [2026-12-01 18:54:10 IST] - v0.87.0
 - **Session:** Quality Group → Per Bales Takha Field.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +357,7 @@ Packing Orbit/
   - Table columns (Section 15.33): New Ledger aur Ledger Delete dono tables me **Per Bales Takha** column add.
   - Verify: Quality ledger with takha 9 → SUCCESS; bina takha → 400; cleanup, served hooks + 2 table headers, server 200.
   - Rule **Section 15.27** me amendment record.
-  - Cache-busted `style.css?v=153` / `app.js?v=153`; DB version `v0.87.0`.
+  - Cache-busted `style.css?v=154` / `app.js?v=154`; DB version `v0.87.1`.
   - Bumped version to `v0.87.0`.
 
 ### [2026-12-01 12:45:00 IST] - v0.86.1
@@ -2781,7 +2792,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.87.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.87.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3032,7 +3043,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   1. **Customer Name \*** — text box, required — **sabse pehli field** (v0.81.0 amendment).
   2. **Mobile Number (Customer username)** — 10-digit, unique.
   3. **Under** — inline field-dropdown (Section 15.30), A→Z sorted groups list.
-  5. **Per Bales Takha \*** — conditional: sirf tab dikh jab **Under = "Quality"** (exact); client + server validation required.
+  5. **Per Bales Takha \*** — conditional: sirf tab dikh jab **Under = "Quality"** (exact); client + server validation required. Toggle **unconditional** option-click + global click par bhi hota hai (handler-independent).
   6. **Password** — required.
   5. Buttons: **Cancel / Back** aur **Register & Generate PIN**.
 - PIN **system khud generate** karta hai (6-digit), DB me save hota hai aur admin list me dikh jata hai. PIN manually input nahi hota.

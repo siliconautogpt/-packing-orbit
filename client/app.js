@@ -358,12 +358,19 @@ function initFieldDropdowns() {
 
         const handler = fieldDropdownHandlers[key];
         if (typeof handler === 'function') handler(chosen);
+
+        // Quality group → Per Bales Takha field (handler se independent guarantee)
+        if (key === 'newLedger' && typeof syncPerBalesTakhaVisibility === 'function') {
+          syncPerBalesTakhaVisibility(chosen.label);
+        }
       });
     }
   });
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.field-dropdown')) closeAllFieldDropdowns();
+    // Extra safety: jab bhi kahin click ho, New Ledger ka conditional field sync karein
+    if (typeof syncPerBalesTakhaVisibility === 'function') syncPerBalesTakhaVisibility();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAllFieldDropdowns();
