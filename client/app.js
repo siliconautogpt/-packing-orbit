@@ -1242,9 +1242,51 @@ async function loadInwardLedgerOptions(customerId) {
   }
 }
 
+const inwardHiddenColumns = new Set();
+
+function applyInwardColumnVisibility() {
+  const table = document.getElementById('inwardDataTable');
+  if (!table) return;
+  table.querySelectorAll('[data-col]').forEach((el) => {
+    const hidden = inwardHiddenColumns.has(el.getAttribute('data-col'));
+    el.style.display = hidden ? 'none' : '';
+  });
+  document.querySelectorAll('#inwardColumnToggles .column-toggle').forEach((btn) => {
+    btn.classList.toggle('off', inwardHiddenColumns.has(btn.getAttribute('data-col')));
+  });
+}
+
+function initInwardTableControls() {
+  const host = document.getElementById('inwardColumnToggles');
+  if (!host || host.dataset.init) return;
+  host.dataset.init = '1';
+
+  document.querySelectorAll('#inwardDataTable thead th[data-col]').forEach((th) => {
+    const col = th.getAttribute('data-col');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'column-toggle';
+    btn.setAttribute('data-col', col);
+    btn.textContent = th.textContent.trim();
+    btn.addEventListener('click', () => {
+      if (inwardHiddenColumns.has(col)) inwardHiddenColumns.delete(col);
+      else inwardHiddenColumns.add(col);
+      applyInwardColumnVisibility();
+    });
+    host.appendChild(btn);
+  });
+
+  const reset = document.getElementById('inwardTableReset');
+  if (reset) reset.addEventListener('click', () => {
+    inwardHiddenColumns.clear();
+    applyInwardColumnVisibility();
+  });
+}
+
 async function loadInwardList() {
   const tbody = document.getElementById('inwardListBody');
   if (!tbody) return;
+  initInwardTableControls();
 
   try {
     const res = await fetch('/api/inward/list', {
@@ -1255,36 +1297,52 @@ async function loadInwardList() {
 
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
+
+    const fieldLabels = ['Date & Time', 'Inward No.', 'Customer Name', 'Customer Code',
+      'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
+    const fieldValues = (e) => [
+      e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
+      e.customer_token, e.quality, e.total_takha, e.total_bales
+    ];
+
     rows.forEach((e) => {
       const tr = document.createElement('tr');
+      tr.className = 'inward-main-row';
+
+      const expandTd = document.createElement('td');
+      expandTd.className = 'expand-col';
+      const expandBtn = document.createElement('button');
+      expandBtn.type = 'button';
+      expandBtn.className = 'row-expand-btn';
+      expandBtn.textContent = '▶';
+      expandBtn.title = 'Expand / Collapse row';
+      expandTd.appendChild(expandBtn);
+      tr.appendChild(expandTd);
+
       const bales = String(e.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
-      const values = [
-        e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
-        e.customer_token, e.quality, e.total_takha, e.total_bales
-      ];
-      values.forEach((v) => {
+      const values = fieldValues(e);
+      values.forEach((v, idx) => {
         const td = document.createElement('td');
-        td.textContent = String(v == null || v === '' ? '—' : v);
+        td.setAttribute('data-col', String(idx));
+        if (idx === 8) {
+          td.className = 'bale-list-cell';
+          if (!bales.length) td.textContent = '—';
+          else bales.forEach((bale, i) => {
+            if (i) td.appendChild(document.createElement('br'));
+            td.appendChild(document.createTextNode(bale));
+          });
+        } else {
+          td.textContent = String(v == null || v === '' ? '—' : v);
+        }
         tr.appendChild(td);
       });
 
-      const baleTd = document.createElement('td');
-      baleTd.className = 'bale-list-cell';
-      if (!bales.length) {
-        baleTd.textContent = '—';
-      } else {
-        bales.forEach((bale, idx) => {
-          if (idx) baleTd.appendChild(document.createElement('br'));
-          baleTd.appendChild(document.createTextNode(bale));
-        });
-      }
-      tr.appendChild(baleTd);
-
       const actionTd = document.createElement('td');
+      actionTd.setAttribute('data-col', '9');
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn-action-reinstate';
@@ -1299,17 +1357,41 @@ async function loadInwardList() {
       actionTd.appendChild(deleteBtn);
       tr.appendChild(actionTd);
 
+      const detailTr = document.createElement('tr');
+      detailTr.className = 'inward-detail-row';
+      detailTr.style.display = 'none';
+      const detailTd = document.createElement('td');
+      detailTd.colSpan = 11;
+      const detail = document.createElement('div');
+      detail.className = 'row-detail-grid';
+      fieldLabels.forEach((label, idx) => {
+        const item = document.createElement('div');
+        item.className = 'row-detail-item';
+        const l = document.createElement('span');
+        l.className = 'row-detail-label';
+        l.textContent = label;
+        const v = document.createElement('strong');
+        v.textContent = idx === 8 ? bales.join(', ') : String(values[idx] == null || values[idx] === '' ? '—' : values[idx]);
+        item.appendChild(l);
+        item.appendChild(v);
+        detail.appendChild(item);
+      });
+      detailTd.appendChild(detail);
+      detailTr.appendChild(detailTd);
+
+      expandBtn.addEventListener('click', () => {
+        const open = detailTr.style.display === 'none';
+        detailTr.style.display = open ? '' : 'none';
+        expandBtn.textContent = open ? '▼' : '▶';
+      });
+
       tbody.appendChild(tr);
+      tbody.appendChild(detailTr);
     });
+    applyInwardColumnVisibility();
   } catch (err) {
     console.error('Error loading inward list:', err);
   }
-}
-
-// ===== INWARD EDIT / DELETE (from table) =====
-function closeEditInwardModal() {
-  const m = document.getElementById('editInwardModal');
-  if (m) m.classList.remove('open');
 }
 
 async function openEditInward(entry) {
@@ -1918,6 +2000,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNewLedgerForm();
   initDeleteLedger();
   initInwardForm();
+  initInwardTableControls();
   initInwardEdit();
   initDeleteGroup();
   initLoginRoleTabs();

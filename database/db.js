@@ -182,6 +182,13 @@ ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
 ensureColumn('customers', 'customer_name', 'TEXT DEFAULT NULL');
 ensureColumn('inward_entries', 'customer_name', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'per_bales_takha', 'INTEGER DEFAULT NULL');
+
+// Existing inward dates: DDMMYYYY → DD-MM-YYYY (idempotent migration)
+db.exec(`
+  UPDATE inward_entries
+  SET inward_at = substr(inward_at, 1, 2) || '-' || substr(inward_at, 3, 2) || '-' || substr(inward_at, 5, 4) || substr(inward_at, 9)
+  WHERE inward_at GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9] *';
+`);
 ensureColumn('ledgers', 'customer_code', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'customer_token', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'quality', 'TEXT DEFAULT NULL');

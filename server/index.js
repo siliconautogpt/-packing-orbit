@@ -36,7 +36,7 @@ function getISTInwardDateTime() {
   h = h % 12 || 12;
   const mi = String(now.getUTCMinutes()).padStart(2, '0');
   const ss = String(now.getUTCSeconds()).padStart(2, '0');
-  return `${dd}${mm}${yyyy} ${String(h).padStart(2, '0')}:${mi}:${ss} ${ampm}`;
+  return `${dd}-${mm}-${yyyy} ${String(h).padStart(2, '0')}:${mi}:${ss} ${ampm}`;
 }
 
 // License keys are generated ONLY on the server (never trusted from the client)

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=167">
+  <link rel="stylesheet" href="style.css?v=168">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -474,18 +474,25 @@
 
           <div class="group-table-block">
             <h4 class="group-table-title">Inward</h4>
+            <div class="table-controls">
+              <span class="table-controls-label">Columns:</span>
+              <div class="column-toggles" id="inwardColumnToggles"></div>
+              <button type="button" class="btn-table-reset" id="inwardTableReset">Show All</button>
+            </div>
             <div class="table-responsive">
-              <table class="data-table">
+              <table class="data-table" id="inwardDataTable">
                 <thead>
                   <tr>
-                    <th>Date &amp; Time</th><th>Inward No.</th><th>Customer Name</th><th>Customer Code</th>
-                    <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th><th>Action</th>
+                    <th class="expand-col"></th>
+                    <th data-col="0">Date &amp; Time</th><th data-col="1">Inward No.</th><th data-col="2">Customer Name</th><th data-col="3">Customer Code</th>
+                    <th data-col="4">Customer Token</th><th data-col="5">Quality</th><th data-col="6">Total Takha</th><th data-col="7">Total Bales</th><th data-col="8">Bale Numbers</th><th data-col="9">Action</th>
                   </tr>
                 </thead>
                 <tbody id="inwardListBody">
-                  <tr><td colspan="10" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
+                  <tr><td colspan="11" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
                 </tbody>
               </table>
+            </div>
             </div>
           </div>
         </div>
@@ -968,6 +975,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=167"></script>
+  <script src="app.js?v=168"></script>
 </body>
 </html>
