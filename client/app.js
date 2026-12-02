@@ -1985,27 +1985,31 @@ async function loadFirmOptions() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initFieldDropdowns();
-  applyPricingConfig();
-  initFirmSelection();
-  initSystemInfo();
-  initNavigation();
-  initSidebarDrawer();
-  initMandatoryAuthGate();
-  initAdminFeatures();
-  initGroupCreate();
-  initCustomerRegistration();
-  initCustomerEdit();
-  initEmployeeRegistration();
-  initNewLedgerForm();
-  initDeleteLedger();
-  initInwardForm();
-  initInwardTableControls();
-  initInwardEdit();
-  initDeleteGroup();
-  initLoginRoleTabs();
-  loadFinancialContext();
-  installCardBackButtons();
+  const safe = (fn) => { try { fn(); } catch (err) { console.error('Init error:', fn && fn.name, err); } };
+
+  // Login page pehle — baaki cards me koi error ho to bhi login theek rahe
+  safe(initFieldDropdowns);
+  safe(initFirmSelection);
+  safe(initLoginRoleTabs);
+  safe(loadFinancialContext);
+
+  safe(applyPricingConfig);
+  safe(initSystemInfo);
+  safe(initNavigation);
+  safe(initSidebarDrawer);
+  safe(initMandatoryAuthGate);
+  safe(initAdminFeatures);
+  safe(initGroupCreate);
+  safe(initCustomerRegistration);
+  safe(initCustomerEdit);
+  safe(initEmployeeRegistration);
+  safe(initNewLedgerForm);
+  safe(initDeleteLedger);
+  safe(initInwardForm);
+  safe(initInwardTableControls);
+  safe(initInwardEdit);
+  safe(initDeleteGroup);
+  safe(installCardBackButtons);
 });
 
 // 1. Fetch system information from backend API

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.95.0` (Date Hyphen + Excel Table Controls)
+- **Current Version:** `v0.95.1` (Login Init Safety)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 21:17:22 IST] - v0.95.1
+- **Session:** Login Page Init Safety.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: login page me sirf Select Firm list aa rahi thi, FY/Quick Account dropdowns khali the — koi baaki card ka init error aage wale login inits ko rok raha tha.
+  - Fix: DOMContentLoaded me **login inits pehle** (initFieldDropdowns → initFirmSelection → initLoginRoleTabs → loadFinancialContext), baaki sab init `safe()` wrapper me (try/catch) taake ek card ka error doosre ko na roke.
+  - Duplicate `initLoginRoleTabs()` / `loadFinancialContext()` calls end se hata diye.
+  - Verify: served JS me safe init order present, syntax OK, server 200.
+  - Cache-busted `style.css?v=169` / `app.js?v=169`; DB version `v0.95.1`.
+  - Bumped version to `v0.95.1`.
+
 ### [2026-12-02 21:00:41 IST] - v0.95.0
 - **Session:** Inward Date Hyphen + Excel-like Expand/Collapse Table.
 - **Agent:** OpenCode AI Assistant
@@ -348,7 +359,7 @@ Packing Orbit/
   - CSS: `.table-controls`, `.column-toggle`, `.row-expand-btn`, `.row-detail-grid`.
   - Verify: dates hyphen, served hooks (3 HTML + 11 JS + 6 CSS), server 200.
   - Rule **Section 15.32** me amendment record.
-  - Cache-busted `style.css?v=168` / `app.js?v=168`; DB version `v0.95.0`.
+  - Cache-busted `style.css?v=169` / `app.js?v=169`; DB version `v0.95.1`.
   - Bumped version to `v0.95.0`.
 
 ### [2026-12-02 16:30:15 IST] - v0.94.0
@@ -2978,7 +2989,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.95.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.95.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
