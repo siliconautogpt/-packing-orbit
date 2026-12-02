@@ -1082,7 +1082,8 @@ function addBaleBox(containerId, value) {
   input.autocomplete = 'off';
   input.className = 'form-input-plain inward-bale-input';
   input.placeholder = 'Bale No.';
-  if (value != null) input.value = String(value);
+  input.maxLength = 5;
+  if (value != null) input.value = String(value).replace(/[^0-9]/g, '').slice(0, 5);
 
   const remove = document.createElement('button');
   remove.type = 'button';
@@ -1100,6 +1101,8 @@ function addBaleBox(containerId, value) {
   });
 
   input.addEventListener('input', () => {
+    const cleaned = String(input.value || '').replace(/[^0-9]/g, '').slice(0, 5);
+    if (input.value !== cleaned) input.value = cleaned;
     if (containerId === 'inwardBaleRows') refreshBaleCount();
     else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
   });
@@ -1127,7 +1130,7 @@ function updateAddBaleButton(containerId) {
 
 function parseBaleNumbers() {
   return Array.from(document.querySelectorAll('#inwardBaleRows .inward-bale-input'))
-    .map((el) => String(el.value || '').trim())
+    .map((el) => String(el.value || '').replace(/[^0-9]/g, '').slice(0, 5))
     .filter(Boolean);
 }
 
@@ -1363,7 +1366,7 @@ function initInwardEdit() {
       const quality = document.getElementById('editInwardQuality').value.trim();
       const totalTakha = document.getElementById('editInwardTakha').value;
       const baleNumbers = Array.from(document.querySelectorAll('#editInwardBaleRows .inward-bale-input'))
-        .map((el) => String(el.value || '').trim()).filter(Boolean);
+        .map((el) => String(el.value || '').replace(/[^0-9]/g, '').slice(0, 5)).filter(Boolean);
 
       if (!customerId || !customerCode || !customerToken || !quality) {
         if (errBox) { errBox.textContent = 'Customer, Code, Token aur Quality zaroori hain.'; errBox.style.display = 'block'; }

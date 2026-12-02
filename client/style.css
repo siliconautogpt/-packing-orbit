@@ -3263,24 +3263,31 @@ select.form-input-plain {
 
 /* Bale number input boxes (numeric, multi) */
 .bale-input-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
   width: 100%;
+}
+
+@media (max-width: 480px) {
+  .bale-input-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .bale-input-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  width: 100%;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
 .bale-input-row .inward-bale-input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  padding: 0.45rem 0.6rem;
+  padding: 0.45rem 0.4rem;
   font-size: 0.8rem;
+  text-align: center;
 }
 
 .bale-remove {
