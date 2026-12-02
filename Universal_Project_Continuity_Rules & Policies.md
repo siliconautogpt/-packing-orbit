@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.95.1` (Login Init Safety)
+- **Current Version:** `v0.95.2` (Inward Table Shift Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 21:28:02 IST] - v0.95.2
+- **Session:** Inward Table Column Shift Fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: table disturb — `fieldValues` array me Bale Numbers value nahi tha (sirf 8 elements), jis se main row me 10 cells ban rahe the jabke header 11 tha → columns shift.
+  - Fix: `fieldValues` me 9th element `e.bale_numbers` add kiya — ab expand + 9 fields + action = 11 cells, header se exact match. Bale cell phir se `<br>` se ek number per line dikha raha hai.
+  - Verify: served JS me 9-element array present, syntax OK, server 200.
+  - Cache-busted `style.css?v=170` / `app.js?v=170`; DB version `v0.95.2`.
+  - Bumped version to `v0.95.2`.
+
 ### [2026-12-02 21:17:22 IST] - v0.95.1
 - **Session:** Login Page Init Safety.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +353,7 @@ Packing Orbit/
   - Fix: DOMContentLoaded me **login inits pehle** (initFieldDropdowns → initFirmSelection → initLoginRoleTabs → loadFinancialContext), baaki sab init `safe()` wrapper me (try/catch) taake ek card ka error doosre ko na roke.
   - Duplicate `initLoginRoleTabs()` / `loadFinancialContext()` calls end se hata diye.
   - Verify: served JS me safe init order present, syntax OK, server 200.
-  - Cache-busted `style.css?v=169` / `app.js?v=169`; DB version `v0.95.1`.
+  - Cache-busted `style.css?v=170` / `app.js?v=170`; DB version `v0.95.2`.
   - Bumped version to `v0.95.1`.
 
 ### [2026-12-02 21:00:41 IST] - v0.95.0
@@ -2989,7 +2999,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.95.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.95.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.

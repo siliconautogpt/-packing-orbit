@@ -1306,7 +1306,7 @@ async function loadInwardList() {
       'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
     const fieldValues = (e) => [
       e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
-      e.customer_token, e.quality, e.total_takha, e.total_bales
+      e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || ''
     ];
 
     rows.forEach((e) => {
