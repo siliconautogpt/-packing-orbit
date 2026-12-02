@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.90.2` (Default Group = Head Model)
+- **Current Version:** `v0.91.0` (Inward Table Edit/Delete)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 08:44:47 IST] - v0.91.0
+- **Session:** Inward Table — Edit / Alter + Delete Actions.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward card ke neeche wali "Inward" table me har row par **Edit** aur **Delete** buttons add kiye — alag sub-menu nahi.
+  - Edit → modal (Date/Time + Inward No readonly; Customer Name inline dropdown; Code/Token/Quality/Takha/Bales editable; Total Bales auto).
+  - Server: `POST /api/inward/update` (bale numbers replace, Inward No/Date same), `POST /api/inward/delete` (bales + entry delete).
+  - Verify: temp inward create → update (code/token/quality/takha/bales badle) → list verify → delete → cleanup; server 200.
+  - Rule **Section 15.32** me amendment record.
+  - Cache-busted `style.css?v=161` / `app.js?v=161`; DB version `v0.91.0`.
+  - Bumped version to `v0.91.0`.
+
 ### [2026-12-02 08:45:00 IST] - v0.90.2
 - **Session:** Foundational Rule — Default Group = Tally-style Head.
 - **Agent:** OpenCode AI Assistant
@@ -355,7 +367,7 @@ Packing Orbit/
   - `ledger_records` check bhi waise hi; dono combine `blockedBy` array me.
   - Verify: `NOORI` ledger (inward me token ke taur par use) delete attempt → 400 `Cannot delete "NOORI" because it's assign severals records.` + `blockedBy:["Inward Record"]`; ledger count 3 hi rahega.
   - Rule **Section 15.31** me amendment record.
-  - Cache-busted `style.css?v=160` / `app.js?v=160`; DB version `v0.90.2`.
+  - Cache-busted `style.css?v=161` / `app.js?v=161`; DB version `v0.91.0`.
   - Bumped version to `v0.90.1`.
 
 ### [2026-12-02 07:48:22 IST] - v0.90.0
@@ -2878,7 +2890,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.90.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.91.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3221,6 +3233,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
 - **DB requirements (exact):** `inward_at` (IST date+timestamp), `inward_no` (auto, `IN-DDMMYYYY-NNNN`, UNIQUE), `customer_id`, `customer_code`, `customer_token`, `quality`, `bale_numbers` (1–30 multi entry), `total_takha`, `total_bales`.
 - **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (textarea, har line/comma se ek bale, live counter `n / 30`) · **Total Takha (readonly, auto = selected Quality ledger ka Per Bales Takha × Total Bales — `recalcInwardTakha()`)** · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
+- **Inward table (v0.91.0):** ek hi "Inward" table, har row me **Edit** + **Delete** buttons (alag sub-menu nahi). Edit modal me Inward No/Date readonly, baaki fields editable. API: `POST /api/inward/update`, `POST /api/inward/delete`.
 - DB: `inward_entries` (`inward_no`, `inward_at`, `customer_id`, **`customer_name`**, `customer_code`, `customer_token`, `quality`, `total_takha`, `total_bales`) + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
 - API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
 - Customers abhi `customers` table se aate hain (mobile_number = username).

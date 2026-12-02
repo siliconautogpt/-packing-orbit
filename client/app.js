@@ -1180,7 +1180,7 @@ async function loadInwardList() {
 
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
@@ -1195,10 +1195,158 @@ async function loadInwardList() {
         td.textContent = String(v == null || v === '' ? '—' : v);
         tr.appendChild(td);
       });
+
+      const actionTd = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-action-reinstate';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openEditInward(e));
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'btn-action-remove';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => deleteInward(e));
+      actionTd.appendChild(editBtn);
+      actionTd.appendChild(deleteBtn);
+      tr.appendChild(actionTd);
+
       tbody.appendChild(tr);
     });
   } catch (err) {
     console.error('Error loading inward list:', err);
+  }
+}
+
+// ===== INWARD EDIT / DELETE (from table) =====
+function closeEditInwardModal() {
+  const m = document.getElementById('editInwardModal');
+  if (m) m.classList.remove('open');
+}
+
+async function openEditInward(entry) {
+  const modal = document.getElementById('editInwardModal');
+  if (!modal) return;
+
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val == null ? '' : val); };
+  set('editInwardId', entry.id);
+  set('editInwardAt', entry.inward_at || '');
+  set('editInwardNo', entry.inward_no || '');
+  set('editInwardCode', entry.customer_code || '');
+  set('editInwardToken', entry.customer_token || '');
+  set('editInwardQuality', entry.quality || '');
+  set('editInwardTakha', entry.total_takha || 0);
+  set('editInwardBales', String(entry.bale_numbers || '').split(',').map((s) => s.trim()).filter(Boolean).join('\n'));
+  const errBox = document.getElementById('editInwardErrorMsg');
+  if (errBox) errBox.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/admin/customers', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const customers = (data.success && Array.isArray(data.data)) ? data.data : [];
+    const opts = customers.map((c) => ({
+      value: String(c.id),
+      label: (c.customer_name || '') + ' — ' + c.mobile_number
+    }));
+    const selected = customers.find((c) => c.mobile_number === entry.mobile_number || c.customer_name === entry.customer_name);
+    setFieldDropdown('editInwardCustomer', opts, selected ? String(selected.id) : '');
+  } catch (err) {
+    console.error('Error loading customers for inward edit:', err);
+  }
+
+  refreshEditInwardBaleCount();
+  modal.classList.add('open');
+}
+
+function refreshEditInwardBaleCount() {
+  const el = document.getElementById('editInwardBales');
+  const count = el ? el.value.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).length : 0;
+  const label = document.getElementById('editInwardBaleCount');
+  const total = document.getElementById('editInwardTotalBales');
+  if (label) {
+    label.textContent = count + ' / 30 bales';
+    label.classList.toggle('over-limit', count > 30);
+  }
+  if (total) total.value = String(count);
+}
+
+function initInwardEdit() {
+  const modal = document.getElementById('editInwardModal');
+  if (!modal) return;
+  const closeBtn = document.getElementById('editInwardCloseBtn');
+  const cancelBtn = document.getElementById('editInwardCancelBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeEditInwardModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeEditInwardModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeEditInwardModal(); });
+
+  const bales = document.getElementById('editInwardBales');
+  if (bales) bales.addEventListener('input', refreshEditInwardBaleCount);
+
+  const form = document.getElementById('editInwardForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('editInwardErrorMsg');
+      if (errBox) errBox.style.display = 'none';
+
+      const id = parseInt(document.getElementById('editInwardId').value, 10);
+      const customerId = fieldDropdownValue('editInwardCustomer');
+      const customerCode = document.getElementById('editInwardCode').value.trim();
+      const customerToken = document.getElementById('editInwardToken').value.trim();
+      const quality = document.getElementById('editInwardQuality').value.trim();
+      const totalTakha = document.getElementById('editInwardTakha').value;
+      const rawBales = document.getElementById('editInwardBales').value;
+      const baleNumbers = rawBales.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+
+      if (!customerId || !customerCode || !customerToken || !quality) {
+        if (errBox) { errBox.textContent = 'Customer, Code, Token aur Quality zaroori hain.'; errBox.style.display = 'block'; }
+        return;
+      }
+      if (baleNumbers.length < 1 || baleNumbers.length > 30) {
+        if (errBox) { errBox.textContent = 'Bale Numbers 1 se 30 ke beech daalein.'; errBox.style.display = 'block'; }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/inward/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+          body: JSON.stringify({
+            id, customerId: Number(customerId), customerCode, customerToken, quality,
+            totalTakha: Number(totalTakha || 0), baleNumbers
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeEditInwardModal();
+          alert(data.message || 'Inward update ho gaya.');
+          loadInwardList();
+        } else if (errBox) {
+          errBox.textContent = data.message || 'Update nahi ho paya.';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+      }
+    });
+  }
+}
+
+async function deleteInward(entry) {
+  if (!confirm('Inward "' + entry.inward_no + '" ko delete karna hai?')) return;
+  try {
+    const res = await fetch('/api/inward/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+      body: JSON.stringify({ id: entry.id })
+    });
+    const data = await res.json();
+    alert(data.message || (data.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
+    if (data.success) loadInwardList();
+  } catch (err) {
+    alert('Server error: ' + err.message);
   }
 }
 
@@ -1672,6 +1820,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNewLedgerForm();
   initDeleteLedger();
   initInwardForm();
+  initInwardEdit();
   initDeleteGroup();
   initLoginRoleTabs();
   loadFinancialContext();

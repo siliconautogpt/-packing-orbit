@@ -1022,6 +1022,97 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: INWARD update (Edit / Alter) ---
+  if (pathname === '/api/inward/update' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+        return;
+      }
+
+      const body = await parseJsonBody(req);
+      const id = parseInt(body.id, 10);
+      const customerId = parseInt(body.customerId, 10);
+      const customerCode = String(body.customerCode || '').trim();
+      const customerToken = String(body.customerToken || '').trim();
+      const quality = String(body.quality || '').trim();
+      const totalTakha = parseInt(body.totalTakha, 10);
+      const baleList = Array.isArray(body.baleNumbers)
+        ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean)
+        : [];
+
+      const entry = db.prepare('SELECT * FROM inward_entries WHERE id = ?').get(id);
+      if (!entry) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Inward entry nahi mila.' }));
+        return;
+      }
+      if (baleList.length < 1 || baleList.length > 30) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Bale Numbers 1 se 30 ke beech honi chahiye.' }));
+        return;
+      }
+      const customer = db.prepare('SELECT id, customer_name FROM customers WHERE id = ?').get(customerId);
+      if (!customer) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
+        return;
+      }
+
+      db.prepare(`
+        UPDATE inward_entries
+        SET customer_id = ?, customer_name = ?, customer_code = ?, customer_token = ?,
+            quality = ?, total_takha = ?, total_bales = ?
+        WHERE id = ?
+      `).run(customerId, customer.customer_name || '', customerCode, customerToken,
+        quality, Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length, id);
+
+      db.prepare('DELETE FROM inward_bales WHERE inward_id = ?').run(id);
+      const insertBale = db.prepare('INSERT INTO inward_bales (inward_id, bale_number) VALUES (?, ?)');
+      baleList.forEach((bale) => insertBale.run(id, bale));
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Inward ${entry.inward_no} update ho gaya — ${baleList.length} bale(s).`
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
+  // --- API: INWARD delete ---
+  if (pathname === '/api/inward/delete' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+        return;
+      }
+      const { id } = await parseJsonBody(req);
+      const inwardId = parseInt(id, 10);
+      const entry = db.prepare('SELECT id, inward_no FROM inward_entries WHERE id = ?').get(inwardId);
+      if (!entry) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Inward entry nahi mila.' }));
+        return;
+      }
+      db.prepare('DELETE FROM inward_bales WHERE inward_id = ?').run(inwardId);
+      db.prepare('DELETE FROM inward_entries WHERE id = ?').run(inwardId);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, message: `Inward ${entry.inward_no} delete ho gaya.` }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
   // --- API: INWARD list ---
   if (pathname === '/api/inward/list' && req.method === 'GET') {
     const authUser = getAuthUser(req);

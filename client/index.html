@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=160">
+  <link rel="stylesheet" href="style.css?v=161">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -478,11 +478,11 @@
                 <thead>
                   <tr>
                     <th>Date &amp; Time</th><th>Inward No.</th><th>Customer Name</th><th>Customer Code</th>
-                    <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th>
+                    <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th><th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="inwardListBody">
-                  <tr><td colspan="9" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
+                  <tr><td colspan="10" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -868,6 +868,81 @@
     </div>
   </div>
 
+  <!-- EDIT / ALTER INWARD ENTRY -->
+  <div class="modal-backdrop" id="editInwardModal">
+    <div class="modal-dialog-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Edit / Alter Inward</h3>
+          <p class="modal-sub">Inward No aur Date/Time same rahega</p>
+        </div>
+        <button class="modal-close-btn" id="editInwardCloseBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="editInwardForm" class="modal-form" autocomplete="off">
+        <input type="hidden" id="editInwardId">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Date &amp; Time</label>
+            <input type="text" id="editInwardAt" class="form-input-plain" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Inward No.</label>
+            <input type="text" id="editInwardNo" class="form-input-plain" readonly>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Customer Name *</label>
+          <div class="field-dropdown" data-field-dropdown="editInwardCustomer">
+            <input type="text" class="form-input-plain field-dropdown-input" id="editInwardCustomerInput" placeholder="Select Customer..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="editInwardCustomerInputList"></div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Customer Code *</label>
+            <input type="text" id="editInwardCode" class="form-input-plain" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Customer Token *</label>
+            <input type="text" id="editInwardToken" class="form-input-plain" required>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Quality *</label>
+            <input type="text" id="editInwardQuality" class="form-input-plain" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Takha</label>
+            <input type="number" id="editInwardTakha" class="form-input-plain" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Bale Numbers (1–30) *</label>
+          <textarea id="editInwardBales" class="form-input-plain" rows="3"></textarea>
+          <p class="form-hint" id="editInwardBaleCount">0 / 30 bales</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Total Bales</label>
+          <input type="text" id="editInwardTotalBales" class="form-input-plain" readonly>
+        </div>
+
+        <div class="login-error-msg" id="editInwardErrorMsg"></div>
+
+        <div class="modal-btn-row">
+          <button type="button" class="btn-secondary" id="editInwardCancelBtn">Cancel / Back</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LICENSE COPY / CERTIFICATE MODAL -->
   <div class="modal-backdrop" id="licenseCertificateModal">
     <div class="modal-dialog-box modal-dialog-wide">
@@ -891,6 +966,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=160"></script>
+  <script src="app.js?v=161"></script>
 </body>
 </html>
