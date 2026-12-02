@@ -3264,36 +3264,32 @@ select.form-input-plain {
 /* Bale number input boxes (numeric, multi) */
 .bale-input-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
   width: 100%;
-}
-
-@media (max-width: 480px) {
-  .bale-input-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .bale-input-row {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.15rem;
   min-width: 0;
 }
 
 .bale-input-row .inward-bale-input {
   width: 100%;
   min-width: 0;
-  padding: 0.45rem 0.4rem;
-  font-size: 0.8rem;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.74rem;
   text-align: center;
 }
 
 .bale-remove {
   flex: 0 0 auto;
-  min-width: 34px;
-  padding: 0.4rem 0.5rem;
+  min-width: 22px;
+  width: 22px;
+  padding: 0.25rem 0;
+  font-size: 0.7rem;
 }
 
 .btn-add-bale {

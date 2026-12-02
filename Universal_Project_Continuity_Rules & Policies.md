@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.92.1` (Bale 5-Digit Grid)
+- **Current Version:** `v0.92.2` (Bale 3 Per Line)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 15:50:48 IST] - v0.92.2
+- **Session:** Bale Boxes — 3 Per Line, Compact Size.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Bale input grid ab default **3 boxes per line** (pehle 4 / mobile 3 tha).
+  - Input boxes chhote kiye: padding `0.35rem 0.25rem`, font `0.74rem`, remove button 22px — 5-digit value ab bhi clear dikhti hai.
+  - Verify: served CSS me `repeat(3, ...)`, server 200.
+  - CSS-only change. Cache-busted `style.css?v=164` / `app.js?v=164`; DB version `v0.92.2`.
+  - Bumped version to `v0.92.2`.
+
 ### [2026-12-02 11:11:58 IST] - v0.92.1
 - **Session:** Bale Boxes — 5-Digit Limit + Row Layout.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +354,7 @@ Packing Orbit/
   - Entry aur Edit dono me same rule; parse karne par bhi 5-digit sanitization.
   - Verify: served JS me 5 hooks, CSS grid present, server 200.
   - Rule **Section 15.32** me amendment record.
-  - Cache-busted `style.css?v=163` / `app.js?v=163`; DB version `v0.92.1`.
+  - Cache-busted `style.css?v=164` / `app.js?v=164`; DB version `v0.92.2`.
   - Bumped version to `v0.92.1`.
 
 ### [2026-12-02 08:53:43 IST] - v0.92.0
@@ -2916,7 +2926,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.92.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.92.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3258,7 +3268,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
 - **DB requirements (exact):** `inward_at` (IST date+timestamp), `inward_no` (auto, `IN-DDMMYYYY-NNNN`, UNIQUE), `customer_id`, `customer_code`, `customer_token`, `quality`, `bale_numbers` (1–30 multi entry), `total_takha`, `total_bales`.
-- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (**multiple input boxes**, har box `inputmode="numeric"` — numerical keyboard; 1 se 30 boxes, **har box max 5 digits** (numeric only), **grid me ek line me 4 boxes** (mobile par 3), `+ Add` / `×` remove; live counter `n / 30`) · **Total Takha (readonly, auto = selected Quality ledger ka Per Bales Takha × Total Bales — `recalcInwardTakha()`)** · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
+- **UI fields (v0.83.0 amendment):** Date & Time (readonly, **`DDMMYYYY hh:mm:ss AM/PM`** 12-hour) · Inward No. (readonly, `IN-DDMMYYYY-NNNN`) · **Customer Name** (inline dropdown, **created ledgers** se — registered customers se NA) · **Customer Code / Customer Token / Quality** (teeno **inline dropdown lists**, options sirf usi Customer Name ke **assigned Created Ledgers** se, **Ledger ke Under/Group** ke hisaab se filter: Code → group `Customer Code`, Token → group `Customer Token`, Quality → group name me `Quality`. Ledger name hi option hota hai. **Columns se nahi, Group se** — v0.85.0 final rule.) · Bale Numbers (**multiple input boxes**, har box `inputmode="numeric"` — numerical keyboard; 1 se 30 boxes, **har box max 5 digits** (numeric only), **grid me ek line me 3 boxes** (compact inputs), `+ Add` / `×` remove; live counter `n / 30`) · **Total Takha (readonly, auto = selected Quality ledger ka Per Bales Takha × Total Bales — `recalcInwardTakha()`)** · Total Bales (auto, readonly) · Cancel/Back + Save Inward.
 - **Inward table (v0.91.0):** ek hi "Inward" table, har row me **Edit** + **Delete** buttons (alag sub-menu nahi). Edit modal me Inward No/Date readonly, baaki fields editable. API: `POST /api/inward/update`, `POST /api/inward/delete`.
 - DB: `inward_entries` (`inward_no`, `inward_at`, `customer_id`, **`customer_name`**, `customer_code`, `customer_token`, `quality`, `total_takha`, `total_bales`) + `inward_bales` (bale numbers alag rows me). `ledgers` me `customer_code`, `customer_token`, `quality` (nullable) — dropdown source. `users` table untouched.
 - API: `GET /api/inward/meta` (IST display format + next inward no + customers), `GET /api/inward/ledger-options?customerId=` (code/token/quality options), `POST /api/inward/add`, `GET /api/inward/list` — admin-only. 0 ya 30 se zyada bales par 400.
