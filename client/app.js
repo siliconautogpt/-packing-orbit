@@ -1242,51 +1242,9 @@ async function loadInwardLedgerOptions(customerId) {
   }
 }
 
-const inwardHiddenColumns = new Set();
-
-function applyInwardColumnVisibility() {
-  const table = document.getElementById('inwardDataTable');
-  if (!table) return;
-  table.querySelectorAll('[data-col]').forEach((el) => {
-    const hidden = inwardHiddenColumns.has(el.getAttribute('data-col'));
-    el.style.display = hidden ? 'none' : '';
-  });
-  document.querySelectorAll('#inwardColumnToggles .column-toggle').forEach((btn) => {
-    btn.classList.toggle('off', inwardHiddenColumns.has(btn.getAttribute('data-col')));
-  });
-}
-
-function initInwardTableControls() {
-  const host = document.getElementById('inwardColumnToggles');
-  if (!host || host.dataset.init) return;
-  host.dataset.init = '1';
-
-  document.querySelectorAll('#inwardDataTable thead th[data-col]').forEach((th) => {
-    const col = th.getAttribute('data-col');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'column-toggle';
-    btn.setAttribute('data-col', col);
-    btn.textContent = th.textContent.trim();
-    btn.addEventListener('click', () => {
-      if (inwardHiddenColumns.has(col)) inwardHiddenColumns.delete(col);
-      else inwardHiddenColumns.add(col);
-      applyInwardColumnVisibility();
-    });
-    host.appendChild(btn);
-  });
-
-  const reset = document.getElementById('inwardTableReset');
-  if (reset) reset.addEventListener('click', () => {
-    inwardHiddenColumns.clear();
-    applyInwardColumnVisibility();
-  });
-}
-
 async function loadInwardList() {
   const tbody = document.getElementById('inwardListBody');
   if (!tbody) return;
-  initInwardTableControls();
 
   try {
     const res = await fetch('/api/inward/list', {
@@ -1388,7 +1346,6 @@ async function loadInwardList() {
       tbody.appendChild(tr);
       tbody.appendChild(detailTr);
     });
-    applyInwardColumnVisibility();
   } catch (err) {
     console.error('Error loading inward list:', err);
   }
@@ -2006,7 +1963,6 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initNewLedgerForm);
   safe(initDeleteLedger);
   safe(initInwardForm);
-  safe(initInwardTableControls);
   safe(initInwardEdit);
   safe(initDeleteGroup);
   safe(installCardBackButtons);

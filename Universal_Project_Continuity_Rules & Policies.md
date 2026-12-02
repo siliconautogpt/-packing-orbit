@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.95.2` (Inward Table Shift Fix)
+- **Current Version:** `v0.96.0` (Row Expand Only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 21:39:15 IST] - v0.96.0
+- **Session:** Inward Table — Sirf Row Expand Button.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: column toggle wale "fields ke tiles" ki zarurat nahi — sirf table ke pehle column se pehle wala **▶ row button** kaafi hai.
+  - HTML se `.table-controls` toolbar (Columns label, toggles, Show All) hata diya.
+  - JS se `inwardHiddenColumns`, `applyInwardColumnVisibility()`, `initInwardTableControls()` aur unke calls hata diye.
+  - Row expand/collapse (▶/▼ + detail row) waise hi kaam karta hai.
+  - Verify: served HTML me controls 0, JS me row-expand-btn present, server 200.
+  - Cache-busted `style.css?v=171` / `app.js?v=171`; DB version `v0.96.0`.
+  - Bumped version to `v0.96.0`.
+
 ### [2026-12-02 21:28:02 IST] - v0.95.2
 - **Session:** Inward Table Column Shift Fix.
 - **Agent:** OpenCode AI Assistant
@@ -342,7 +354,7 @@ Packing Orbit/
   - Issue: table disturb — `fieldValues` array me Bale Numbers value nahi tha (sirf 8 elements), jis se main row me 10 cells ban rahe the jabke header 11 tha → columns shift.
   - Fix: `fieldValues` me 9th element `e.bale_numbers` add kiya — ab expand + 9 fields + action = 11 cells, header se exact match. Bale cell phir se `<br>` se ek number per line dikha raha hai.
   - Verify: served JS me 9-element array present, syntax OK, server 200.
-  - Cache-busted `style.css?v=170` / `app.js?v=170`; DB version `v0.95.2`.
+  - Cache-busted `style.css?v=171` / `app.js?v=171`; DB version `v0.96.0`.
   - Bumped version to `v0.95.2`.
 
 ### [2026-12-02 21:17:22 IST] - v0.95.1
@@ -2999,7 +3011,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.95.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.96.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
