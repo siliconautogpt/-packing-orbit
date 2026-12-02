@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=158">
+  <link rel="stylesheet" href="style.css?v=159">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -387,7 +387,6 @@
             </div>
           </form>
 
-                    <div id="ledgerDeleteGroupTables" class="group-tables"></div>
         </div>
       </section>
 
@@ -472,7 +471,22 @@
             </div>
           </form>
 
-                    <div id="inwardGroupTables" class="group-tables"></div>
+          <div class="group-table-block">
+            <h4 class="group-table-title">Inward</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th><th>Inward No.</th><th>Customer Name</th><th>Customer Code</th>
+                    <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th>
+                  </tr>
+                </thead>
+                <tbody id="inwardListBody">
+                  <tr><td colspan="9" style="text-align:center; color:#9ca3af;">Loading inward entries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -877,6 +891,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=158"></script>
+  <script src="app.js?v=159"></script>
 </body>
 </html>

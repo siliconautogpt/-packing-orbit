@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.89.0` (Auto Total Takha Formula)
+- **Current Version:** `v0.90.0` (Table Scope Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 07:48:22 IST] - v0.90.0
+- **Session:** Table Scope — Inward Single Table + Group Tables Sirf Ledger Create.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki requirement: Inward card ke neeche **sirf ek table**, naam **"Inward"** (Customer Registration nahi), columns = Inward fields.
+  - **Complete Default Group ke saare group-wise tables sirf Ledger → Create** card ke neeche rahenge — Ledger Delete aur baaki cards me nahi.
+  - HTML: inward container ko single "Inward" table se replace; `ledgerDeleteGroupTables` container hata diya.
+  - JS: `loadCreatedLedgers()` ab sirf `ledgerGroupTables` ko populate karti hai; `switchTab('ledgerDelete')` se uska call hata diya. `loadInwardList()` simple flat renderer (group logic hata diya).
+  - Verify: served HTML me "Inward" heading 1, purane containers 0, JS target 1, server 200.
+  - Ye Section 15.33 ka scope update hai — record kiya.
+  - Cache-busted `style.css?v=159` / `app.js?v=159`; DB version `v0.90.0`.
+  - Bumped version to `v0.90.0`.
+
 ### [2026-12-01 23:04:45 IST] - v0.89.0
 - **Session:** Inward — Auto Total Takha Formula.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +359,7 @@ Packing Orbit/
   - API `GET /api/inward/ledger-options` ab `per_bales_takha` bhi deta hai.
   - Verify: quality options me per_bales_takha=13 ✅; 2 bales ke saath save → total_takha 26 ✅; cleanup.
   - Rule **Section 15.32** me amendment record.
-  - Cache-busted `style.css?v=158` / `app.js?v=158`; DB version `v0.89.0`.
+  - Cache-busted `style.css?v=159` / `app.js?v=159`; DB version `v0.90.0`.
   - Bumped version to `v0.89.0`.
 
 ### [2026-12-01 22:01:52 IST] - v0.88.1
@@ -2842,7 +2855,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.89.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.90.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3195,7 +3208,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Har card ki jitni bhi fields hain (aur aage jo bhi fields aayengi), usi card ke neeche ek table honi chahiye** — column order card ke fields ke according.
 - Table header me card ki fields + `Created (IST)` (jahan timestamp relevant ho).
 - Table body card load/database se populate hota hai; empty state me placeholder row dikhein.
-- **Group-wise mandatory (v0.88.0):** jis card ka record kisi **Default Group (Under)** se linked ho, uski table **ek combined table nahi** — har group ke liye alag table, heading = group name, columns = card fields. Generic renderer `buildGroupTables(container, groups, rows, groupOf, headers, cellValues, headersForGroup, cellsForGroup)` use karein. **Per Bales Takha column sirf un group tables me jinka group name `quality` se match ho (Quality, PC Quality, Cotton Quality, Roto Quality) — doosri tables me ye column nahi.** Ledger Create/Delete → `under_group`; Inward → customer ka `under_group`.
+- **Table scope (v0.90.0):** **Complete Default Group ke saare group-wise tables sirf Ledger → Create** card ke neeche. Inward card ke neeche **sirf ek flat table**, heading **"Inward"**. Ledger Delete aur doosre cards me group tables nahi.
+- **Group-wise (sirf Ledger Create ke liye, v0.88.0):** jis card ka record kisi **Default Group (Under)** se linked ho, uski table **ek combined table nahi** — har group ke liye alag table, heading = group name, columns = card fields. Generic renderer `buildGroupTables(container, groups, rows, groupOf, headers, cellValues, headersForGroup, cellsForGroup)` use karein. **Per Bales Takha column sirf un group tables me jinka group name `quality` se match ho (Quality, PC Quality, Cotton Quality, Roto Quality) — doosri tables me ye column nahi.** Ledger Create/Delete → `under_group`; Inward → customer ka `under_group`.
 - Password/PIN jaisi sensitive fields dikhaane ho to **mask** karke dikhaayein (e.g. `••••••`) — raw password kabhi na dikhaayein. PIN admin-visible hai, password mask.
 - Kisi bhi card me naya field add karein to uski column table me bhi add karein — aur API se value bhi bhejein.
 - Current coverage:

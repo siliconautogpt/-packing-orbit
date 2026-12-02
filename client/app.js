@@ -156,7 +156,7 @@ function switchTab(tab) {
     loadNewLedgerCustomerOptions();
     loadCreatedLedgers();
   }
-  if (tab === 'ledgerDelete') { loadDeleteLedgerOptions(); loadCreatedLedgers(); }
+  if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
   if (tab === 'inward') { loadInwardMeta(); loadInwardList(); }
 
   installCardBackButtons();
@@ -908,11 +908,8 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues,
 }
 
 async function loadCreatedLedgers() {
-  const containers = [
-    document.getElementById('ledgerGroupTables'),
-    document.getElementById('ledgerDeleteGroupTables')
-  ].filter(Boolean);
-  if (!containers.length) return;
+  const container = document.getElementById('ledgerGroupTables');
+  if (!container) return;
 
   try {
     const [groupsRes, ledgersRes] = await Promise.all([
@@ -933,11 +930,11 @@ async function loadCreatedLedgers() {
       l.per_bales_takha != null && l.per_bales_takha !== '' ? l.per_bales_takha : '—',
       l.created_at || '—'
     ];
-    containers.forEach((c) => buildGroupTables(c, groups, rows, (l) => l.under_group,
+    buildGroupTables(container, groups, rows, (l) => l.under_group,
       baseHeaders, baseCells,
       (isQuality, hdrs) => (isQuality ? qHeaders : hdrs),
       (isQuality, cells) => (isQuality ? qCells : cells)
-    ));
+    );
   } catch (err) {
     console.error('Error loading grouped ledgers:', err);
   }
@@ -1171,38 +1168,37 @@ async function loadInwardLedgerOptions(customerId) {
 }
 
 async function loadInwardList() {
-  const container = document.getElementById('inwardGroupTables');
-  if (!container) return;
+  const tbody = document.getElementById('inwardListBody');
+  if (!tbody) return;
 
   try {
-    const headersList = { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` };
-    const [groupsRes, customersRes, inwardRes] = await Promise.all([
-      fetch('/api/admin/groups', { headers: headersList }),
-      fetch('/api/admin/customers', { headers: headersList }),
-      fetch('/api/inward/list', { headers: headersList })
-    ]);
-    const groupsData = await groupsRes.json();
-    const customersData = await customersRes.json();
-    const inwardData = await inwardRes.json();
-
-    const groups = groupsData.success ? [...(groupsData.data || [])].sort((a, b) =>
-      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })) : [];
-    const customerGroup = {};
-    (customersData.data || []).forEach((c) => {
-      if (c.mobile_number) customerGroup[c.mobile_number] = c.under_group || '';
+    const res = await fetch('/api/inward/list', {
+      headers: { 'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}` }
     });
-    const rows = inwardData.success ? (inwardData.data || []) : [];
+    const data = await res.json();
+    if (!data.success) return;
 
-    const headers = ['Date & Time', 'Inward No.', 'Customer Name', 'Customer Code', 'Customer Token',
-      'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
-    const cells = (e) => [
-      e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
-      e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '—'
-    ];
-    buildGroupTables(container, groups, rows,
-      (e) => customerGroup[e.mobile_number] || '—', headers, cells);
+    const rows = data.data || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach((e) => {
+      const tr = document.createElement('tr');
+      const values = [
+        e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
+        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '—'
+      ];
+      values.forEach((v) => {
+        const td = document.createElement('td');
+        td.textContent = String(v == null || v === '' ? '—' : v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
   } catch (err) {
-    console.error('Error loading grouped inward list:', err);
+    console.error('Error loading inward list:', err);
   }
 }
 
