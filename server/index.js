@@ -868,7 +868,7 @@ const server = http.createServer(async (req, res) => {
 
       const { ledgerId } = await parseJsonBody(req);
       const id = parseInt(ledgerId, 10);
-      const ledger = db.prepare('SELECT id, ledger_name FROM ledgers WHERE id = ?').get(id);
+      const ledger = db.prepare('SELECT id, ledger_name, customer_id FROM ledgers WHERE id = ?').get(id);
       if (!ledger) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Ledger nahi mila.' }));
@@ -876,13 +876,25 @@ const server = http.createServer(async (req, res) => {
       }
 
       // Poore database me check — is ledger ke under koi record toh nahi
-      const record = db.prepare('SELECT 1 FROM ledger_records WHERE ledger_id = ? LIMIT 1').get(id);
-      if (record) {
+      const blockedBy = [];
+      if (db.prepare('SELECT 1 FROM ledger_records WHERE ledger_id = ? LIMIT 1').get(id)) {
+        blockedBy.push('Ledger Record');
+      }
+
+      // Inward entries is ledger name ko customer_code / customer_token / quality me use karti hain
+      const inwardUsed = db.prepare(`
+        SELECT 1 FROM inward_entries
+        WHERE customer_id = ? AND (customer_code = ? OR customer_token = ? OR quality = ?)
+        LIMIT 1
+      `).get(ledger.customer_id, ledger.ledger_name, ledger.ledger_name, ledger.ledger_name);
+      if (inwardUsed) blockedBy.push('Inward Record');
+
+      if (blockedBy.length) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           success: false,
           message: `Cannot delete "${ledger.ledger_name}" because it's assign severals records.`,
-          blockedBy: ['Ledger Record']
+          blockedBy
         }));
         return;
       }

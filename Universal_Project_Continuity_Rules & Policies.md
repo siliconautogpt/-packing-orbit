@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.90.0` (Table Scope Fix)
+- **Current Version:** `v0.90.1` (Ledger Delete Inward Protection)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 08:12:00 IST] - v0.90.1
+- **Session:** Ledger Delete — Inward Record Protection.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: Ledger delete karne se pehle Inward entries ka check nahi tha — ledger jo inward me customer_code/customer_token/quality ke taur par use ho raha tha wo delete ho jata tha.
+  - Fix: `POST /api/admin/ledgers/delete` ab `inward_entries` me usi customer ke liye ledger_name se match check karta hai (customer_code / customer_token / quality).
+  - `ledger_records` check bhi waise hi; dono combine `blockedBy` array me.
+  - Verify: `NOORI` ledger (inward me token ke taur par use) delete attempt → 400 `Cannot delete "NOORI" because it's assign severals records.` + `blockedBy:["Inward Record"]`; ledger count 3 hi rahega.
+  - Rule **Section 15.31** me amendment record.
+  - Cache-busted `style.css?v=160` / `app.js?v=160`; DB version `v0.90.1`.
+  - Bumped version to `v0.90.1`.
+
 ### [2026-12-02 07:48:22 IST] - v0.90.0
 - **Session:** Table Scope — Inward Single Table + Group Tables Sirf Ledger Create.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +357,7 @@ Packing Orbit/
   - JS: `loadCreatedLedgers()` ab sirf `ledgerGroupTables` ko populate karti hai; `switchTab('ledgerDelete')` se uska call hata diya. `loadInwardList()` simple flat renderer (group logic hata diya).
   - Verify: served HTML me "Inward" heading 1, purane containers 0, JS target 1, server 200.
   - Ye Section 15.33 ka scope update hai — record kiya.
-  - Cache-busted `style.css?v=159` / `app.js?v=159`; DB version `v0.90.0`.
+  - Cache-busted `style.css?v=160` / `app.js?v=160`; DB version `v0.90.1`.
   - Bumped version to `v0.90.0`.
 
 ### [2026-12-01 23:04:45 IST] - v0.89.0
@@ -2855,7 +2867,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.90.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.90.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3192,7 +3204,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **MANDATORY check:** delete se pehle server ko `ledger_records` me `ledger_id` dhundna hai. Record mila to ledger **delete NA** karein aur exact message:
   `Cannot delete "Selected Ledger Name" because it's assign severals records.`
 - Record na mile to hi `DELETE FROM ledgers` karein.
-- Ye check **server-side** hai. Koi nayi table jo ledger ko reference kare to usse bhi is check me add karein.
+- Ye check **server-side** hai. **Inward protection (v0.90.1):** `inward_entries` me usi customer ke `customer_code`/`customer_token`/`quality` me ledger name milne par bhi delete blocked. Koi nayi table jo ledger ko reference kare to usse bhi is check me add karein.
 - API: `POST /api/admin/ledgers/delete` `{ ledgerId }`, admin-only.
 
 ### 15.32 MANDATORY — Inward Card (Transactions → Inward) (v0.80.0)
