@@ -1107,9 +1107,21 @@ function addBaleBox(containerId, value) {
     else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
   });
 
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); // form submit na ho
+    const current = document.getElementById(containerId);
+    if (!current || current.querySelectorAll('.inward-bale-input').length >= 30) return;
+    const next = addBaleBox(containerId, '');
+    if (next) next.focus();
+    if (containerId === 'inwardBaleRows') refreshBaleCount();
+    else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
+  });
+
   row.appendChild(input);
   row.appendChild(remove);
   container.appendChild(row);
+  return input;
 }
 
 function setBaleBoxes(containerId, values) {
