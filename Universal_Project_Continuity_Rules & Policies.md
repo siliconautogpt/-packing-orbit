@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.96.0` (Row Expand Only)
+- **Current Version:** `v0.97.0` (Badge + WhatsApp Share Restored)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,23 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 21:56:44 IST] - v0.97.0
+- **Session:** Inward Badge Image + Direct WhatsApp Share Restore.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Git history (purane badge commits + `0fdadb6` native share setup) se purana logic search kiya — `buildInwardBadgeCanvas()`, `shareInwardOnWhatsApp()`, `pngWithDpi()` aur MainActivity me `PackingOrbitNative.shareImageToWhatsApp` bridge sab maujood the, bas UI se wire nahi the.
+  - Restore kiya:
+    - Inward table Action me **Share Badge** button.
+    - `inwardEntryCache` ab list load par set hota hai.
+    - Phone `e.mobile_number` se resolve (search kiye begair), APK bridge **jid = phone@s.whatsapp.net** + `EXTRA_STREAM` se image directly customer chat me.
+    - Browser fallback `navigator.share` (image, caption nahi, download nahi).
+  - Badge ko current data shape ke liye adapt kiya (`badgeBales()` helper, customer_name/mobile_number/customer_token mappings).
+  - Badge spec intact: 638×1011 px, 300 DPI, QR, T&C, real signature JPG, rectangle ink stamp, dark-green header/footer.
+  - Verify: signature.jpg 200, qrcode.js loaded, served hooks 5, server 200.
+  - Rule **Section 15.32** me share section record.
+  - Cache-busted `style.css?v=172` / `app.js?v=172`; DB version `v0.97.0`.
+  - Bumped version to `v0.97.0`.
+
 ### [2026-12-02 21:39:15 IST] - v0.96.0
 - **Session:** Inward Table — Sirf Row Expand Button.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +361,7 @@ Packing Orbit/
   - JS se `inwardHiddenColumns`, `applyInwardColumnVisibility()`, `initInwardTableControls()` aur unke calls hata diye.
   - Row expand/collapse (▶/▼ + detail row) waise hi kaam karta hai.
   - Verify: served HTML me controls 0, JS me row-expand-btn present, server 200.
-  - Cache-busted `style.css?v=171` / `app.js?v=171`; DB version `v0.96.0`.
+  - Cache-busted `style.css?v=172` / `app.js?v=172`; DB version `v0.97.0`.
   - Bumped version to `v0.96.0`.
 
 ### [2026-12-02 21:28:02 IST] - v0.95.2
@@ -3011,7 +3028,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.96.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.97.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3395,3 +3412,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   3. **dropdown filters** (Code/Token/Quality lists usi Head ke ledgers se),
   4. **delete protection** (Head ya uske under ka record ho to delete blocked).
 - Kabhi bhi kisi entity ko "free-floating" (Head ke bina) na banayein.
+
+### 15.35 MANDATORY — Inward Badge Image + Direct WhatsApp Share (v0.97.0)
+- Har inward row me **Share Badge** button — customer contact search kiye begair image directly uske WhatsApp chat me jaati hai.
+- Badge image: **638×1011 px portrait PNG, 300 DPI** (`pngWithDpi()`), white background, dark-green header + full-width footer, 200px black QR, T&C, real `signature.jpg`, rectangle red ink stamp.
+- APK native bridge: `window.PackingOrbitNative.shareImageToWhatsApp(base64, phone, '')` → `jid = <digits>@s.whatsapp.net` + `EXTRA_STREAM`, package `com.whatsapp`.
+- Phone source: inward entry ka `mobile_number` (10-digit ya 91-prefixed). Web fallback `navigator.share` with image file; **koi caption nahi, download nahi**.
+- Entry/cache: `inwardEntryCache` list se set hona chahiye, warna share nahi chalega.
+- Naye data fields aaye to badge function ko `badgeBales()` jaise helpers se adapt karein — purane field names (`party_name`, `mobile`, `token`) map karlein.

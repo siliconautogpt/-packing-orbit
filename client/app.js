@@ -1254,6 +1254,7 @@ async function loadInwardList() {
     if (!data.success) return;
 
     const rows = data.data || [];
+    inwardEntryCache = rows;
     if (!rows.length) {
       tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
       return;
@@ -1311,8 +1312,14 @@ async function loadInwardList() {
       deleteBtn.className = 'btn-action-remove';
       deleteBtn.textContent = 'Delete';
       deleteBtn.addEventListener('click', () => deleteInward(e));
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn-action-reinstate';
+      shareBtn.textContent = 'Share Badge';
+      shareBtn.addEventListener('click', () => shareInwardOnWhatsApp(e.id));
       actionTd.appendChild(editBtn);
       actionTd.appendChild(deleteBtn);
+      actionTd.appendChild(shareBtn);
       tr.appendChild(actionTd);
 
       const detailTr = document.createElement('tr');
@@ -2990,7 +2997,18 @@ function drawCircularText(ctx, text, cx, cy, radius, startAngle, font, color) {
   ctx.restore();
 }
 
+function badgeBales(e) {
+  if (Array.isArray(e.bales) && e.bales.length) return e.bales.map(String);
+  return String(e.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+}
+
 function buildInwardBadgeCanvas(e) {
+  e = Object.assign({}, e, {
+    party_name: e.party_name || e.customer_name || '-',
+    mobile: e.mobile || e.mobile_number || '-',
+    token: e.token || e.customer_token || '-',
+    bales: badgeBales(e)
+  });
   const canvas = document.createElement('canvas');
   canvas.width = 638;
   canvas.height = 1011;
@@ -3045,7 +3063,7 @@ function buildInwardBadgeCanvas(e) {
         `Date: ${e.inward_at || '-'}`,
         `Customer: ${e.party_name || '-'} (${e.mobile || '-'})`,
         `Code: ${e.customer_code || '-'} | Token: ${e.token || '-'}`,
-        `Bales: ${e.bale_numbers || '-'} [${(e.bales || []).join(', ')}]`,
+        `Bales: ${e.bales.join(', ')}`,
         `Total Takha: ${e.total_takha != null ? e.total_takha : '-'}`
       ].join('\n');
       const qr = qrcode(0, 'M');
@@ -3098,7 +3116,7 @@ function buildInwardBadgeCanvas(e) {
   });
 
   // Bale Numbers — split into two clear, larger lines using the free space below
-  const bales = (e.bales || []).map(String);
+  const bales = e.bales.map(String);
   put('Bale Numbers', 44, 640, '19px Arial', '#4b5563');
 
   // Hollow rectangle boxes for each bale number (no comma separator)
@@ -3245,7 +3263,7 @@ window.shareInwardOnWhatsApp = async function(id) {
   const e = inwardEntryCache.find((x) => x.id === id);
   if (!e) { alert('Inward entry nahi mila.'); return; }
 
-  const digits = String(e.mobile || '').replace(/\D/g, '');
+  const digits = String(e.mobile_number || e.mobile || '').replace(/\D/g, '');
   const phone = (digits.length === 12 && digits.startsWith('91')) ? digits
     : (digits.length === 10 ? `91${digits}` : digits);
 
