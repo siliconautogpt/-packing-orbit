@@ -3352,3 +3352,10 @@ select.form-input-plain {
   padding: 0.2rem 0 !important;
   font-size: 0.68rem !important;
 }
+
+/* Bale numbers: ek number per line in table cell */
+.bale-list-cell {
+  white-space: normal;
+  line-height: 1.35;
+  font-size: 0.74rem;
+}

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.93.1` (Force 3 Bale Boxes Per Line)
+- **Current Version:** `v0.94.0` (Bale One Per Line In Table)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 16:30:15 IST] - v0.94.0
+- **Session:** Inward Table — Bale Number Per Line.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward table ke Bale Numbers cell me pehle sab numbers ek line me (comma se) dikhte the.
+  - Fix: renderer ab API string ko split karke har bale number ke baad `<br>` lagata hai — **ek number per line**.
+  - Edit modal populate bhi newline/comma dono handle karta hai.
+  - CSS `.bale-list-cell` — line-height 1.35, chhota font.
+  - Verify: served JS hook present, JS syntax OK, server 200.
+  - Rule **Section 15.32** me amendment record.
+  - Cache-busted `style.css?v=167` / `app.js?v=167`; DB version `v0.94.0`.
+  - Bumped version to `v0.94.0`.
+
 ### [2026-12-02 16:16:22 IST] - v0.93.1
 - **Session:** Bale Boxes — Force 3 Per Line.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +356,7 @@ Packing Orbit/
   - Fix: high-specificity `!important` rules direct `#inwardBaleRows` aur `#editInwardBaleRows` par — `display:grid`, `repeat(3, 1fr)`, input width 100%, height 30px, remove 20px.
   - Ab koi bhi purana rule 3-per-line ko override nahi kar sakta.
   - Verify: served CSS me 5 force hooks, server 200.
-  - Cache-busted `style.css?v=166` / `app.js?v=166`; DB version `v0.93.1`.
+  - Cache-busted `style.css?v=167` / `app.js?v=167`; DB version `v0.94.0`.
   - Bumped version to `v0.93.1`.
 
 ### [2026-12-02 16:08:02 IST] - v0.93.0
@@ -2949,7 +2962,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.93.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.94.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.

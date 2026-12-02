@@ -1261,15 +1261,28 @@ async function loadInwardList() {
     tbody.innerHTML = '';
     rows.forEach((e) => {
       const tr = document.createElement('tr');
+      const bales = String(e.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
       const values = [
         e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
-        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '—'
+        e.customer_token, e.quality, e.total_takha, e.total_bales
       ];
       values.forEach((v) => {
         const td = document.createElement('td');
         td.textContent = String(v == null || v === '' ? '—' : v);
         tr.appendChild(td);
       });
+
+      const baleTd = document.createElement('td');
+      baleTd.className = 'bale-list-cell';
+      if (!bales.length) {
+        baleTd.textContent = '—';
+      } else {
+        bales.forEach((bale, idx) => {
+          if (idx) baleTd.appendChild(document.createElement('br'));
+          baleTd.appendChild(document.createTextNode(bale));
+        });
+      }
+      tr.appendChild(baleTd);
 
       const actionTd = document.createElement('td');
       const editBtn = document.createElement('button');
@@ -1311,7 +1324,7 @@ async function openEditInward(entry) {
   set('editInwardToken', entry.customer_token || '');
   set('editInwardQuality', entry.quality || '');
   set('editInwardTakha', entry.total_takha || 0);
-  setBaleBoxes('editInwardBaleRows', String(entry.bale_numbers || '').split(',').map((s) => s.trim()).filter(Boolean));
+  setBaleBoxes('editInwardBaleRows', String(entry.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean));
   const errBox = document.getElementById('editInwardErrorMsg');
   if (errBox) errBox.style.display = 'none';
 
