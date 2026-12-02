@@ -3260,3 +3260,55 @@ select.form-input-plain {
   font-size: 0.85rem;
   color: #93c5fd;
 }
+
+/* Bale number input boxes (numeric, multi) */
+.bale-input-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.bale-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.bale-input-row .inward-bale-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.bale-remove {
+  flex: 0 0 auto;
+  min-width: 34px;
+  padding: 0.4rem 0.5rem;
+}
+
+.btn-add-bale {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-add-bale:hover {
+  background: rgba(59, 130, 246, 0.24);
+  color: #fff;
+}
+
+.btn-add-bale:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

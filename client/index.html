@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=161">
+  <link rel="stylesheet" href="style.css?v=162">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -452,8 +452,9 @@
             </div>
 
             <div class="form-group">
-              <label for="inwardBaleNumbers" class="form-label">Bale Numbers (1–30) *</label>
-              <textarea id="inwardBaleNumbers" class="form-input-plain" rows="4" placeholder="Har line par ek bale number daalein..."></textarea>
+              <label class="form-label">Bale Numbers (1–30) *</label>
+              <div class="bale-input-list" id="inwardBaleRows"></div>
+              <button type="button" class="btn-add-bale" id="inwardAddBaleBtn">+ Add Bale</button>
               <p class="form-hint" id="inwardBaleCount">0 / 30 bales</p>
             </div>
 
@@ -924,7 +925,8 @@
 
         <div class="form-group">
           <label class="form-label">Bale Numbers (1–30) *</label>
-          <textarea id="editInwardBales" class="form-input-plain" rows="3"></textarea>
+          <div class="bale-input-list" id="editInwardBaleRows"></div>
+          <button type="button" class="btn-add-bale" id="editInwardAddBaleBtn">+ Add Bale</button>
           <p class="form-hint" id="editInwardBaleCount">0 / 30 bales</p>
         </div>
 
@@ -966,6 +968,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=161"></script>
+  <script src="app.js?v=162"></script>
 </body>
 </html>

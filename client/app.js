@@ -1066,10 +1066,69 @@ function initDeleteLedger() {
 }
 
 // ===== INWARD (Transactions → Inward) =====
+// ===== BALE NUMBER INPUT BOXES (numeric keyboard, 1 to 30) =====
+function addBaleBox(containerId, value) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (container.querySelectorAll('.inward-bale-input').length >= 30) return;
+
+  const row = document.createElement('div');
+  row.className = 'bale-input-row';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.pattern = '[0-9]*';
+  input.autocomplete = 'off';
+  input.className = 'form-input-plain inward-bale-input';
+  input.placeholder = 'Bale No.';
+  if (value != null) input.value = String(value);
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'btn-action-remove bale-remove';
+  remove.title = 'Remove';
+  remove.textContent = '×';
+  remove.addEventListener('click', () => {
+    if (container.querySelectorAll('.inward-bale-input').length <= 1) {
+      input.value = '';
+      return;
+    }
+    row.remove();
+    if (containerId === 'inwardBaleRows') refreshBaleCount();
+    else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
+  });
+
+  input.addEventListener('input', () => {
+    if (containerId === 'inwardBaleRows') refreshBaleCount();
+    else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
+  });
+
+  row.appendChild(input);
+  row.appendChild(remove);
+  container.appendChild(row);
+}
+
+function setBaleBoxes(containerId, values) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  const list = values && values.length ? values : [''];
+  list.forEach((v) => addBaleBox(containerId, v === '' ? '' : v));
+  updateAddBaleButton(containerId);
+}
+
+function updateAddBaleButton(containerId) {
+  const btn = document.getElementById(containerId === 'inwardBaleRows' ? 'inwardAddBaleBtn' : 'editInwardAddBaleBtn');
+  if (!btn) return;
+  const container = document.getElementById(containerId);
+  btn.disabled = !!container && container.querySelectorAll('.inward-bale-input').length >= 30;
+}
+
 function parseBaleNumbers() {
-  const el = document.getElementById('inwardBaleNumbers');
-  if (!el) return [];
-  return el.value.split(/[\n,]+/).map((v) => v.trim()).filter(Boolean);
+  return Array.from(document.querySelectorAll('#inwardBaleRows .inward-bale-input'))
+    .map((el) => String(el.value || '').trim())
+    .filter(Boolean);
 }
 
 function refreshBaleCount() {
@@ -1081,6 +1140,7 @@ function refreshBaleCount() {
     label.classList.toggle('over-limit', count > 30);
   }
   if (total) total.value = String(count);
+  updateAddBaleButton('inwardBaleRows');
   recalcInwardTakha();
 }
 
@@ -1236,7 +1296,7 @@ async function openEditInward(entry) {
   set('editInwardToken', entry.customer_token || '');
   set('editInwardQuality', entry.quality || '');
   set('editInwardTakha', entry.total_takha || 0);
-  set('editInwardBales', String(entry.bale_numbers || '').split(',').map((s) => s.trim()).filter(Boolean).join('\n'));
+  setBaleBoxes('editInwardBaleRows', String(entry.bale_numbers || '').split(',').map((s) => s.trim()).filter(Boolean));
   const errBox = document.getElementById('editInwardErrorMsg');
   if (errBox) errBox.style.display = 'none';
 
@@ -1261,8 +1321,8 @@ async function openEditInward(entry) {
 }
 
 function refreshEditInwardBaleCount() {
-  const el = document.getElementById('editInwardBales');
-  const count = el ? el.value.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).length : 0;
+  const count = Array.from(document.querySelectorAll('#editInwardBaleRows .inward-bale-input'))
+    .map((el) => String(el.value || '').trim()).filter(Boolean).length;
   const label = document.getElementById('editInwardBaleCount');
   const total = document.getElementById('editInwardTotalBales');
   if (label) {
@@ -1270,6 +1330,7 @@ function refreshEditInwardBaleCount() {
     label.classList.toggle('over-limit', count > 30);
   }
   if (total) total.value = String(count);
+  updateAddBaleButton('editInwardBaleRows');
 }
 
 function initInwardEdit() {
@@ -1281,8 +1342,12 @@ function initInwardEdit() {
   if (cancelBtn) cancelBtn.addEventListener('click', closeEditInwardModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeEditInwardModal(); });
 
-  const bales = document.getElementById('editInwardBales');
-  if (bales) bales.addEventListener('input', refreshEditInwardBaleCount);
+  const addBtn = document.getElementById('editInwardAddBaleBtn');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    addBaleBox('editInwardBaleRows', '');
+    refreshEditInwardBaleCount();
+  });
+  setBaleBoxes('editInwardBaleRows', []);
 
   const form = document.getElementById('editInwardForm');
   if (form) {
@@ -1297,8 +1362,8 @@ function initInwardEdit() {
       const customerToken = document.getElementById('editInwardToken').value.trim();
       const quality = document.getElementById('editInwardQuality').value.trim();
       const totalTakha = document.getElementById('editInwardTakha').value;
-      const rawBales = document.getElementById('editInwardBales').value;
-      const baleNumbers = rawBales.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+      const baleNumbers = Array.from(document.querySelectorAll('#editInwardBaleRows .inward-bale-input'))
+        .map((el) => String(el.value || '').trim()).filter(Boolean);
 
       if (!customerId || !customerCode || !customerToken || !quality) {
         if (errBox) { errBox.textContent = 'Customer, Code, Token aur Quality zaroori hain.'; errBox.style.display = 'block'; }
@@ -1357,8 +1422,12 @@ function initInwardForm() {
   const cancelBtn = document.getElementById('inwardCancelBtn');
   if (cancelBtn) cancelBtn.addEventListener('click', goBack);
 
-  const bales = document.getElementById('inwardBaleNumbers');
-  if (bales) bales.addEventListener('input', refreshBaleCount);
+  const addBtn = document.getElementById('inwardAddBaleBtn');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    addBaleBox('inwardBaleRows', '');
+    refreshBaleCount();
+  });
+  setBaleBoxes('inwardBaleRows', []);
   refreshBaleCount();
 
   form.addEventListener('submit', async (e) => {
@@ -1403,6 +1472,7 @@ function initInwardForm() {
       const data = await res.json();
       if (data.success) {
         form.reset();
+        setBaleBoxes('inwardBaleRows', []);
         clearFieldDropdown('inwardCustomer', 'Select Customer...');
         clearFieldDropdown('inwardCode', 'Select Code...');
         clearFieldDropdown('inwardToken', 'Select Token...');
