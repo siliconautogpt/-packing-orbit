@@ -3315,3 +3315,40 @@ select.form-input-plain {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* FORCE: 3 bale boxes per line — kisi bhi purane rule se override na ho */
+#inwardPage #inwardBaleRows,
+#editInwardBaleRows {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.25rem !important;
+  width: 100% !important;
+}
+
+#inwardPage #inwardBaleRows .bale-input-row,
+#editInwardBaleRows .bale-input-row {
+  width: 100% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.15rem !important;
+}
+
+#inwardPage #inwardBaleRows .inward-bale-input,
+#editInwardBaleRows .inward-bale-input {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0.3rem 0.2rem !important;
+  font-size: 0.72rem !important;
+  text-align: center !important;
+  height: 30px !important;
+  box-sizing: border-box !important;
+}
+
+#inwardPage #inwardBaleRows .bale-remove,
+#editInwardBaleRows .bale-remove {
+  width: 20px !important;
+  min-width: 20px !important;
+  padding: 0.2rem 0 !important;
+  font-size: 0.68rem !important;
+}
