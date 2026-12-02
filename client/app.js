@@ -3143,12 +3143,13 @@ function buildInwardBadgeCanvas(e) {
   const balesPatchY = balesBottom + 18;
   const totalPatchY = Math.min(balesPatchY + 66, 780);
 
-  // Bales — light cyan patch (just above Total Takha)
+  // Total Bales — light cyan patch (just above Total Takha)
   ctx.fillStyle = '#cffafe';
   ctx.fillRect(40, balesPatchY, 558, 58);
-  put('Bales', 44, balesPatchY + 38, '20px Arial', '#4b5563');
+  put('Total Bales', 44, balesPatchY + 38, '20px Arial', '#4b5563');
   ctx.textAlign = 'right';
-  put(e.bale_numbers != null ? e.bale_numbers : '—', 590, balesPatchY + 38, 'bold 30px Arial', '#0e7490', 200);
+  const totalBalesCount = e.total_bales != null && e.total_bales !== '' ? e.total_bales : bales.length;
+  put(totalBalesCount, 590, balesPatchY + 38, 'bold 30px Arial', '#0e7490', 200);
   ctx.textAlign = 'left';
 
   // Total Takha — light green patch

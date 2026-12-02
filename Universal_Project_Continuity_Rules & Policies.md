@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.97.0` (Badge + WhatsApp Share Restored)
+- **Current Version:** `v0.97.1` (Badge Total Bales Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 22:46:05 IST] - v0.97.1
+- **Session:** Badge — Total Bales Label + No Duplicate Bale Numbers.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: badge me cyan patch ki heading **"Bales"** print ho rahi thi (Total Bales chahiye) aur usme bale numbers dobara (Bale Numbers ke baad) print ho ja rahe the.
+  - Fix: cyan patch label **"Total Bales"**, value = `e.total_bales` (ya bale count fallback). Duplicate `e.bale_numbers` print hata diya — bale numbers sirf ek dafa hollow boxes me dikhte hain.
+  - Verify: served JS me `Total Bales` label + `totalBalesCount` hooks present, syntax OK, server 200.
+  - Rule **Section 15.35** me update.
+  - Cache-busted `style.css?v=173` / `app.js?v=173`; DB version `v0.97.1`.
+  - Bumped version to `v0.97.1`.
+
 ### [2026-12-02 21:56:44 IST] - v0.97.0
 - **Session:** Inward Badge Image + Direct WhatsApp Share Restore.
 - **Agent:** OpenCode AI Assistant
@@ -349,7 +360,7 @@ Packing Orbit/
   - Badge spec intact: 638×1011 px, 300 DPI, QR, T&C, real signature JPG, rectangle ink stamp, dark-green header/footer.
   - Verify: signature.jpg 200, qrcode.js loaded, served hooks 5, server 200.
   - Rule **Section 15.32** me share section record.
-  - Cache-busted `style.css?v=172` / `app.js?v=172`; DB version `v0.97.0`.
+  - Cache-busted `style.css?v=173` / `app.js?v=173`; DB version `v0.97.1`.
   - Bumped version to `v0.97.0`.
 
 ### [2026-12-02 21:39:15 IST] - v0.96.0
@@ -3028,7 +3039,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.97.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.97.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3418,5 +3429,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Badge image: **638×1011 px portrait PNG, 300 DPI** (`pngWithDpi()`), white background, dark-green header + full-width footer, 200px black QR, T&C, real `signature.jpg`, rectangle red ink stamp.
 - APK native bridge: `window.PackingOrbitNative.shareImageToWhatsApp(base64, phone, '')` → `jid = <digits>@s.whatsapp.net` + `EXTRA_STREAM`, package `com.whatsapp`.
 - Phone source: inward entry ka `mobile_number` (10-digit ya 91-prefixed). Web fallback `navigator.share` with image file; **koi caption nahi, download nahi**.
+- Badge cyan patch label **"Total Bales"** (count), bale numbers sirf hollow boxes me ek dafa — duplicate print nahi (v0.97.1).
 - Entry/cache: `inwardEntryCache` list se set hona chahiye, warna share nahi chalega.
 - Naye data fields aaye to badge function ko `badgeBales()` jaise helpers se adapt karein — purane field names (`party_name`, `mobile`, `token`) map karlein.
