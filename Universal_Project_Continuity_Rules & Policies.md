@@ -113,8 +113,8 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.90.1` (Ledger Delete Inward Protection)
-- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **Table below every card: SECTION 15.33 (mandatory for all future cards).** **Final state: SECTION 15.22 (Login + Subscription only, baaki sab placeholder). Dropdown rule: SECTION 15.30 (sab inline field-dropdown list — native picker/full-screen dono nahi; 15.29 override). Table below every card: SECTION 15.33.**
+- **Current Version:** `v0.90.2` (Default Group = Head Model)
+- **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
 - **Last Action Taken:** 
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-02 08:45:00 IST] - v0.90.2
+- **Session:** Foundational Rule — Default Group = Tally-style Head.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya: **Default Group ek Head ki tarah hai** (Tally me har Ledger ek Header ke under create hota hai). Poora project DB schema isi ke according banega.
+  - Ye principle **Section 15.34 (FOUNDATIONAL & MANDATORY)** me record kiya gaya.
+  - Rule: koi bhi ledger/customer/employee **bina Head (Under group) ke create nahi** — DB me `under_group_id` NOT NULL hai (verify kiya).
+  - Koi naya master/data table banayein to usme Head reference (`under_group_id` ya ledger ke through) zaroori hai.
+  - Koi code/CSS/JS change nahi — doc-only. DB version `v0.90.2`.
+  - Bumped version to `v0.90.2`.
+
 ### [2026-12-02 08:12:00 IST] - v0.90.1
 - **Session:** Ledger Delete — Inward Record Protection.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +355,7 @@ Packing Orbit/
   - `ledger_records` check bhi waise hi; dono combine `blockedBy` array me.
   - Verify: `NOORI` ledger (inward me token ke taur par use) delete attempt → 400 `Cannot delete "NOORI" because it's assign severals records.` + `blockedBy:["Inward Record"]`; ledger count 3 hi rahega.
   - Rule **Section 15.31** me amendment record.
-  - Cache-busted `style.css?v=160` / `app.js?v=160`; DB version `v0.90.1`.
+  - Cache-busted `style.css?v=160` / `app.js?v=160`; DB version `v0.90.2`.
   - Bumped version to `v0.90.1`.
 
 ### [2026-12-02 07:48:22 IST] - v0.90.0
@@ -2867,7 +2878,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.90.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.90.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3232,3 +3243,21 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   5. New Ledger → Customer, Ledger Name, Under, Created
   6. Ledger Delete → Customer, Ledger Name, Under, Created
   7. Inward → Date/Time, Inward No, Customer Name, Code, Token, Quality, Total Takha, Total Bales, Bale Numbers
+
+### 15.34 FOUNDATIONAL & MANDATORY — Default Group = Head (Tally Model) (v0.90.2)
+> **Ye poore Packing Orbit DB design ka的基本原理 hai.** Koi bhi naya table/field/card isse violate nahi karna.
+- **Default Group = Head / Header** (Tally-style). Jaise Tally me har Ledger kisi **Head/Group** ke under create hota hai, waise hi Packing Orbit me har **Ledger, Customer aur Employee** kisi Default Group (Under) ke under create hota hai.
+- **Poora DB schema isi model ke around bana hai aur aage bani hoga:**
+  - `groups` = master Head table.
+  - `customers.under_group_id` — NOT NULL
+  - `employees.under_group_id` — NOT NULL
+  - `ledgers.under_group_id` — NOT NULL
+  - `inward_entries` → customer/ledger ke through Head se linked (blueprint: customer_code, customer_token, quality = ledger names, jo Head ke under hain).
+  - `ledger_records.ledger_id` → ledger → Head.
+- **Koi bhi record bina Head ke exist nahi karega** — naya master/data table banate waqt Head reference (direct `under_group_id` ya ledger ke through) zaroori hai.
+- Head hi decide karta hai:
+  1. card ki **group-wise table** (har Head ki apni table),
+  2. **conditional fields** (Quality Head → Per Bales Takha),
+  3. **dropdown filters** (Code/Token/Quality lists usi Head ke ledgers se),
+  4. **delete protection** (Head ya uske under ka record ho to delete blocked).
+- Kabhi bhi kisi entity ko "free-floating" (Head ke bina) na banayein.
