@@ -1293,6 +1293,7 @@ const server = http.createServer(async (req, res) => {
       ${customerId ? 'WHERE i.customer_id = ?' : ''}
       ORDER BY b.bale_number
     `).all(...filterParams);
+    const allBaleRows = db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all();
     const ledgerRows = db.prepare(`
       SELECT l.ledger_name, g.group_name
       FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
@@ -1319,6 +1320,7 @@ const server = http.createServer(async (req, res) => {
         qualities: unique(inward.map((r) => r.quality)),
         qualityTakha,
         bales: unique(baleRows.map((r) => r.bale_number)),
+        allBales: unique(allBaleRows.map((r) => r.bale_number)),
         transports: byGroup('Transport'),
         tempos: byGroup('Tempo Numbers'),
         hammals: byGroup('Transport Hammal')

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.2.2` (Outward Edit Bale Dropdown)
+- **Current Version:** `v1.2.3` (Outward Bale Dropdown Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 21:43:06 IST] - v1.2.3
+- **Session:** Outward Bale Numbers Dropdown Fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: Bale Numbers inline dropdown khulne par "Koi option nahi" dikh jata tha ya list overwrite ho jati thi.
+  - Root cause: generic `initFieldDropdowns()` har dropdown open par `renderFieldDropdownList(key)` call karta hai — multi-select (`data-multi="1"`) ke liye state nahi hoti, isliye wo list ko "Koi option nahi" se replace kar deta tha.
+  - Fix: multi-select dropdowns ke liye generic render skip (`if (wrap.dataset.multi !== '1')`).
+  - User ne kaha "Inward DB me jo bhi records hain har customer ke woh dikhne chahiye" — API ab `allBales` bhi deta hai (saare customers ke Inward bale numbers). Bale dropdown hamesha `allBales` dikhata hai; Code/Token/Quality customer-scoped rahte hain.
+  - Verify: customer 4 → filtered bales 10, allBales 20; no customer → 20 bales; served hook present, server 200.
+  - Rule **Section 15.42** me update.
+  - Cache-busted `style.css?v=189` / `app.js?v=189`; DB version `v1.2.3`.
+  - Bumped version to `v1.2.3`.
+
 ### [2026-12-03 21:17:35 IST] - v1.2.2
 - **Session:** Outward Edit Modal — Bale Numbers Inline Dropdown.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +358,7 @@ Packing Orbit/
   - Edit submit ab selected array bhejta hai; customer change parClear.
   - Verify: served HTML/JS hooks, syntax OK, server 200.
   - Rule **Section 15.42** me update.
-  - Cache-busted `style.css?v=188` / `app.js?v=188`; DB version `v1.2.2`.
+  - Cache-busted `style.css?v=189` / `app.js?v=189`; DB version `v1.2.3`.
   - Bumped version to `v1.2.2`.
 
 ### [2026-12-03 21:07:00 IST] - v1.2.1
@@ -3255,7 +3268,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.3)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
