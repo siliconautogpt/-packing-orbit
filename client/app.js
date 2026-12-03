@@ -1616,13 +1616,11 @@ function refreshOutwardBaleCount() {
 }
 
 function refreshEditOutwardBaleCount() {
-  const count = Array.from(document.querySelectorAll('#editOutwardBaleRows .inward-bale-input'))
-    .map((el) => String(el.value || '').trim()).filter(Boolean).length;
+  const count = editOutwardSelectedBales.length;
   const label = document.getElementById('editOutwardBaleCount');
   const total = document.getElementById('editOutwardTotalBales');
-  if (label) label.textContent = count + ' / 30 bales';
+  if (label) label.textContent = count + ' bales selected';
   if (total) total.value = String(count);
-  updateAddBaleButton('editOutwardBaleRows');
 }
 
 function initOutwardBaleMulti() {
@@ -1642,6 +1640,46 @@ function initOutwardBaleMulti() {
     const input = document.getElementById('outwardBalesInput');
     if (input) input.value = outwardSelectedBales.join(', ');
     refreshOutwardBaleCount();
+  });
+}
+
+let editOutwardSelectedBales = [];
+
+function initEditOutwardBaleMulti() {
+  const list = document.getElementById('editOutwardBalesList');
+  if (!list || list.dataset.init) return;
+  list.dataset.init = '1';
+  list.addEventListener('click', (e) => {
+    const opt = e.target.closest('.field-option');
+    if (!opt) return;
+    e.stopPropagation();
+    const val = String(opt.getAttribute('data-value') || '');
+    if (!val) return;
+    const idx = editOutwardSelectedBales.indexOf(val);
+    if (idx >= 0) editOutwardSelectedBales.splice(idx, 1);
+    else editOutwardSelectedBales.push(val);
+    opt.classList.toggle('selected', idx < 0);
+    const input = document.getElementById('editOutwardBalesInput');
+    if (input) input.value = editOutwardSelectedBales.join(', ');
+    refreshEditOutwardBaleCount();
+  });
+}
+
+function setEditOutwardBaleOptions(values) {
+  const list = document.getElementById('editOutwardBalesList');
+  if (!list) return;
+  list.innerHTML = '';
+  const opts = (values || []).map((v) => ({ value: String(v), label: String(v) }));
+  if (!opts.length) {
+    list.innerHTML = '<div class="field-option-empty">Koi Inward bale number nahi</div>';
+    return;
+  }
+  opts.forEach((o) => {
+    const el = document.createElement('div');
+    el.className = 'field-option' + (editOutwardSelectedBales.includes(o.value) ? ' selected' : '');
+    el.setAttribute('data-value', o.value);
+    el.textContent = o.label;
+    list.appendChild(el);
   });
 }
 
@@ -1844,7 +1882,10 @@ async function openEditOutward(entry) {
   set('editOutwardToken', entry.customer_token || '');
   set('editOutwardQuality', entry.quality || '');
   set('editOutwardTakha', entry.total_takha || 0);
-  setBaleBoxes('editOutwardBaleRows', String(entry.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean));
+  editOutwardSelectedBales = String(entry.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+  const editBalesInput = document.getElementById('editOutwardBalesInput');
+  if (editBalesInput) editBalesInput.value = editOutwardSelectedBales.join(', ');
+  setEditOutwardBaleOptions((outwardOptionsCache || {}).bales || []);
   const errBox = document.getElementById('editOutwardErrorMsg');
   if (errBox) errBox.style.display = 'none';
 
@@ -1955,9 +1996,10 @@ function initOutwardEdit() {
   if (closeBtn) closeBtn.addEventListener('click', closeEditOutwardModal);
   if (cancelBtn) cancelBtn.addEventListener('click', closeEditOutwardModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeEditOutwardModal(); });
-  const addBtn = document.getElementById('editOutwardAddBaleBtn');
-  if (addBtn) addBtn.addEventListener('click', () => { addBaleBox('editOutwardBaleRows', ''); refreshEditOutwardBaleCount(); });
-  setBaleBoxes('editOutwardBaleRows', []);
+  initEditOutwardBaleMulti();
+  editOutwardSelectedBales = [];
+  const editBalesInput = document.getElementById('editOutwardBalesInput');
+  if (editBalesInput) editBalesInput.value = '';
 
   const form = document.getElementById('editOutwardForm');
   if (form) {
@@ -1970,8 +2012,7 @@ function initOutwardEdit() {
       const customerCode = document.getElementById('editOutwardCode').value.trim();
       const customerToken = document.getElementById('editOutwardToken').value.trim();
       const quality = document.getElementById('editOutwardQuality').value.trim();
-      const baleNumbers = Array.from(document.querySelectorAll('#editOutwardBaleRows .inward-bale-input'))
-        .map((el) => String(el.value || '').trim()).filter(Boolean);
+      const baleNumbers = editOutwardSelectedBales.slice();
       if (!customerId || !customerCode || !customerToken || !quality || baleNumbers.length < 1) {
         if (errBox) { errBox.textContent = 'Saari required fields bharin.'; errBox.style.display = 'block'; }
         return;
@@ -2514,6 +2555,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initDeleteLedger);
   safe(initInwardForm);
   safe(initOutwardBaleMulti);
+  safe(initEditOutwardBaleMulti);
   safe(initOutwardForm);
   safe(initOutwardEdit);
   safe(initInwardEdit);

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.2.1` (Outward Customer-wise Filter)
+- **Current Version:** `v1.2.2` (Outward Edit Bale Dropdown)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 21:17:35 IST] - v1.2.2
+- **Session:** Outward Edit Modal — Bale Numbers Inline Dropdown.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Entry card me Bale Numbers pehle se inline multi-select dropdown tha, lekin **Edit modal** me abhi bhi numeric text boxes the — user ne wahi notice kiya.
+  - Edit modal ka Bale Numbers block bhi **inline multi-select dropdown** me convert kiya (`editOutwardBalesInput` / `editOutwardBalesList`).
+  - `editOutwardSelectedBales` state + `initEditOutwardBaleMulti()` + `setEditOutwardBaleOptions()` — options `outwardOptionsCache.bales` (ussi customer ke Inward bales) se.
+  - Edit submit ab selected array bhejta hai; customer change parClear.
+  - Verify: served HTML/JS hooks, syntax OK, server 200.
+  - Rule **Section 15.42** me update.
+  - Cache-busted `style.css?v=188` / `app.js?v=188`; DB version `v1.2.2`.
+  - Bumped version to `v1.2.2`.
+
 ### [2026-12-03 21:07:00 IST] - v1.2.1
 - **Session:** Outward — Customer-wise Inward Filtering.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +356,7 @@ Packing Orbit/
   - `GET /api/outward/options?customerId=` ab inward_entries + inward_bales ko customer_id se filter karta hai.
   - Client: customer select karte hi baaki 4 dropdowns clear + `loadOutwardOptions(chosen.value)`.
   - Verify: Rajkamal (id 4) → Code `NM`, Token `Rajkamal Plus`, Quality `Cot...`, Bales `300..505`; Faizan (id 2) → Code `FF`, Token `FAMOUS`, Quality `PC...`, Bales `2000..2009` — alag-alag ✅.
-  - Cache-busted `style.css?v=187` / `app.js?v=187`; DB version `v1.2.1`.
+  - Cache-busted `style.css?v=188` / `app.js?v=188`; DB version `v1.2.2`.
   - Bumped version to `v1.2.1`.
 
 ### [2026-12-03 20:42:51 IST] - v1.2.0
@@ -3242,7 +3255,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
