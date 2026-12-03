@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.5` (Employee Register Button Fix)
+- **Current Version:** `v1.0.6` (Strong PIN)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 15:12:27 IST] - v1.0.6
+- **Session:** Strong PIN Generation.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha strong PIN ki zarurat hai (6-digit numeric kamzor tha).
+  - Naya `generateStrongPin()` — **12 characters**, upper + lower + digit + special (`!@#$%&*`), `crypto.randomInt` se cryptographic random, Fisher-Yates shuffle.
+  - Saare auto-generated PINs (Customer, Employee, Admin) ab is function se ban rahe hain (4 jagah replace).
+  - Verify: temp employee ka PIN `5YSw&@5*&rBB` (12 chars, mixed) — usse login SUCCESS; cleanup ke baad 1 employee, 6 users.
+  - Ye purely server-side hai — client UI change nahi.
+  - Rule **Section 15.40** me record.
+  - Cache-busted `style.css?v=183` / `app.js?v=183`; DB version `v1.0.6`.
+  - Bumped version to `v1.0.6`.
+
 ### [2026-12-03 10:36:36 IST] - v1.0.5
 - **Session:** Employee Register Button Fix.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +357,7 @@ Packing Orbit/
   - Fix: wo check hata diya — ab sirf mobile (10-digit) aur Under validate hote hain, phir `/api/admin/employees` par POST.
   - Verify: served JS me stray ref = 0, syntax OK, server 200.
   - Rule **Section 15.39** me note.
-  - Cache-busted `style.css?v=182` / `app.js?v=182`; DB version `v1.0.5`.
+  - Cache-busted `style.css?v=183` / `app.js?v=183`; DB version `v1.0.6`.
   - Bumped version to `v1.0.5`.
 
 ### [2026-12-03 10:22:15 IST] - v1.0.4
@@ -3172,7 +3185,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.5)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.6)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3596,3 +3609,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Public API `/api/public/employees` quick-login list ke liye — **PIN/Password kabhi expose nahi**; user PIN manually type karta hai.
 - PIN admin ko table me "PIN (Admin View)" me dikhta hai.
 - **Submit handler (v1.0.5):** sirf mobile + Under validate karein — koi bhi doosre card ka variable (jaise `customerName`) yahan reference NA karein, warna ReferenceError se button kaam band ho jata hai.
+
+### 15.40 MANDATORY — Strong PIN Generation (v1.0.6)
+- Saare auto-generated PINs **strong** honi chahiye: **12 characters**, kam se kam 1 uppercase, 1 lowercase, 1 digit, 1 special character.
+- Generator: `generateStrongPin()` — `crypto.randomInt` se random pick + Fisher-Yates shuffle. Kabhi bhi simple 6-digit numeric PIN NA banayein.
+- Customer / Employee / Admin registration sab isi function ka use karte hain.
+- PIN DB me store, admin table me "PIN (Admin View)" me dikh jati hai; user login me mobile + PIN type karta hai.
+- Old 6-digit PINs (pehle banaye gaye) apne aap strong nahi hote — zarurat ho to admin unhe re-register/edit kare.
