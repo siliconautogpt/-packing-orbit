@@ -1757,7 +1757,7 @@ async function loadOutwardOptions(customerId) {
       outwardPerBalesTakha = Number(outwardQualityTakha[chosen.value] || 0);
       recalcOutwardTakha();
     });
-    setOutwardBaleOptions(d.allBales || d.bales);
+    setOutwardBaleOptions(d.bales);
     setFieldDropdown('outwardTransport', toOpts(d.transports), '');
     setFieldDropdown('outwardTempo', toOpts(d.tempos), '');
     setFieldDropdown('outwardHammal', toOpts(d.hammals), '');
@@ -1974,7 +1974,7 @@ function initOutwardForm() {
         clearFieldDropdown('outwardTransport', 'Select Transport...');
         clearFieldDropdown('outwardTempo', 'Select Tempo...');
         clearFieldDropdown('outwardHammal', 'Select Hammal...');
-        setOutwardBaleOptions((outwardOptionsCache || {}).allBales || (outwardOptionsCache || {}).bales || []);
+        setOutwardBaleOptions((outwardOptionsCache || {}).bales || []);
         outwardPerBalesTakha = 0;
         refreshOutwardBaleCount();
         if (resultBox) { resultBox.textContent = data.message || ('Outward ' + data.data.outwardNo + ' save ho gaya.'); resultBox.style.display = 'block'; }

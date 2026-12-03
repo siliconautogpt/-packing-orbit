@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.2.3` (Outward Bale Dropdown Fix)
+- **Current Version:** `v1.2.4` (Outward Bale Customer-only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 21:56:16 IST] - v1.2.4
+- **Session:** Outward Bale Numbers — Customer-only Inward Records.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne clarify kiya: **sirf Outward me selected Customer Name ke Inward records** Bale Numbers dropdown me dikhein — saare customers ke nahi (v1.2.3 wala `allBales` revert).
+  - Client ab filtered `d.bales` use karta hai (API `?customerId=` se filtered), entry + edit dono me.
+  - Multi-select overwrite fix (v1.2.3) waise hi rahega.
+  - Verify: served `setOutwardBaleOptions(d.bales)` present, CSS/JS v190, server 200.
+  - Rule **Section 15.42** me update.
+  - Cache-busted `style.css?v=190` / `app.js?v=190`; DB version `v1.2.4`.
+  - Bumped version to `v1.2.4`.
+
 ### [2026-12-03 21:43:06 IST] - v1.2.3
 - **Session:** Outward Bale Numbers Dropdown Fix.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +357,7 @@ Packing Orbit/
   - User ne kaha "Inward DB me jo bhi records hain har customer ke woh dikhne chahiye" — API ab `allBales` bhi deta hai (saare customers ke Inward bale numbers). Bale dropdown hamesha `allBales` dikhata hai; Code/Token/Quality customer-scoped rahte hain.
   - Verify: customer 4 → filtered bales 10, allBales 20; no customer → 20 bales; served hook present, server 200.
   - Rule **Section 15.42** me update.
-  - Cache-busted `style.css?v=189` / `app.js?v=189`; DB version `v1.2.3`.
+  - Cache-busted `style.css?v=190` / `app.js?v=190`; DB version `v1.2.4`.
   - Bumped version to `v1.2.3`.
 
 ### [2026-12-03 21:17:35 IST] - v1.2.2
@@ -3268,7 +3280,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.3)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.4)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
