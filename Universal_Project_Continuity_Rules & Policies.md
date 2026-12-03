@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.98.0` (Action Buttons Spacing)
+- **Current Version:** `v0.98.1` (Row Colour Strips)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 07:56:41 IST] - v0.98.1
+- **Session:** Inward Rows — Colour Strip Separator.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward table ki har row ke neeche colour strip separator add kiya:
+    - main row: blue bottom border (rgba 59,130,246,.28) + alternate halka blue background.
+    - detail (expand) row: green bottom border.
+    - pehla expand column: 3px blue left accent strip.
+  - CSS-only change. Verify: served CSS me rule present, server 200.
+  - Cache-busted `style.css?v=175` / `app.js?v=175`; DB version `v0.98.1`.
+  - Bumped version to `v0.98.1`.
+
 ### [2026-12-03 07:48:09 IST] - v0.98.0
 - **Session:** Inward Action Buttons — Proper Line Spacing.
 - **Agent:** OpenCode AI Assistant
@@ -342,7 +354,7 @@ Packing Orbit/
   - Inward table Action column me teeno buttons (Edit / Delete / Share Badge) ek hi line me aa jate the.
   - Fix: action cell ko `inward-action-cell` class, CSS `flex-direction: column; gap: 0.25rem` — **ek button per line**, width 100%, chhota font, proper spacing.
   - Verify: served JS 1 hook, CSS 2 hooks, syntax OK, server 200.
-  - Cache-busted `style.css?v=174` / `app.js?v=174`; DB version `v0.98.0`.
+  - Cache-busted `style.css?v=175` / `app.js?v=175`; DB version `v0.98.1`.
   - Bumped version to `v0.98.0`.
 
 ### [2026-12-02 22:46:05 IST] - v0.97.1
@@ -3049,7 +3061,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.98.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.98.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.

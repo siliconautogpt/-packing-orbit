@@ -3480,3 +3480,20 @@ select.form-input-plain {
   line-height: 1.2;
   white-space: nowrap;
 }
+
+/* Inward rows — colour strip separator */
+#inwardDataTable .inward-main-row td {
+  border-bottom: 2px solid rgba(59, 130, 246, 0.28) !important;
+}
+
+#inwardDataTable .inward-main-row:nth-child(4n+1) td {
+  background: rgba(59, 130, 246, 0.06);
+}
+
+#inwardDataTable .inward-detail-row td {
+  border-bottom: 2px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+#inwardDataTable .expand-col {
+  border-left: 3px solid #3b82f6 !important;
+}
