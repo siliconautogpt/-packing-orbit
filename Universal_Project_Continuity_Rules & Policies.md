@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 10:15:00 IST] - v1.0.3
+- **Session:** APK Release Retry (v1.0.2 build failed).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - GitHub release check: latest published APK **v1.0.1**; `v1.0.2` workflow (`run 47035945632`) **failed** at "Build debug APK" (exit 1) — code diff se koi build-breaking change nahi tha, transient Gradle failure likely.
+  - Local `client/signature.jpg` galti se delete hua tha — git se restore kiya (remote tag me file thi, phir bhi safety ke liye).
+  - `package.json` version `0.58.0` tha (purana) — `1.0.3` kiya.
+  - Naya commit + tag `v1.0.3` banaya taake fresh APK build trigger ho.
+  - User ko Termux se push karna hoga (yahan GitHub credentials nahi).
+  - Cache/DB version unchanged for app code (`v1.0.2` wala hi UI chal raha hai).
+  - Bumped release version to `v1.0.3`.
+
 ### [2026-12-03 10:00:23 IST] - v1.0.2
 - **Session:** Admin Control Panel — Admin-Only Access Hardened.
 - **Agent:** OpenCode AI Assistant
