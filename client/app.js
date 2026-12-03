@@ -461,6 +461,12 @@ function openEmployeeRegistrationCard() {
 }
 
 // Admin Control Panel → "Customer Registration" sub-menu
+// Admin Control Panel → "Admin Registration" sub-menu
+function openAdminRegistrationCard() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  showAdminPanel('Admin Registration');
+}
+
 function openCustomerRegistrationCard() {
   if (!currentUser || currentUser.role !== 'admin') return;
   showAdminPanel('Customer Registration');
@@ -499,16 +505,18 @@ function showAdminPanel(viewName) {
   if (panel) panel.style.display = 'block';
 
   // Keval wahi card dikhaayein jo sub-menu se khula hai (overlap nahi)
+  const isAdminReg = viewName === 'Admin Registration';
   const isCustomer = viewName === 'Customer Registration';
   const isEmployee = viewName === 'Employees Registration';
   const isDelete = viewName === 'Delete (Only By Admin)';
   const cards = document.querySelectorAll('#adminControlPanelPage .info-page-card');
   cards.forEach((card) => {
     let show = false;
-    if (isCustomer) show = card.id === 'customerRegistrationCard';
+    if (isAdminReg) show = card.id === 'adminRegistrationCard';
+    else if (isCustomer) show = card.id === 'customerRegistrationCard';
     else if (isEmployee) show = card.id === 'employeeRegistrationCard';
     else if (isDelete) show = card.id === 'deleteGroupCard';
-    else show = card.id !== 'customerRegistrationCard' && card.id !== 'employeeRegistrationCard' && card.id !== 'deleteGroupCard';
+    else show = card.id !== 'adminRegistrationCard' && card.id !== 'customerRegistrationCard' && card.id !== 'employeeRegistrationCard' && card.id !== 'deleteGroupCard';
     card.style.display = show ? '' : 'none';
   });
 
@@ -516,6 +524,7 @@ function showAdminPanel(viewName) {
   if (currentView) currentView.textContent = viewName;
 
   loadGroupsList();
+  if (isAdminReg) loadRegisteredAdmins();
   if (isCustomer) loadRegisteredCustomers();
   if (isEmployee) loadRegisteredEmployees();
   if (isCustomer) loadUnderGroupOptions();
@@ -530,6 +539,72 @@ function closeAdminControlPanel() {
 }
 
 // ===== DEFAULT GROUPS (Admin Control Panel — sirf Group Name field) =====
+async function loadRegisteredAdmins() {
+  const tbody = document.getElementById('registeredAdminsBody');
+  if (!tbody) return;
+  try {
+    const res = await fetch('/api/admin/admins', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+    const rows = data.data || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Koi admin nahi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((a) =>
+      '<tr><td><strong>' + escapeHtml(a.full_name || '') + '</strong></td><td>' +
+      escapeHtml(a.identifier || '') + '</td><td>' +
+      (a.is_active ? 'Active' : 'Inactive') + '</td></tr>'
+    ).join('');
+  } catch (err) {
+    console.error('Error loading admins:', err);
+  }
+}
+
+function initAdminRegistration() {
+  const form = document.getElementById('adminRegisterForm');
+  if (!form) return;
+
+  const cancelBtn = document.getElementById('adminRegisterCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('adminRegisterErrorMsg');
+    if (errBox) errBox.style.display = 'none';
+
+    const adminName = document.getElementById('adminNameInput').value.trim();
+    const mobileNumber = document.getElementById('adminMobileInput').value.trim();
+    const password = document.getElementById('adminPasswordInput').value.trim();
+
+    if (!adminName || !/^\d{10}$/.test(mobileNumber) || !password) {
+      if (errBox) { errBox.textContent = 'Admin Name, 10-digit mobile aur Password zaroori hain.'; errBox.style.display = 'block'; }
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/admins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+        body: JSON.stringify({ adminName, mobileNumber, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        alert(data.message || 'Admin register ho gaya.');
+        loadRegisteredAdmins();
+      } else if (errBox) {
+        errBox.textContent = data.message || 'Register nahi ho paya.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
+}
+
 async function loadGroupsList() {
   const token = sessionStorage.getItem('packing_orbit_session');
   const tbody = document.getElementById('groupsTableBody');
@@ -1964,6 +2039,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initSidebarDrawer);
   safe(initMandatoryAuthGate);
   safe(initAdminFeatures);
+  safe(initAdminRegistration);
   safe(initGroupCreate);
   safe(initCustomerRegistration);
   safe(initCustomerEdit);
@@ -2288,6 +2364,11 @@ function syncAdminNavItem() {
       </svg>
     </a>
     <ul class="nav-sublist">
+      <li class="nav-subitem" data-sub-menu="adminRegistration">
+        <a href="#admin-registration" class="nav-link">
+          <span class="nav-label">Admin Registration</span>
+        </a>
+      </li>
       <li class="nav-subitem" data-sub-menu="createGroup">
         <a href="#create-group" class="nav-link">
           <span class="nav-label">Create Group</span>
@@ -2329,7 +2410,10 @@ function syncAdminNavItem() {
       sub.classList.add('active');
       const subMenu = sub.getAttribute('data-sub-menu');
       const currentView = document.getElementById('currentViewName');
-      if (subMenu === 'customerRegistration') {
+      if (subMenu === 'adminRegistration') {
+        if (currentView) currentView.textContent = 'Admin Registration';
+        openAdminRegistrationCard();
+      } else if (subMenu === 'customerRegistration') {
         if (currentView) currentView.textContent = 'Customer Registration';
         openCustomerRegistrationCard();
       } else if (subMenu === 'employeeRegistration') {

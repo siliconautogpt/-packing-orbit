@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.98.2` (Admins/Labour Groups Removed)
+- **Current Version:** `v0.99.0` (Admin Registration Card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 08:40:22 IST] - v0.99.0
+- **Session:** Admin Registration Option in Admin Control Panel.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha Admin Control Panel me Admin Registration ka option nahi hai — add kiya.
+  - Naya sub-menu **Admin Registration** + card (Admin Name, Mobile Number username, Password, Cancel/Back + Register Admin) + registered admins table (Section 15.33).
+  - Server: `GET/POST /api/admin/admins` — admin-only, `users` table me `role='admin'` create, unique mobile check.
+  - Client: `openAdminRegistrationCard()`, `loadRegisteredAdmins()`, `initAdminRegistration()`, card toggle in `showAdminPanel()`.
+  - Verify: list me pehle sirf 1 admin, temp admin register → list me 2, cleanup → wapas 1 admin; served hooks present, server 200.
+  - Rule **Section 15.36** me record.
+  - Cache-busted `style.css?v=176` / `app.js?v=176`; DB version `v0.99.0`.
+  - Bumped version to `v0.99.0`.
+
 ### [2026-12-03 08:20:00 IST] - v0.98.2
 - **Session:** Remove Admins & Labour Groups (Keep One Admin).
 - **Agent:** OpenCode AI Assistant
@@ -356,7 +369,7 @@ Packing Orbit/
     - detail (expand) row: green bottom border.
     - pehla expand column: 3px blue left accent strip.
   - CSS-only change. Verify: served CSS me rule present, server 200.
-  - Cache-busted `style.css?v=175` / `app.js?v=175`; DB version `v0.98.2`.
+  - Cache-busted `style.css?v=176` / `app.js?v=176`; DB version `v0.99.0`.
   - Bumped version to `v0.98.1`.
 
 ### [2026-12-03 07:48:09 IST] - v0.98.0
@@ -3073,7 +3086,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.98.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.99.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3466,3 +3479,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Badge cyan patch label **"Total Bales"** (count), bale numbers sirf hollow boxes me ek dafa — duplicate print nahi (v0.97.1).
 - Entry/cache: `inwardEntryCache` list se set hona chahiye, warna share nahi chalega.
 - Naye data fields aaye to badge function ko `badgeBales()` jaise helpers se adapt karein — purane field names (`party_name`, `mobile`, `token`) map karlein.
+
+### 15.36 MANDATORY — Admin Registration Card (v0.99.0)
+- **Location:** Admin Control Panel → **Admin Registration** sub-menu (admin-only).
+- **Fields:** Admin Name, Mobile Number (username, 10-digit), Password — buttons Cancel/Back + Register Admin.
+- **Table (Section 15.33):** Admin Name · Mobile (Username) · Status.
+- API: `GET /api/admin/admins` (list), `POST /api/admin/admins` `{ adminName, mobileNumber, password }` — admin-only, unique mobile.
+- DB: `users` table me `role='admin'`, `full_name`, `password_hash` — koi nayi table nahi.
+- **Existing admin hamesha rahega** — naya admin add karne se purana admin nahi hat jata.

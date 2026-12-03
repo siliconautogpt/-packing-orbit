@@ -228,6 +228,58 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Admin registration (admin-only) ---
+  if (pathname === '/api/admin/admins' && (req.method === 'GET' || req.method === 'POST')) {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin admin register kar sakta hai.' }));
+      return;
+    }
+
+    if (req.method === 'GET') {
+      const rows = db.prepare(`
+        SELECT id, identifier, full_name, is_active, created_at
+        FROM users WHERE role = 'admin' ORDER BY id ASC
+      `).all();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, data: rows }));
+      return;
+    }
+
+    try {
+      const body = await parseJsonBody(req);
+      const adminName = String(body.adminName || '').trim();
+      const mobile = String(body.mobileNumber || '').trim();
+      const password = String(body.password || '').trim();
+
+      if (!adminName || !/^\d{10}$/.test(mobile) || !password) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Admin Name, 10-digit Mobile Number aur Password zaroori hain.' }));
+        return;
+      }
+      const result = db.prepare(`
+        INSERT INTO users (identifier, full_name, role, password_hash, is_active)
+        VALUES (?, ?, 'admin', ?, 1)
+      `).run(mobile, adminName, password);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Admin "${adminName}" register ho gaya.`,
+        data: { id: Number(result.lastInsertRowid), identifier: mobile, full_name: adminName }
+      }));
+    } catch (err) {
+      const isDup = String(err.message || '').includes('UNIQUE constraint failed');
+      res.writeHead(isDup ? 400 : 500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: isDup ? 'Ye mobile number pehle se registered hai.' : err.message
+      }));
+    }
+    return;
+  }
+
   // --- API: Admin — delete a Default Group (only by Admin, with record check) ---
   if (pathname === '/api/admin/groups/delete' && req.method === 'POST') {
     try {
