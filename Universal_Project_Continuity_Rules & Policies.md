@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.1` (Quick Login Dynamic Admins)
+- **Current Version:** `v1.0.2` (Admin-Only Panel Access)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 10:00:23 IST] - v1.0.2
+- **Session:** Admin Control Panel — Admin-Only Access Hardened.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya: Admin Control Panel ka access **sirf aur sirf Admins** ka rahega.
+  - Client: `showAdminPanel()` me guard add — non-admin directly call kare to `switchTab('home')`. `switchTab()` me bhi `adminControlPanel` ke liye admin check.
+  - Pehle se maujood: `syncAdminNavItem()` non-admin ke liye nav item remove karta hai; `openAdminControlPanel()` aur sab sub-menu openers me role check; 21 server admin APIs me `role !== 'admin'` guard.
+  - Verify: temp employee se admin groups/admins/ledgers APIs → sab 403/success:false; cleanup ke baad 6 admins, 12 groups safe; served JS guard present.
+  - Rule **Section 15.38** me record.
+  - Cache-busted `style.css?v=180` / `app.js?v=180`; DB version `v1.0.2`.
+  - Bumped version to `v1.0.2`.
+
 ### [2026-12-03 09:15:06 IST] - v1.0.1
 - **Session:** Quick Login List — Naye Admins Shamil.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +357,7 @@ Packing Orbit/
   - Main admin (`admin`) ke liye `admin123` auto-fill, baaki admins ke liye sirf identifier bharti hai — password manually type karna hoga (security).
   - Verify: 6 admins API se aa rahe hain (Waseem Bari, Ateequrrahman, Ziyaurrahman, Rashid Bhikku, Asjadurrahman + Main Admin), served hooks 7, server 200.
   - Rule **Section 15.37** me update.
-  - Cache-busted `style.css?v=179` / `app.js?v=179`; DB version `v1.0.1`.
+  - Cache-busted `style.css?v=180` / `app.js?v=180`; DB version `v1.0.2`.
   - Bumped version to `v1.0.1`.
 
 ### [2026-12-03 08:56:52 IST] - v1.0.0
@@ -3124,7 +3136,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3532,3 +3544,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Naye admins user **Admin Control Panel → Admin Registration** se khud create karega — wo apne aap quick-login list me aa jayenge.
 - Main admin (`admin`) ka password `admin123` auto-fill; baaki admins ka password manually type hota hai.
 - Login page par mobile/username field se koi bhi registered identifier manually type karke login kiya ja sakta hai.
+
+### 15.38 MANDATORY — Admin Control Panel Access (v1.0.2)
+- **Admin Control Panel aur uske saare sub-menus/cards/functions sirf `role === 'admin'` ke liye.** Employee/Customer/Subscriber ko ye panel dikhega bhi nahi.
+- Client guards: `syncAdminNavItem()` (nav item remove), `openAdminControlPanel()`, `showAdminPanel()`, `switchTab('adminControlPanel')`, aur har sub-menu opener.
+- Server guards: har `/api/admin/*` endpoint par `if (!authUser || authUser.role !== 'admin')` → 403. Sirf `/api/public/admins` public hai (login quick-list ke liye, usme password/PIN nahi).
+- Ye rule kabhi relax NA karein — koi bhi naya admin card/API banaye to pehle role check lagayein.

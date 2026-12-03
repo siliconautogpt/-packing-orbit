@@ -103,6 +103,9 @@ function switchTab(tab) {
       !(currentUser && ['admin', 'employee'].includes(currentUser.role))) {
     tab = 'home';
   }
+  if (tab === 'adminControlPanel' && !(currentUser && currentUser.role === 'admin')) {
+    tab = 'home';
+  }
 
   // Track where this page was opened from (origin-aware Back)
   if (!navigatingBack && tab !== currentViewKey) {
@@ -480,6 +483,12 @@ function openCreateGroupCard() {
 }
 
 function showAdminPanel(viewName) {
+  // Admin Control Panel — sirf aur sirf Admins ke liye
+  if (!currentUser || currentUser.role !== 'admin') {
+    switchTab('home');
+    return;
+  }
+
   if (!navigatingBack && currentViewKey !== 'adminControlPanel') {
     viewHistory.push(currentViewKey);
     if (viewHistory.length > 30) viewHistory.shift();
