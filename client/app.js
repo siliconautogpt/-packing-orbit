@@ -1681,16 +1681,27 @@ async function loadOutwardMeta() {
       value: String(c.id),
       label: (c.customer_name || '') + ' — ' + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
     }));
-    setFieldDropdown('outwardCustomer', customers, '', () => {});
+    setFieldDropdown('outwardCustomer', customers, '', (chosen) => {
+      clearFieldDropdown('outwardCode', 'Select Code...');
+      clearFieldDropdown('outwardToken', 'Select Token...');
+      clearFieldDropdown('outwardQuality', 'Select Quality...');
+      outwardSelectedBales = [];
+      const input = document.getElementById('outwardBalesInput');
+      if (input) input.value = '';
+      outwardPerBalesTakha = 0;
+      refreshOutwardBaleCount();
+      loadOutwardOptions(chosen.value);
+    });
     await loadOutwardOptions();
   } catch (err) {
     console.error('Error loading outward meta:', err);
   }
 }
 
-async function loadOutwardOptions() {
+async function loadOutwardOptions(customerId) {
   try {
-    const res = await fetch('/api/outward/options', {
+    const url = '/api/outward/options' + (customerId ? '?customerId=' + encodeURIComponent(customerId) : '');
+    const res = await fetch(url, {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();

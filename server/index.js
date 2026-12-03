@@ -1279,11 +1279,20 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const customerId = parseInt(url.searchParams.get('customerId'), 10);
+    const filterSql = customerId ? 'WHERE customer_id = ?' : '';
+    const filterParams = customerId ? [customerId] : [];
     const inward = db.prepare(`
       SELECT customer_code, customer_token, quality, total_takha, total_bales
-      FROM inward_entries ORDER BY id DESC
-    `).all();
-    const baleRows = db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all();
+      FROM inward_entries ${filterSql} ORDER BY id DESC
+    `).all(...filterParams);
+    const baleRows = db.prepare(`
+      SELECT DISTINCT b.bale_number
+      FROM inward_bales b
+      JOIN inward_entries i ON i.id = b.inward_id
+      ${customerId ? 'WHERE i.customer_id = ?' : ''}
+      ORDER BY b.bale_number
+    `).all(...filterParams);
     const ledgerRows = db.prepare(`
       SELECT l.ledger_name, g.group_name
       FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
