@@ -1588,11 +1588,12 @@ async function deleteInward(entry) {
 
 // ===== OUTWARD (Transactions → Outward) — same design as Inward =====
 let outwardEntryCache = [];
+let outwardSelectedBales = [];
+let outwardQualityTakha = {};
+let outwardOptionsCache = {};
 
 function parseOutwardBales() {
-  return Array.from(document.querySelectorAll('#outwardBaleRows .inward-bale-input'))
-    .map((el) => String(el.value || '').replace(/[^0-9]/g, '').slice(0, 5))
-    .filter(Boolean);
+  return outwardSelectedBales.slice();
 }
 
 let outwardPerBalesTakha = 0;
@@ -1609,12 +1610,8 @@ function refreshOutwardBaleCount() {
   const count = parseOutwardBales().length;
   const label = document.getElementById('outwardBaleCount');
   const total = document.getElementById('outwardTotalBales');
-  if (label) {
-    label.textContent = count + ' / 30 bales';
-    label.classList.toggle('over-limit', count > 30);
-  }
+  if (label) label.textContent = count + ' bales selected';
   if (total) total.value = String(count);
-  updateAddBaleButton('outwardBaleRows');
   recalcOutwardTakha();
 }
 
@@ -1623,12 +1620,48 @@ function refreshEditOutwardBaleCount() {
     .map((el) => String(el.value || '').trim()).filter(Boolean).length;
   const label = document.getElementById('editOutwardBaleCount');
   const total = document.getElementById('editOutwardTotalBales');
-  if (label) {
-    label.textContent = count + ' / 30 bales';
-    label.classList.toggle('over-limit', count > 30);
-  }
+  if (label) label.textContent = count + ' / 30 bales';
   if (total) total.value = String(count);
   updateAddBaleButton('editOutwardBaleRows');
+}
+
+function initOutwardBaleMulti() {
+  const list = document.getElementById('outwardBalesList');
+  if (!list || list.dataset.init) return;
+  list.dataset.init = '1';
+  list.addEventListener('click', (e) => {
+    const opt = e.target.closest('.field-option');
+    if (!opt) return;
+    e.stopPropagation();
+    const val = String(opt.getAttribute('data-value') || '');
+    if (!val) return;
+    const idx = outwardSelectedBales.indexOf(val);
+    if (idx >= 0) outwardSelectedBales.splice(idx, 1);
+    else outwardSelectedBales.push(val);
+    opt.classList.toggle('selected', idx < 0);
+    const input = document.getElementById('outwardBalesInput');
+    if (input) input.value = outwardSelectedBales.join(', ');
+    refreshOutwardBaleCount();
+  });
+}
+
+function setOutwardBaleOptions(values) {
+  const list = document.getElementById('outwardBalesList');
+  if (!list) return;
+  list.innerHTML = '';
+  const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
+  const opts = toOpts(values || []);
+  if (!opts.length) {
+    list.innerHTML = '<div class="field-option-empty">Koi Inward bale number nahi</div>';
+    return;
+  }
+  opts.forEach((o) => {
+    const el = document.createElement('div');
+    el.className = 'field-option' + (outwardSelectedBales.includes(o.value) ? ' selected' : '');
+    el.setAttribute('data-value', String(o.value));
+    el.textContent = o.label;
+    list.appendChild(el);
+  });
 }
 
 async function loadOutwardMeta() {
@@ -1648,41 +1681,37 @@ async function loadOutwardMeta() {
       value: String(c.id),
       label: (c.customer_name || '') + ' — ' + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
     }));
-    setFieldDropdown('outwardCustomer', customers, '', (chosen) => {
-      clearFieldDropdown('outwardCode', 'Select Code...');
-      clearFieldDropdown('outwardToken', 'Select Token...');
-      clearFieldDropdown('outwardQuality', 'Select Quality...');
-      outwardPerBalesTakha = 0;
-      recalcOutwardTakha();
-      loadOutwardLedgerOptions(chosen.value);
-    });
+    setFieldDropdown('outwardCustomer', customers, '', () => {});
+    await loadOutwardOptions();
   } catch (err) {
     console.error('Error loading outward meta:', err);
   }
 }
 
-async function loadOutwardLedgerOptions(customerId) {
+async function loadOutwardOptions() {
   try {
-    const res = await fetch('/api/outward/ledger-options?customerId=' + encodeURIComponent(customerId), {
+    const res = await fetch('/api/outward/options', {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
-    if (!data.success) return;
-    const rows = data.data || [];
-    const names = (predicate) => [...new Set(
-      rows.filter(predicate).map((r) => String(r.ledger_name || '').trim()).filter(Boolean)
-    )];
-    const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
+    if (!data.success || !data.data) return;
+    const d = data.data;
+    outwardOptionsCache = d;
+    outwardQualityTakha = d.qualityTakha || {};
+    const toOpts = (arr) => (arr || []).map((v) => ({ value: v, label: v }));
 
-    setFieldDropdown('outwardCode', toOpts(names((r) => String(r.group_name || '') === 'Customer Code')), '');
-    setFieldDropdown('outwardToken', toOpts(names((r) => String(r.group_name || '') === 'Customer Token')), '');
-    setFieldDropdown('outwardQuality', toOpts(names((r) => String(r.group_name || '').toLowerCase().includes('quality'))), '', (chosen) => {
-      const match = rows.find((r) => String(r.ledger_name || '').trim() === String(chosen.value || '').trim());
-      outwardPerBalesTakha = match && match.per_bales_takha != null ? Number(match.per_bales_takha) : 0;
+    setFieldDropdown('outwardCode', toOpts(d.codes), '');
+    setFieldDropdown('outwardToken', toOpts(d.tokens), '');
+    setFieldDropdown('outwardQuality', toOpts(d.qualities), '', (chosen) => {
+      outwardPerBalesTakha = Number(outwardQualityTakha[chosen.value] || 0);
       recalcOutwardTakha();
     });
+    setOutwardBaleOptions(d.bales);
+    setFieldDropdown('outwardTransport', toOpts(d.transports), '');
+    setFieldDropdown('outwardTempo', toOpts(d.tempos), '');
+    setFieldDropdown('outwardHammal', toOpts(d.hammals), '');
   } catch (err) {
-    console.error('Error loading outward ledger options:', err);
+    console.error('Error loading outward options:', err);
   }
 }
 
@@ -1698,12 +1727,13 @@ async function loadOutwardList() {
     const rows = data.data || [];
     outwardEntryCache = rows;
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#9ca3af;">Abhi koi outward entry nahi.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#9ca3af;">Abhi koi outward entry nahi.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
     const labels = ['Date & Time', 'Outward No.', 'Customer Name', 'Customer Code',
-      'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
+      'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers',
+      'Transport', 'Tempo Numbers', 'Transport Hammal'];
 
     rows.forEach((e) => {
       const tr = document.createElement('tr');
@@ -1719,7 +1749,8 @@ async function loadOutwardList() {
 
       const bales = String(e.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
       const values = [e.outward_at, e.outward_no, e.customer_name, e.customer_code,
-        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || ''];
+        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '',
+        e.transport, e.tempo_number, e.transport_hammal];
       values.forEach((v, idx) => {
         const td = document.createElement('td');
         if (idx === 8) {
@@ -1755,7 +1786,7 @@ async function loadOutwardList() {
       detailTr.className = 'inward-detail-row';
       detailTr.style.display = 'none';
       const detailTd = document.createElement('td');
-      detailTd.colSpan = 11;
+      detailTd.colSpan = 14;
       const grid = document.createElement('div');
       grid.className = 'row-detail-grid';
       labels.forEach((label, idx) => {
@@ -1839,9 +1870,9 @@ function initOutwardForm() {
   if (!form) return;
   const cancelBtn = document.getElementById('outwardCancelBtn');
   if (cancelBtn) cancelBtn.addEventListener('click', goBack);
-  const addBtn = document.getElementById('outwardAddBaleBtn');
-  if (addBtn) addBtn.addEventListener('click', () => { addBaleBox('outwardBaleRows', ''); refreshOutwardBaleCount(); });
-  setBaleBoxes('outwardBaleRows', []);
+  outwardSelectedBales = [];
+  const balesInput = document.getElementById('outwardBalesInput');
+  if (balesInput) balesInput.value = '';
   refreshOutwardBaleCount();
 
   form.addEventListener('submit', async (e) => {
@@ -1870,16 +1901,26 @@ function initOutwardForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
         body: JSON.stringify({ customerId: Number(customerId), customerCode, customerToken, quality,
-          totalTakha: Number(document.getElementById('outwardTotalTakha').value || 0), baleNumbers })
+          totalTakha: Number(document.getElementById('outwardTotalTakha').value || 0), baleNumbers,
+          transport: fieldDropdownValue('outwardTransport'),
+          tempoNumber: fieldDropdownValue('outwardTempo'),
+          transportHammal: fieldDropdownValue('outwardHammal')
+        })
       });
       const data = await res.json();
       if (data.success) {
         form.reset();
-        setBaleBoxes('outwardBaleRows', []);
+        outwardSelectedBales = [];
+        const balesInput = document.getElementById('outwardBalesInput');
+        if (balesInput) balesInput.value = '';
         clearFieldDropdown('outwardCustomer', 'Select Customer...');
         clearFieldDropdown('outwardCode', 'Select Code...');
         clearFieldDropdown('outwardToken', 'Select Token...');
         clearFieldDropdown('outwardQuality', 'Select Quality...');
+        clearFieldDropdown('outwardTransport', 'Select Transport...');
+        clearFieldDropdown('outwardTempo', 'Select Tempo...');
+        clearFieldDropdown('outwardHammal', 'Select Hammal...');
+        setOutwardBaleOptions((outwardOptionsCache || {}).bales || []);
         outwardPerBalesTakha = 0;
         refreshOutwardBaleCount();
         if (resultBox) { resultBox.textContent = data.message || ('Outward ' + data.data.outwardNo + ' save ho gaya.'); resultBox.style.display = 'block'; }
@@ -1925,11 +1966,15 @@ function initOutwardEdit() {
         return;
       }
       try {
+        const existing = outwardEntryCache.find((x) => x.id === id) || {};
         const res = await fetch('/api/outward/update', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
           body: JSON.stringify({ id, customerId: Number(customerId), customerCode, customerToken, quality,
-            totalTakha: Number(document.getElementById('editOutwardTakha').value || 0), baleNumbers })
+            totalTakha: Number(document.getElementById('editOutwardTakha').value || 0), baleNumbers,
+            transport: existing.transport || '', tempoNumber: existing.tempo_number || '',
+            transportHammal: existing.transport_hammal || ''
+          })
         });
         const data = await res.json();
         if (data.success) { closeEditOutwardModal(); alert(data.message || 'Outward update ho gaya.'); loadOutwardList(); }
@@ -2457,6 +2502,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initNewLedgerForm);
   safe(initDeleteLedger);
   safe(initInwardForm);
+  safe(initOutwardBaleMulti);
   safe(initOutwardForm);
   safe(initOutwardEdit);
   safe(initInwardEdit);

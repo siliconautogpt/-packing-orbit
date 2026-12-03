@@ -1270,6 +1270,54 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: OUTWARD options (Inwarded-only fields + Ledger-created transport fields) ---
+  if (pathname === '/api/outward/options' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+
+    const inward = db.prepare(`
+      SELECT customer_code, customer_token, quality, total_takha, total_bales
+      FROM inward_entries ORDER BY id DESC
+    `).all();
+    const baleRows = db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all();
+    const ledgerRows = db.prepare(`
+      SELECT l.ledger_name, g.group_name
+      FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
+      WHERE g.group_name IN ('Transport', 'Tempo Numbers', 'Transport Hammal')
+      ORDER BY g.group_name, l.id
+    `).all();
+
+    const unique = (arr) => [...new Set(arr.map((v) => String(v || '').trim()).filter(Boolean))];
+    const qualityTakha = {};
+    inward.forEach((r) => {
+      if (!r.quality || qualityTakha[r.quality] != null) return;
+      const per = r.total_bales ? Number(r.total_takha || 0) / Number(r.total_bales) : 0;
+      qualityTakha[r.quality] = per;
+    });
+
+    const byGroup = (name) => unique(ledgerRows.filter((r) => r.group_name === name).map((r) => r.ledger_name));
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      data: {
+        codes: unique(inward.map((r) => r.customer_code)),
+        tokens: unique(inward.map((r) => r.customer_token)),
+        qualities: unique(inward.map((r) => r.quality)),
+        qualityTakha,
+        bales: unique(baleRows.map((r) => r.bale_number)),
+        transports: byGroup('Transport'),
+        tempos: byGroup('Tempo Numbers'),
+        hammals: byGroup('Transport Hammal')
+      }
+    }));
+    return;
+  }
+
   // --- API: OUTWARD meta (date/time + next outward no + customers) ---
   if (pathname === '/api/outward/meta' && req.method === 'GET') {
     const authUser = getAuthUser(req);
@@ -1350,14 +1398,19 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      const transport = String(body.transport || '').trim();
+      const tempoNumber = String(body.tempoNumber || '').trim();
+      const transportHammal = String(body.transportHammal || '').trim();
       const outwardNo = generateOutwardNo();
       const nowIST = getISTInwardDateTime();
       const result = db.prepare(`
         INSERT INTO outward_entries
-          (outward_no, outward_at, customer_id, customer_name, customer_code, customer_token, quality, total_takha, total_bales)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (outward_no, outward_at, customer_id, customer_name, customer_code, customer_token, quality,
+           total_takha, total_bales, transport, tempo_number, transport_hammal)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(outwardNo, nowIST, customerId, customer.customer_name || '', customerCode, customerToken,
-        quality, Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length);
+        quality, Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length,
+        transport || null, tempoNumber || null, transportHammal || null);
 
       const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
       baleList.forEach((bale) => insertBale.run(Number(result.lastInsertRowid), bale));
@@ -1410,11 +1463,15 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
         return;
       }
+      const transport = String(body.transport || '').trim();
+      const tempoNumber = String(body.tempoNumber || '').trim();
+      const transportHammal = String(body.transportHammal || '').trim();
       db.prepare(`
         UPDATE outward_entries SET customer_id=?, customer_name=?, customer_code=?, customer_token=?,
-          quality=?, total_takha=?, total_bales=? WHERE id=?
+          quality=?, total_takha=?, total_bales=?, transport=?, tempo_number=?, transport_hammal=? WHERE id=?
       `).run(customerId, customer.customer_name || '', customerCode, customerToken, quality,
-        Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length, id);
+        Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length,
+        transport || null, tempoNumber || null, transportHammal || null, id);
       db.prepare('DELETE FROM outward_bales WHERE outward_id = ?').run(id);
       const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
       baleList.forEach((bale) => insertBale.run(id, bale));

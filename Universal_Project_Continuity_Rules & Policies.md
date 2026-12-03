@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.1.0` (Outward Card)
+- **Current Version:** `v1.2.0` (Outward Amendments)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,25 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 20:42:51 IST] - v1.2.0
+- **Session:** Outward Card Amendments — Inwarded-only Lists + Transport Fields.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Fields Order: Date/Time, Outward No, Customer Name (as-is), phir:
+    - **Customer Code** — inline dropdown of **Inwarded-only Codes** (inward_entries).
+    - **Customer Token** — inline dropdown of **Inwarded-only Tokens**.
+    - **Quality** — inline dropdown of **Inwarded-only Qualities**.
+    - **Bale Numbers** — inline **multi-select dropdown** of **Inwarded-only Bale Numbers** (tap toggle, selected comma-joined).
+    - **Total Takha** — auto formula (quality ke inward per-bales takha × selected bales).
+    - **Total Bales** — selected bales count.
+    - **Transport / Tempo Numbers / Transport Hammal** — inline dropdowns of **Ledger-created** records under respective groups.
+  - Naya API `GET /api/outward/options` (inward values + ledger transport groups). DB migration: `outward_entries.transport`, `tempo_number`, `transport_hammal`.
+  - Add/update/list aur table (14 cols) me naye fields. Edit par naye fields preserve.
+  - Verify: options API codes `[NM, FF]`, tokens `[Rajkamal Plus, FAMOUS]`, qualities 2, bales 20; save with transport/tempo/hammal SUCCESS; cleanup; served hooks; server 200.
+  - Rule **Section 15.42** me update.
+  - Cache-busted `style.css?v=186` / `app.js?v=186`; DB version `v1.2.0`.
+  - Bumped version to `v1.2.0`.
+
 ### [2026-12-03 18:34:05 IST] - v1.1.0
 - **Session:** Outward Card — Same Design As Inward.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +364,7 @@ Packing Orbit/
   - DB: `outward_entries` + `outward_bales` tables.
   - Verify: meta `OUT-03122026-0001`, save SUCCESS with 2 bales, list OK, cleanup, served hooks, server 200.
   - Rule **Section 15.42** me record.
-  - Cache-busted `style.css?v=185` / `app.js?v=185`; DB version `v1.1.0`.
+  - Cache-busted `style.css?v=186` / `app.js?v=186`; DB version `v1.2.0`.
   - Bumped version to `v1.1.0`.
 
 ### [2026-12-03 15:51:37 IST] - v1.0.7
@@ -3212,7 +3231,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.1.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3653,7 +3672,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.42 MANDATORY — Outward Card (v1.1.0)
 - **Transactions → Outward** card Inward ka exactly same blueprint follow karta hai.
-- Fields: Date & Time (auto, hyphen format), Outward No (auto `OUT-DDMMYYYY-NNNN`), Customer Name / Code / Token / Quality (inline dropdowns, selected customer ke ledgers se), Total Takha (auto = Per Bales Takha × Bales), Bale Numbers (1–30, 5-digit numeric boxes, 3 per line, Enter fast entry), Total Bales (auto).
+- Fields (v1.2.0): Date & Time + Outward No + Customer Name (as-is); phir **Customer Code / Token / Quality / Bale Numbers** — sab **Inwarded-only** values ke inline dropdowns (Bale Numbers multi-select); **Total Takha** auto formula; **Total Bales** selected bales count; **Transport / Tempo Numbers / Transport Hammal** — Ledger-created records ke inline dropdowns.
 - Table: heading **"Outward"**, row ▶ expand/collapse, **Edit / Delete** actions, amber colour strip separator.
-- DB: `outward_entries` + `outward_bales`. APIs: `/api/outward/meta`, `/ledger-options`, `/add`, `/update`, `/delete`, `/list` — admin + employee.
+- DB: `outward_entries` (`transport`, `tempo_number`, `transport_hammal` ke saath) + `outward_bales`. APIs: `/api/outward/meta`, `/ledger-options`, `/add`, `/update`, `/delete`, `/list` — admin + employee.
 - Share Badge feature abhi **sirf Inward** ke liye hai; Outward me nahi.
