@@ -1900,14 +1900,18 @@ let refreshLoginRole = null;
 
 async function loadQuickLoginOptions() {
   try {
-    const [adminsRes, employeesRes] = await Promise.all([
+    const [adminsRes, employeesRes, customersRes] = await Promise.all([
       fetch('/api/public/admins'),
-      fetch('/api/public/employees')
+      fetch('/api/public/employees'),
+      fetch('/api/public/customers')
     ]);
     const adminsData = await adminsRes.json();
     const employeesData = await employeesRes.json();
+    const customersData = await customersRes.json();
     const admins = adminsData.success ? (adminsData.data || []) : [];
     const employees = employeesData.success ? (employeesData.data || []) : [];
+
+    const customers = customersData.success ? (customersData.data || []) : [];
 
     const options = [
       ...admins.map((a) => ({
@@ -1921,6 +1925,12 @@ async function loadQuickLoginOptions() {
         label: (e.full_name || e.identifier) + ' — ' + e.identifier,
         group: 'Packing Labour' + (e.under_group ? ' · ' + e.under_group : ''),
         meta: { role: 'employee', password: '' }
+      })),
+      ...customers.map((c) => ({
+        value: c.identifier,
+        label: (c.full_name || c.identifier) + ' — ' + c.identifier,
+        group: 'Customer' + (c.under_group ? ' · ' + c.under_group : ''),
+        meta: { role: 'customer', password: '' }
       }))
     ];
     QUICK_ACCOUNT_OPTIONS = options.length ? options : QUICK_ACCOUNT_OPTIONS;

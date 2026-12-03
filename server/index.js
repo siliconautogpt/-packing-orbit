@@ -406,6 +406,19 @@ const server = http.createServer(async (req, res) => {
 
       const pin = generateStrongPin();
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
+
+      // Login account — customer mobile + generated PIN se login kar sakta hai
+      const existingUser = db.prepare('SELECT id FROM users WHERE identifier = ?').get(mobile);
+      if (existingUser) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Ye mobile number pehle se registered hai.' }));
+        return;
+      }
+      db.prepare(`
+        INSERT INTO users (identifier, full_name, role, password_hash, pin, is_active, firm_id)
+        VALUES (?, ?, 'customer', ?, ?, 1, 1)
+      `).run(mobile, customerName, pin, pin);
+
       const result = db.prepare(`
         INSERT INTO customers (customer_name, mobile_number, under_group_id, password_hash, pin, created_at)
         VALUES (?, ?, ?, ?, ?, ?)
@@ -426,6 +439,20 @@ const server = http.createServer(async (req, res) => {
         message: isDup ? 'Ye mobile number pehle se registered hai.' : err.message
       }));
     }
+    return;
+  }
+
+  // --- API: Public customer list for Login quick-account (no PIN exposed) ---
+  if (pathname === '/api/public/customers' && req.method === 'GET') {
+    const rows = db.prepare(`
+      SELECT u.identifier, u.full_name, g.group_name AS under_group
+      FROM users u
+      LEFT JOIN customers c ON c.mobile_number = u.identifier
+      LEFT JOIN groups g ON g.id = c.under_group_id
+      WHERE u.role = 'customer' AND u.is_active = 1 ORDER BY u.id ASC
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
     return;
   }
 
@@ -538,7 +565,8 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      if (user.password_hash !== password.trim()) {
+      const supplied = password.trim();
+      if (user.password_hash !== supplied && user.pin !== supplied) {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Galat Password ya PIN! Kripya check karein.' }));
         return;

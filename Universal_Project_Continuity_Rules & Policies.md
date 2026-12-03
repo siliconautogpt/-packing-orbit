@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.6` (Strong PIN)
+- **Current Version:** `v1.0.7` (Customer Login Like Employees)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 15:51:37 IST] - v1.0.7
+- **Session:** Customer Login Set Like Employees.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha Customer login ko Employees jaisa set karna hai.
+  - Customer registration par ab `users` me `role='customer'` account banta hai — **mobile + generated strong PIN** se login.
+  - Login endpoint ab **password ya PIN** dono accept karta hai.
+  - Public API `/api/public/customers` (naam + mobile + under group, PIN nahi) — Customer tab ke quick-login list me customers dikhte hain.
+  - Purane 2 customers (Rajkamal 9172583355, Rashid Seth 9172800584) ko strong PIN se backfill kiya; teesra mobile 9371783705 employee ke liye already use ho raha tha — skip.
+  - Verify: customer login SUCCESS (role=customer, firm Hans Packing Firm); wrong firm block; cleanup, server 200.
+  - Rule **Section 15.41** me record.
+  - Cache-busted `style.css?v=184` / `app.js?v=184`; DB version `v1.0.7`.
+  - Bumped version to `v1.0.7`.
+
 ### [2026-12-03 15:12:27 IST] - v1.0.6
 - **Session:** Strong PIN Generation.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +359,7 @@ Packing Orbit/
   - Verify: temp employee ka PIN `5YSw&@5*&rBB` (12 chars, mixed) — usse login SUCCESS; cleanup ke baad 1 employee, 6 users.
   - Ye purely server-side hai — client UI change nahi.
   - Rule **Section 15.40** me record.
-  - Cache-busted `style.css?v=183` / `app.js?v=183`; DB version `v1.0.6`.
+  - Cache-busted `style.css?v=184` / `app.js?v=184`; DB version `v1.0.7`.
   - Bumped version to `v1.0.6`.
 
 ### [2026-12-03 10:36:36 IST] - v1.0.5
@@ -3185,7 +3199,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.6)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.7)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3616,3 +3630,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Customer / Employee / Admin registration sab isi function ka use karte hain.
 - PIN DB me store, admin table me "PIN (Admin View)" me dikh jati hai; user login me mobile + PIN type karta hai.
 - Old 6-digit PINs (pehle banaye gaye) apne aap strong nahi hote — zarurat ho to admin unhe re-register/edit kare.
+
+### 15.41 MANDATORY — Customer Login (v1.0.7)
+- Customer Registration par `customers` table ke saath `users` me **`role='customer'`** account banta hai (`firm_id=1`), **mobile + generated strong PIN** se login.
+- Login endpoint **password ya PIN** dono accept karta hai.
+- Customer tab ke quick-login list ke liye `/api/public/employees` ki tarah `/api/public/customers` — **PIN/Password kabhi expose nahi**.
+- Customer **firm-bound** hai — doosri firm select karne par login block.
+- Ek mobile number `users` me unique hai — agar koi mobile employee/admin ke liye already use ho to customer registration us mobile se block hoti hai.
