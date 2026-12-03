@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.98.1` (Row Colour Strips)
+- **Current Version:** `v0.98.2` (Admins/Labour Groups Removed)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 08:20:00 IST] - v0.98.2
+- **Session:** Remove Admins & Labour Groups (Keep One Admin).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki instruction: **Admins aur Labour groups remove**, lekin **ek existing admin chahiye**.
+  - Delete kiye: group `Admins` (id 17) aur `Labour` (id 12) + Labour ke under wala 1 employee record.
+  - **Admin user `admin` (id 1, role admin) safe** — login SUCCESS verify. `users` me total 1 user.
+  - Ab **12 Default Groups**: Bale Numbers, Cotton Quality, Customer Code, Customer Registration, Customer Token, PC Quality, Per Bales Takha, Quality, Roto Quality, Tempo Numbers, Transport, Transport Hammal.
+  - API `GET /api/admin/groups` bhi 12 groups dikhata hai.
+  - Data + doc-only change — koi CSS/JS nahi. DB version `v0.98.2`.
+  - Bumped version to `v0.98.2`.
+
 ### [2026-12-03 07:56:41 IST] - v0.98.1
 - **Session:** Inward Rows — Colour Strip Separator.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +356,7 @@ Packing Orbit/
     - detail (expand) row: green bottom border.
     - pehla expand column: 3px blue left accent strip.
   - CSS-only change. Verify: served CSS me rule present, server 200.
-  - Cache-busted `style.css?v=175` / `app.js?v=175`; DB version `v0.98.1`.
+  - Cache-busted `style.css?v=175` / `app.js?v=175`; DB version `v0.98.2`.
   - Bumped version to `v0.98.1`.
 
 ### [2026-12-03 07:48:09 IST] - v0.98.0
@@ -3061,7 +3073,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.98.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.98.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
