@@ -1301,6 +1301,7 @@ async function loadInwardList() {
       });
 
       const actionTd = document.createElement('td');
+      actionTd.className = 'inward-action-cell';
       actionTd.setAttribute('data-col', '9');
       const editBtn = document.createElement('button');
       editBtn.type = 'button';

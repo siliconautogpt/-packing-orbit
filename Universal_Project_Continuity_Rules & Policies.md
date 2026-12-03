@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.97.1` (Badge Total Bales Fix)
+- **Current Version:** `v0.98.0` (Action Buttons Spacing)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 07:48:09 IST] - v0.98.0
+- **Session:** Inward Action Buttons — Proper Line Spacing.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward table Action column me teeno buttons (Edit / Delete / Share Badge) ek hi line me aa jate the.
+  - Fix: action cell ko `inward-action-cell` class, CSS `flex-direction: column; gap: 0.25rem` — **ek button per line**, width 100%, chhota font, proper spacing.
+  - Verify: served JS 1 hook, CSS 2 hooks, syntax OK, server 200.
+  - Cache-busted `style.css?v=174` / `app.js?v=174`; DB version `v0.98.0`.
+  - Bumped version to `v0.98.0`.
+
 ### [2026-12-02 22:46:05 IST] - v0.97.1
 - **Session:** Badge — Total Bales Label + No Duplicate Bale Numbers.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +353,7 @@ Packing Orbit/
   - Fix: cyan patch label **"Total Bales"**, value = `e.total_bales` (ya bale count fallback). Duplicate `e.bale_numbers` print hata diya — bale numbers sirf ek dafa hollow boxes me dikhte hain.
   - Verify: served JS me `Total Bales` label + `totalBalesCount` hooks present, syntax OK, server 200.
   - Rule **Section 15.35** me update.
-  - Cache-busted `style.css?v=173` / `app.js?v=173`; DB version `v0.97.1`.
+  - Cache-busted `style.css?v=174` / `app.js?v=174`; DB version `v0.98.0`.
   - Bumped version to `v0.97.1`.
 
 ### [2026-12-02 21:56:44 IST] - v0.97.0
@@ -3039,7 +3049,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.97.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.98.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.

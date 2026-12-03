@@ -3460,3 +3460,23 @@ select.form-input-plain {
 @media (max-width: 520px) {
   .row-detail-grid { grid-template-columns: 1fr; }
 }
+
+/* Inward table action buttons — ek button per line, proper spacing */
+.inward-action-cell {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 96px;
+  vertical-align: top !important;
+}
+
+.inward-action-cell button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-size: 0.68rem;
+  padding: 0.3rem 0.4rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
