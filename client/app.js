@@ -550,12 +550,13 @@ async function loadRegisteredAdmins() {
     if (!data.success) return;
     const rows = data.data || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Koi admin nahi.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Koi admin nahi.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map((a) =>
       '<tr><td><strong>' + escapeHtml(a.full_name || '') + '</strong></td><td>' +
-      escapeHtml(a.identifier || '') + '</td><td>' +
+      escapeHtml(a.identifier || '') + '</td><td><strong>' +
+      escapeHtml(a.pin || '—') + '</strong></td><td>' +
       (a.is_active ? 'Active' : 'Inactive') + '</td></tr>'
     ).join('');
   } catch (err) {

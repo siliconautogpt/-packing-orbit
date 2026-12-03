@@ -174,6 +174,7 @@ function ensureColumn(table, column, definition) {
 ensureColumn('login_logs', 'firm_id', 'INTEGER DEFAULT NULL');
 ensureColumn('login_logs', 'firm_name', 'TEXT DEFAULT NULL');
 ensureColumn('users', 'firm_id', 'INTEGER DEFAULT NULL');
+ensureColumn('users', 'pin', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'financial_year', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_start', 'TEXT DEFAULT NULL');
 ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');

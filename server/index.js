@@ -239,7 +239,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       const rows = db.prepare(`
-        SELECT id, identifier, full_name, is_active, created_at
+        SELECT id, identifier, full_name, pin, is_active, created_at
         FROM users WHERE role = 'admin' ORDER BY id ASC
       `).all();
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -258,16 +258,18 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, message: 'Admin Name, 10-digit Mobile Number aur Password zaroori hain.' }));
         return;
       }
+      const pin = String(crypto.randomInt(100000, 1000000));
       const result = db.prepare(`
-        INSERT INTO users (identifier, full_name, role, password_hash, is_active)
-        VALUES (?, ?, 'admin', ?, 1)
-      `).run(mobile, adminName, password);
+        INSERT INTO users (identifier, full_name, role, password_hash, pin, is_active)
+        VALUES (?, ?, 'admin', ?, ?, 1)
+      `).run(mobile, adminName, password, pin);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Admin "${adminName}" register ho gaya.`,
-        data: { id: Number(result.lastInsertRowid), identifier: mobile, full_name: adminName }
+        message: `Admin "${adminName}" registered — PIN: ${pin}`,
+        pin,
+        data: { id: Number(result.lastInsertRowid), identifier: mobile, full_name: adminName, pin }
       }));
     } catch (err) {
       const isDup = String(err.message || '').includes('UNIQUE constraint failed');

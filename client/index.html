@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=176">
+  <link rel="stylesheet" href="style.css?v=177">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -576,15 +576,15 @@
               <div class="login-error-msg" id="adminRegisterErrorMsg"></div>
               <div class="modal-btn-row">
                 <button type="button" class="btn-secondary" id="adminRegisterCancelBtn">Cancel / Back</button>
-                <button type="submit" class="btn-primary">Register Admin</button>
+                <button type="submit" class="btn-primary">Register &amp; Generate PIN</button>
               </div>
             </form>
 
             <div class="table-responsive" style="margin-top: 1rem;">
               <table class="data-table">
-                <thead><tr><th>Admin Name</th><th>Mobile (Username)</th><th>Status</th></tr></thead>
+                <thead><tr><th>Admin Name</th><th>Mobile (Username)</th><th>PIN (Admin View)</th><th>Status</th></tr></thead>
                 <tbody id="registeredAdminsBody">
-                  <tr><td colspan="3" style="text-align:center; color:#9ca3af;">Loading admins...</td></tr>
+                  <tr><td colspan="4" style="text-align:center; color:#9ca3af;">Loading admins...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1007,6 +1007,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=176"></script>
+  <script src="app.js?v=177"></script>
 </body>
 </html>
