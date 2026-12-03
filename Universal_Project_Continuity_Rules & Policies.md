@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.2` (Admin-Only Panel Access)
+- **Current Version:** `v1.0.4` (Employees Registration Active)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 10:22:15 IST] - v1.0.4
+- **Session:** Employees Registration Card Active + Employee Login.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha Employees Registration Card ko active karna hai — card/submenu/API pehle se the, lekin register karne par `users` me employee account nahi banta tha (login possible nahi tha).
+  - Fix: employee register karne par ab `users` me `role='employee'` account bhi banta hai, `password_hash = generated PIN` — employee **mobile + PIN** se login kar sakta hai.
+  - Login Employees tab ke liye naya public API `/api/public/employees` (naam + mobile + under group, **PIN nahi**) — quick-account list me employees bhi dikhte hain.
+  - Verify: register → PIN 459244 → login SUCCESS `role=employee`; galat PIN → 400; cleanup ke baad 0 employees, 6 admins, server 200.
+  - Rule **Section 15.39** me record.
+  - Cache-busted `style.css?v=181` / `app.js?v=181`; DB version `v1.0.4`.
+  - Bumped version to `v1.0.4`.
+
 ### [2026-12-03 10:15:00 IST] - v1.0.3
 - **Session:** APK Release Retry (v1.0.2 build failed).
 - **Agent:** OpenCode AI Assistant
@@ -356,7 +368,7 @@ Packing Orbit/
   - Pehle se maujood: `syncAdminNavItem()` non-admin ke liye nav item remove karta hai; `openAdminControlPanel()` aur sab sub-menu openers me role check; 21 server admin APIs me `role !== 'admin'` guard.
   - Verify: temp employee se admin groups/admins/ledgers APIs → sab 403/success:false; cleanup ke baad 6 admins, 12 groups safe; served JS guard present.
   - Rule **Section 15.38** me record.
-  - Cache-busted `style.css?v=180` / `app.js?v=180`; DB version `v1.0.2`.
+  - Cache-busted `style.css?v=181` / `app.js?v=181`; DB version `v1.0.4`.
   - Bumped version to `v1.0.2`.
 
 ### [2026-12-03 09:15:06 IST] - v1.0.1
@@ -3148,7 +3160,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.4)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3562,3 +3574,12 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Client guards: `syncAdminNavItem()` (nav item remove), `openAdminControlPanel()`, `showAdminPanel()`, `switchTab('adminControlPanel')`, aur har sub-menu opener.
 - Server guards: har `/api/admin/*` endpoint par `if (!authUser || authUser.role !== 'admin')` → 403. Sirf `/api/public/admins` public hai (login quick-list ke liye, usme password/PIN nahi).
 - Ye rule kabhi relax NA karein — koi bhi naya admin card/API banaye to pehle role check lagayein.
+
+### 15.39 MANDATORY — Employees Registration + Login Active (v1.0.4)
+- **Admin Control Panel → Employees Registration** card active hai: Mobile Number (username) + Under (inline dropdown) + **Register & Generate PIN**.
+- Register karne par:
+  1. `employees` table me entry (mobile, under_group, pin),
+  2. `users` table me **`role='employee'`** login account — `password_hash = generated PIN`.
+- Employee login: **Mobile Number + generated PIN**, tab **Employees**.
+- Public API `/api/public/employees` quick-login list ke liye — **PIN/Password kabhi expose nahi**; user PIN manually type karta hai.
+- PIN admin ko table me "PIN (Admin View)" me dikhta hai.

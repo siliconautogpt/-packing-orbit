@@ -409,6 +409,20 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Public employee list for Login quick-account (no PIN exposed) ---
+  if (pathname === '/api/public/employees' && req.method === 'GET') {
+    const rows = db.prepare(`
+      SELECT u.identifier, u.full_name, g.group_name AS under_group
+      FROM users u
+      LEFT JOIN employees e ON e.mobile_number = u.identifier
+      LEFT JOIN groups g ON g.id = e.under_group_id
+      WHERE u.role = 'employee' AND u.is_active = 1 ORDER BY u.id ASC
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
+    return;
+  }
+
   // --- API: Public admin list for Login quick-account (no password exposed) ---
   if (pathname === '/api/public/admins' && req.method === 'GET') {
     const rows = db.prepare(`
@@ -718,6 +732,19 @@ const server = http.createServer(async (req, res) => {
 
       const pin = String(crypto.randomInt(100000, 1000000));
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
+
+      // Login account bhi banayein — employee mobile + generated PIN se login kar sakta hai
+      const existingUser = db.prepare('SELECT id FROM users WHERE identifier = ?').get(mobile);
+      if (existingUser) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Ye mobile number pehle se registered hai.' }));
+        return;
+      }
+      db.prepare(`
+        INSERT INTO users (identifier, full_name, role, password_hash, pin, is_active)
+        VALUES (?, ?, 'employee', ?, ?, 1)
+      `).run(mobile, 'Employee ' + mobile, pin, pin);
+
       const result = db.prepare(`
         INSERT INTO employees (mobile_number, under_group_id, pin, created_at)
         VALUES (?, ?, ?, ?)
@@ -726,7 +753,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Employee ${mobile} registered — Under: ${group.group_name}. PIN: ${pin}`,
+        message: `Employee ${mobile} registered — Under: ${group.group_name}. Login PIN: ${pin}`,
         pin,
         data: { id: Number(result.lastInsertRowid), mobile_number: mobile, under_group: group.group_name, pin }
       }));

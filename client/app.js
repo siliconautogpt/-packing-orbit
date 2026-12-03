@@ -1904,16 +1904,29 @@ let refreshLoginRole = null;
 
 async function loadQuickLoginOptions() {
   try {
-    const res = await fetch('/api/public/admins');
-    const data = await res.json();
-    if (!data.success) return;
-    const admins = data.data || [];
-    const options = admins.map((a) => ({
-      value: a.identifier,
-      label: (a.full_name || a.identifier) + ' — ' + a.identifier,
-      group: 'Admin',
-      meta: { role: 'admin', password: a.identifier === 'admin' ? 'admin123' : '' }
-    }));
+    const [adminsRes, employeesRes] = await Promise.all([
+      fetch('/api/public/admins'),
+      fetch('/api/public/employees')
+    ]);
+    const adminsData = await adminsRes.json();
+    const employeesData = await employeesRes.json();
+    const admins = adminsData.success ? (adminsData.data || []) : [];
+    const employees = employeesData.success ? (employeesData.data || []) : [];
+
+    const options = [
+      ...admins.map((a) => ({
+        value: a.identifier,
+        label: (a.full_name || a.identifier) + ' — ' + a.identifier,
+        group: 'Admin',
+        meta: { role: 'admin', password: a.identifier === 'admin' ? 'admin123' : '' }
+      })),
+      ...employees.map((e) => ({
+        value: e.identifier,
+        label: (e.full_name || e.identifier) + ' — ' + e.identifier,
+        group: 'Packing Labour' + (e.under_group ? ' · ' + e.under_group : ''),
+        meta: { role: 'employee', password: '' }
+      }))
+    ];
     QUICK_ACCOUNT_OPTIONS = options.length ? options : QUICK_ACCOUNT_OPTIONS;
     const activeRole = document.querySelector('.login-role-tab.active');
     if (refreshLoginRole && typeof refreshLoginRole === 'function') {
