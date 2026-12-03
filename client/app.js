@@ -1888,16 +1888,9 @@ async function loadFinancialContext() {
   }
 }
 
+// Quick login me sirf Firm Owner (Main Admin) — baaki admins user naye create karega
 const QUICK_ACCOUNT_OPTIONS = [
-  { value: 'admin', label: 'admin — Firm Owner (Main Admin)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
-  { value: 'admin1', label: 'admin1 — Haji Sahab (Owner / Admin 1)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
-  { value: 'admin2', label: 'admin2 — Munim Ji (Manager / Admin 2)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
-  { value: 'admin3', label: 'admin3 — Partner (Admin 3)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
-  { value: 'admin4', label: 'admin4 — Supervisor (Admin 4)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
-  { value: 'admin5', label: 'admin5 — Accounts Head (Admin 5)', group: 'Admins (Password: admin123)', meta: { role: 'admin', password: 'admin123' } },
-  { value: '9309384084', label: '9309384084 — Shahzad Raja', group: 'Packing Labours', meta: { role: 'employee', password: '4567' } },
-  { value: '9800000001', label: '9800000001 — Babu Lal', group: 'Packing Labours', meta: { role: 'employee', password: '1234' } },
-  { value: '9800000002', label: '9800000002 — Irfan Bhai', group: 'Packing Labours', meta: { role: 'employee', password: '1234' } }
+  { value: 'admin', label: 'admin — Firm Owner (Main Admin)', group: 'Admin', meta: { role: 'admin', password: 'admin123' } }
 ];
 
 function initLoginRoleTabs() {
@@ -1950,7 +1943,7 @@ function initLoginRoleTabs() {
 
     if (identifier) {
       identifier.value = '';
-      identifier.placeholder = role === 'customer' ? 'Customer mobile number' : 'e.g. admin or 9309384084';
+      identifier.placeholder = role === 'customer' ? 'Customer mobile number' : 'Mobile number ya username';
     }
     if (password) {
       password.value = '';

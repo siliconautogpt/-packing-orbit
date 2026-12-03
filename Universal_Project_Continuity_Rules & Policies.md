@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v0.99.1` (Admin Register & Generate PIN)
+- **Current Version:** `v1.0.0` (Login — Main Admin Only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 08:56:52 IST] - v1.0.0
+- **Session:** Login Card — Sirf Firm Owner (Main Admin).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Login card me **sirf "Firm Owner (Main Admin)"** rahe; baaki admins wo khud naye create karega.
+  - `QUICK_ACCOUNT_OPTIONS` ab sirf ek entry: `admin — Firm Owner (Main Admin)`.
+  - Demo quick-login entries hata diye: admin1–admin5 aur 3 employees (9309384084, 9800000001, 9800000002).
+  - Identifier placeholder se bhi purana mobile example hata diya.
+  - Verify: source/served me koi demo account nahi, sirf Main Admin option, server 200.
+  - Rule **Section 15.37** me record.
+  - Cache-busted `style.css?v=178` / `app.js?v=178`; DB version `v1.0.0`.
+  - Bumped version to `v1.0.0`.
+
 ### [2026-12-03 08:48:34 IST] - v0.99.1
 - **Session:** Admin Registration — Generate PIN Button.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +357,7 @@ Packing Orbit/
   - DB migration `users.pin` (nullable). API GET/POST admins me pin.
   - Verify: temp admin register → PIN 829890, list me PIN dikh gaya, cleanup → 1 admin, served hooks 6, server 200.
   - Rule **Section 15.36** me update.
-  - Cache-busted `style.css?v=177` / `app.js?v=177`; DB version `v0.99.1`.
+  - Cache-busted `style.css?v=178` / `app.js?v=178`; DB version `v1.0.0`.
   - Bumped version to `v0.99.1`.
 
 ### [2026-12-03 08:40:22 IST] - v0.99.0
@@ -3098,7 +3111,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v0.99.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3499,3 +3512,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - API: `GET /api/admin/admins` (list), `POST /api/admin/admins` `{ adminName, mobileNumber, password }` — admin-only, unique mobile.
 - DB: `users` table me `role='admin'`, `full_name`, `password_hash` — koi nayi table nahi.
 - **Existing admin hamesha rahega** — naya admin add karne se purana admin nahi hat jata.
+
+### 15.37 MANDATORY — Login Quick Accounts (v1.0.0)
+- Login card ke quick-account list me **sirf `admin — Firm Owner (Main Admin)`** rahega.
+- Purane demo accounts (`admin1`–`admin5`, employee mobiles) **hata diye gaye** — dobara add NA karein.
+- Naye admins user **Admin Control Panel → Admin Registration** se khud create karega.
+- Login page par mobile/username field se koi bhi registered identifier manually type karke login kiya ja sakta hai.
