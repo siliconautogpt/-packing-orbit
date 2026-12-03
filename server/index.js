@@ -121,6 +121,23 @@ function generateInwardNo() {
   return prefix + String(maxSerial + 1).padStart(4, '0');
 }
 
+function generateOutwardNo() {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const dd = String(ist.getUTCDate()).padStart(2, '0');
+  const mm = String(ist.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = ist.getUTCFullYear();
+  const prefix = `OUT-${dd}${mm}${yyyy}-`;
+  const existing = db.prepare('SELECT outward_no FROM outward_entries WHERE outward_no LIKE ?').all(prefix + '%');
+  let maxSerial = 0;
+  existing.forEach((row) => {
+    const tail = String(row.outward_no).split('-').pop();
+    if (!/^\d+$/.test(tail)) return;
+    const n = parseInt(tail, 10);
+    if (n > maxSerial) maxSerial = n;
+  });
+  return prefix + String(maxSerial + 1).padStart(4, '0');
+}
+
 // Financial context — Indian FY (April-March) + Monday-Saturday week
 function getFinancialContext() {
   const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
@@ -1250,6 +1267,209 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, message: err.message }));
     }
+    return;
+  }
+
+  // --- API: OUTWARD meta (date/time + next outward no + customers) ---
+  if (pathname === '/api/outward/meta' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const customers = db.prepare(`
+      SELECT c.id, c.mobile_number, c.customer_name, g.group_name AS under_group
+      FROM customers c LEFT JOIN groups g ON g.id = c.under_group_id
+      ORDER BY c.mobile_number ASC
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      data: { nowIST: getISTInwardDateTime(), nextOutwardNo: generateOutwardNo(), customers }
+    }));
+    return;
+  }
+
+  // --- API: OUTWARD ledger options for selected customer (Code/Token/Quality + Takha) ---
+  if (pathname === '/api/outward/ledger-options' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const customerId = parseInt(url.searchParams.get('customerId'), 10);
+    if (!customerId) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Customer ID zaroori hai.' }));
+      return;
+    }
+    const rows = db.prepare(`
+      SELECT l.ledger_name, g.group_name, l.per_bales_takha
+      FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
+      WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 200
+    `).all(customerId);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
+    return;
+  }
+
+  // --- API: OUTWARD add ---
+  if (pathname === '/api/outward/add' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+        return;
+      }
+      const body = await parseJsonBody(req);
+      const customerId = parseInt(body.customerId, 10);
+      const customerCode = String(body.customerCode || '').trim();
+      const customerToken = String(body.customerToken || '').trim();
+      const quality = String(body.quality || '').trim();
+      const totalTakha = parseInt(body.totalTakha, 10);
+      const baleList = Array.isArray(body.baleNumbers)
+        ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean) : [];
+
+      if (!customerId || !customerCode || !customerToken || !quality) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer, Code, Token aur Quality zaroori hain.' }));
+        return;
+      }
+      if (baleList.length < 1 || baleList.length > 30) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Bale Numbers 1 se 30 ke beech honi chahiye.' }));
+        return;
+      }
+      const customer = db.prepare('SELECT id, customer_name FROM customers WHERE id = ?').get(customerId);
+      if (!customer) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
+        return;
+      }
+
+      const outwardNo = generateOutwardNo();
+      const nowIST = getISTInwardDateTime();
+      const result = db.prepare(`
+        INSERT INTO outward_entries
+          (outward_no, outward_at, customer_id, customer_name, customer_code, customer_token, quality, total_takha, total_bales)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(outwardNo, nowIST, customerId, customer.customer_name || '', customerCode, customerToken,
+        quality, Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length);
+
+      const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
+      baleList.forEach((bale) => insertBale.run(Number(result.lastInsertRowid), bale));
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Outward ${outwardNo} save ho gaya — ${baleList.length} bale(s).`,
+        data: { outwardNo, outwardAt: nowIST, totalBales: baleList.length, bales: baleList }
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
+  // --- API: OUTWARD update ---
+  if (pathname === '/api/outward/update' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+        return;
+      }
+      const body = await parseJsonBody(req);
+      const id = parseInt(body.id, 10);
+      const customerId = parseInt(body.customerId, 10);
+      const customerCode = String(body.customerCode || '').trim();
+      const customerToken = String(body.customerToken || '').trim();
+      const quality = String(body.quality || '').trim();
+      const totalTakha = parseInt(body.totalTakha, 10);
+      const baleList = Array.isArray(body.baleNumbers)
+        ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean) : [];
+      const entry = db.prepare('SELECT * FROM outward_entries WHERE id = ?').get(id);
+      if (!entry) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Outward entry nahi mila.' }));
+        return;
+      }
+      if (baleList.length < 1 || baleList.length > 30) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Bale Numbers 1 se 30 ke beech honi chahiye.' }));
+        return;
+      }
+      const customer = db.prepare('SELECT id, customer_name FROM customers WHERE id = ?').get(customerId);
+      if (!customer) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer nahi mila.' }));
+        return;
+      }
+      db.prepare(`
+        UPDATE outward_entries SET customer_id=?, customer_name=?, customer_code=?, customer_token=?,
+          quality=?, total_takha=?, total_bales=? WHERE id=?
+      `).run(customerId, customer.customer_name || '', customerCode, customerToken, quality,
+        Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length, id);
+      db.prepare('DELETE FROM outward_bales WHERE outward_id = ?').run(id);
+      const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
+      baleList.forEach((bale) => insertBale.run(id, bale));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, message: `Outward ${entry.outward_no} update ho gaya.` }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
+  // --- API: OUTWARD delete ---
+  if (pathname === '/api/outward/delete' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+        return;
+      }
+      const { id } = await parseJsonBody(req);
+      const outwardId = parseInt(id, 10);
+      const entry = db.prepare('SELECT id, outward_no FROM outward_entries WHERE id = ?').get(outwardId);
+      if (!entry) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Outward entry nahi mila.' }));
+        return;
+      }
+      db.prepare('DELETE FROM outward_bales WHERE outward_id = ?').run(outwardId);
+      db.prepare('DELETE FROM outward_entries WHERE id = ?').run(outwardId);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, message: `Outward ${entry.outward_no} delete ho gaya.` }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
+  // --- API: OUTWARD list ---
+  if (pathname === '/api/outward/list' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const rows = db.prepare(`
+      SELECT o.*,
+        (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
+      FROM outward_entries o ORDER BY o.id DESC LIMIT 200
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
     return;
   }
 

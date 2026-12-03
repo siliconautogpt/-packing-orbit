@@ -3497,3 +3497,17 @@ select.form-input-plain {
 #inwardDataTable .expand-col {
   border-left: 3px solid #3b82f6 !important;
 }
+
+/* Outward rows — colour strip separator (same as Inward) */
+#outwardDataTable .inward-main-row td {
+  border-bottom: 2px solid rgba(245, 158, 11, 0.30) !important;
+}
+#outwardDataTable .inward-main-row:nth-child(4n+1) td {
+  background: rgba(245, 158, 11, 0.06);
+}
+#outwardDataTable .inward-detail-row td {
+  border-bottom: 2px solid rgba(16, 185, 129, 0.35) !important;
+}
+#outwardDataTable .expand-col {
+  border-left: 3px solid #f59e0b !important;
+}

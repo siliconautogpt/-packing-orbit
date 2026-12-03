@@ -161,6 +161,29 @@ db.exec(`
     bale_number TEXT NOT NULL,
     FOREIGN KEY(inward_id) REFERENCES inward_entries(id) ON DELETE CASCADE
   );
+
+  -- Outward entries (Transactions → Outward), same blueprint as Inward
+  CREATE TABLE IF NOT EXISTS outward_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    outward_no TEXT UNIQUE NOT NULL,
+    outward_at TEXT NOT NULL,
+    customer_id INTEGER NOT NULL,
+    customer_name TEXT DEFAULT NULL,
+    customer_code TEXT DEFAULT NULL,
+    customer_token TEXT DEFAULT NULL,
+    quality TEXT DEFAULT NULL,
+    total_takha INTEGER DEFAULT NULL,
+    total_bales INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(customer_id) REFERENCES customers(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS outward_bales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    outward_id INTEGER NOT NULL,
+    bale_number TEXT NOT NULL,
+    FOREIGN KEY(outward_id) REFERENCES outward_entries(id) ON DELETE CASCADE
+  );
 `);
 
 // Lightweight migrations for older databases

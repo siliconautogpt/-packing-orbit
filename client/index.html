@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=184">
+  <link rel="stylesheet" href="style.css?v=185">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -495,12 +495,103 @@
 
       <!-- 2.7 OUTWARD PAGE (PLACEHOLDER) -->
       <section class="info-page" id="outwardPage" style="display: none;">
-        <div class="info-page-card placeholder-card">
+        <div class="info-page-card ledger-create-card">
           <div class="ledger-card-top">
-            <span class="ledger-card-badge">Placeholder</span>
+            <span class="ledger-card-badge">Outward</span>
           </div>
           <h2 class="info-page-title">Outward</h2>
-          <p class="info-page-sub">Yeh area ab placeholder hai. Is feature ko aapki instruction par aage develop kiya jayega.</p>
+          <p class="info-page-sub">Outward entry save karein — Outward No aur Date/Time system khud generate karta hai.</p>
+
+          <form id="outwardForm" class="modal-form" autocomplete="off">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Date &amp; Time (IST)</label>
+                <input type="text" id="outwardAtInput" class="form-input-plain" readonly>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Outward No.</label>
+                <input type="text" id="outwardNoInput" class="form-input-plain" readonly>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Customer Name *</label>
+              <div class="field-dropdown" data-field-dropdown="outwardCustomer">
+                <input type="text" class="form-input-plain field-dropdown-input" id="outwardCustomerInput" placeholder="Select Customer..." readonly autocomplete="off">
+                <div class="field-dropdown-list" id="outwardCustomerList"></div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Customer Code *</label>
+                <div class="field-dropdown" data-field-dropdown="outwardCode">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="outwardCustomerCode" placeholder="Select Code..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="outwardCustomerCodeList"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Customer Token *</label>
+                <div class="field-dropdown" data-field-dropdown="outwardToken">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="outwardCustomerToken" placeholder="Select Token..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="outwardCustomerTokenList"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Quality *</label>
+                <div class="field-dropdown" data-field-dropdown="outwardQuality">
+                  <input type="text" class="form-input-plain field-dropdown-input" id="outwardQuality" placeholder="Select Quality..." readonly autocomplete="off">
+                  <div class="field-dropdown-list" id="outwardQualityList"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Total Takha</label>
+                <input type="number" id="outwardTotalTakha" class="form-input-plain" min="0" value="0" readonly>
+                <p class="form-hint" id="outwardTakhaHint">Per Bales Takha × Total Bales</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Bale Numbers (1–30) *</label>
+              <div class="bale-input-list" id="outwardBaleRows"></div>
+              <button type="button" class="btn-add-bale" id="outwardAddBaleBtn">+ Add Bale</button>
+              <p class="form-hint" id="outwardBaleCount">0 / 30 bales</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Total Bales</label>
+              <input type="text" id="outwardTotalBales" class="form-input-plain" value="0" readonly>
+            </div>
+
+            <div class="login-error-msg" id="outwardErrorMsg"></div>
+            <div class="login-success-msg" id="outwardResult" style="display:none;"></div>
+
+            <div class="modal-btn-row">
+              <button type="button" class="btn-secondary" id="outwardCancelBtn">Cancel / Back</button>
+              <button type="submit" class="btn-primary">Save Outward</button>
+            </div>
+          </form>
+
+          <div class="group-table-block">
+            <h4 class="group-table-title">Outward</h4>
+            <div class="table-responsive">
+              <table class="data-table" id="outwardDataTable">
+                <thead>
+                  <tr>
+                    <th class="expand-col"></th>
+                    <th>Date &amp; Time</th><th>Outward No.</th><th>Customer Name</th><th>Customer Code</th>
+                    <th>Customer Token</th><th>Quality</th><th>Total Takha</th><th>Total Bales</th><th>Bale Numbers</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="outwardListBody">
+                  <tr><td colspan="11" style="text-align:center; color:#9ca3af;">Loading outward entries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -984,6 +1075,74 @@
     </div>
   </div>
 
+  <!-- EDIT / ALTER OUTWARD ENTRY -->
+  <div class="modal-backdrop" id="editOutwardModal">
+    <div class="modal-dialog-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Edit / Alter Outward</h3>
+          <p class="modal-sub">Outward No aur Date/Time same rahega</p>
+        </div>
+        <button class="modal-close-btn" id="editOutwardCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <form id="editOutwardForm" class="modal-form" autocomplete="off">
+        <input type="hidden" id="editOutwardId">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Date &amp; Time</label>
+            <input type="text" id="editOutwardAt" class="form-input-plain" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Outward No.</label>
+            <input type="text" id="editOutwardNo" class="form-input-plain" readonly>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer Name *</label>
+          <div class="field-dropdown" data-field-dropdown="editOutwardCustomer">
+            <input type="text" class="form-input-plain field-dropdown-input" id="editOutwardCustomerInput" placeholder="Select Customer..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="editOutwardCustomerList"></div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Customer Code *</label>
+            <input type="text" id="editOutwardCode" class="form-input-plain" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Customer Token *</label>
+            <input type="text" id="editOutwardToken" class="form-input-plain" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Quality *</label>
+            <input type="text" id="editOutwardQuality" class="form-input-plain" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Takha</label>
+            <input type="number" id="editOutwardTakha" class="form-input-plain" min="0" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bale Numbers (1–30) *</label>
+          <div class="bale-input-list" id="editOutwardBaleRows"></div>
+          <button type="button" class="btn-add-bale" id="editOutwardAddBaleBtn">+ Add Bale</button>
+          <p class="form-hint" id="editOutwardBaleCount">0 / 30 bales</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Bales</label>
+          <input type="text" id="editOutwardTotalBales" class="form-input-plain" readonly>
+        </div>
+        <div class="login-error-msg" id="editOutwardErrorMsg"></div>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-secondary" id="editOutwardCancelBtn">Cancel / Back</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LICENSE COPY / CERTIFICATE MODAL -->
   <div class="modal-backdrop" id="licenseCertificateModal">
     <div class="modal-dialog-box modal-dialog-wide">
@@ -1007,6 +1166,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=184"></script>
+  <script src="app.js?v=185"></script>
 </body>
 </html>

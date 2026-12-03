@@ -161,6 +161,7 @@ function switchTab(tab) {
   }
   if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
   if (tab === 'inward') { loadInwardMeta(); loadInwardList(); }
+  if (tab === 'outward') { loadOutwardMeta(); loadOutwardList(); }
 
   installCardBackButtons();
 
@@ -1182,6 +1183,8 @@ function addBaleBox(containerId, value) {
     }
     row.remove();
     if (containerId === 'inwardBaleRows') refreshBaleCount();
+    else if (containerId === 'outwardBaleRows') refreshOutwardBaleCount();
+    else if (containerId === 'editOutwardBaleRows') refreshEditOutwardBaleCount();
     else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
   });
 
@@ -1189,6 +1192,8 @@ function addBaleBox(containerId, value) {
     const cleaned = String(input.value || '').replace(/[^0-9]/g, '').slice(0, 5);
     if (input.value !== cleaned) input.value = cleaned;
     if (containerId === 'inwardBaleRows') refreshBaleCount();
+    else if (containerId === 'outwardBaleRows') refreshOutwardBaleCount();
+    else if (containerId === 'editOutwardBaleRows') refreshEditOutwardBaleCount();
     else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
   });
 
@@ -1200,6 +1205,8 @@ function addBaleBox(containerId, value) {
     const next = addBaleBox(containerId, '');
     if (next) next.focus();
     if (containerId === 'inwardBaleRows') refreshBaleCount();
+    else if (containerId === 'outwardBaleRows') refreshOutwardBaleCount();
+    else if (containerId === 'editOutwardBaleRows') refreshEditOutwardBaleCount();
     else if (typeof refreshEditInwardBaleCount === 'function') refreshEditInwardBaleCount();
   });
 
@@ -1219,7 +1226,11 @@ function setBaleBoxes(containerId, values) {
 }
 
 function updateAddBaleButton(containerId) {
-  const btn = document.getElementById(containerId === 'inwardBaleRows' ? 'inwardAddBaleBtn' : 'editInwardAddBaleBtn');
+  let btnId = 'editInwardAddBaleBtn';
+  if (containerId === 'inwardBaleRows') btnId = 'inwardAddBaleBtn';
+  else if (containerId === 'outwardBaleRows') btnId = 'outwardAddBaleBtn';
+  else if (containerId === 'editOutwardBaleRows') btnId = 'editOutwardAddBaleBtn';
+  const btn = document.getElementById(btnId);
   if (!btn) return;
   const container = document.getElementById(containerId);
   btn.disabled = !!container && container.querySelectorAll('.inward-bale-input').length >= 30;
@@ -1572,6 +1583,359 @@ async function deleteInward(entry) {
     if (data.success) loadInwardList();
   } catch (err) {
     alert('Server error: ' + err.message);
+  }
+}
+
+// ===== OUTWARD (Transactions → Outward) — same design as Inward =====
+let outwardEntryCache = [];
+
+function parseOutwardBales() {
+  return Array.from(document.querySelectorAll('#outwardBaleRows .inward-bale-input'))
+    .map((el) => String(el.value || '').replace(/[^0-9]/g, '').slice(0, 5))
+    .filter(Boolean);
+}
+
+let outwardPerBalesTakha = 0;
+function recalcOutwardTakha() {
+  const totalEl = document.getElementById('outwardTotalTakha');
+  if (!totalEl) return;
+  const count = parseOutwardBales().length;
+  totalEl.value = String((Number(outwardPerBalesTakha) || 0) * count);
+  const hint = document.getElementById('outwardTakhaHint');
+  if (hint) hint.textContent = (Number(outwardPerBalesTakha) || 0) + ' × ' + count + ' = ' + totalEl.value;
+}
+
+function refreshOutwardBaleCount() {
+  const count = parseOutwardBales().length;
+  const label = document.getElementById('outwardBaleCount');
+  const total = document.getElementById('outwardTotalBales');
+  if (label) {
+    label.textContent = count + ' / 30 bales';
+    label.classList.toggle('over-limit', count > 30);
+  }
+  if (total) total.value = String(count);
+  updateAddBaleButton('outwardBaleRows');
+  recalcOutwardTakha();
+}
+
+function refreshEditOutwardBaleCount() {
+  const count = Array.from(document.querySelectorAll('#editOutwardBaleRows .inward-bale-input'))
+    .map((el) => String(el.value || '').trim()).filter(Boolean).length;
+  const label = document.getElementById('editOutwardBaleCount');
+  const total = document.getElementById('editOutwardTotalBales');
+  if (label) {
+    label.textContent = count + ' / 30 bales';
+    label.classList.toggle('over-limit', count > 30);
+  }
+  if (total) total.value = String(count);
+  updateAddBaleButton('editOutwardBaleRows');
+}
+
+async function loadOutwardMeta() {
+  try {
+    const res = await fetch('/api/outward/meta', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success || !data.data) return;
+    const d = data.data;
+    const at = document.getElementById('outwardAtInput');
+    const no = document.getElementById('outwardNoInput');
+    if (at) at.value = d.nowIST || '';
+    if (no) no.value = d.nextOutwardNo || '';
+
+    const customers = (d.customers || []).map((c) => ({
+      value: String(c.id),
+      label: (c.customer_name || '') + ' — ' + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
+    }));
+    setFieldDropdown('outwardCustomer', customers, '', (chosen) => {
+      clearFieldDropdown('outwardCode', 'Select Code...');
+      clearFieldDropdown('outwardToken', 'Select Token...');
+      clearFieldDropdown('outwardQuality', 'Select Quality...');
+      outwardPerBalesTakha = 0;
+      recalcOutwardTakha();
+      loadOutwardLedgerOptions(chosen.value);
+    });
+  } catch (err) {
+    console.error('Error loading outward meta:', err);
+  }
+}
+
+async function loadOutwardLedgerOptions(customerId) {
+  try {
+    const res = await fetch('/api/outward/ledger-options?customerId=' + encodeURIComponent(customerId), {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+    const rows = data.data || [];
+    const names = (predicate) => [...new Set(
+      rows.filter(predicate).map((r) => String(r.ledger_name || '').trim()).filter(Boolean)
+    )];
+    const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
+
+    setFieldDropdown('outwardCode', toOpts(names((r) => String(r.group_name || '') === 'Customer Code')), '');
+    setFieldDropdown('outwardToken', toOpts(names((r) => String(r.group_name || '') === 'Customer Token')), '');
+    setFieldDropdown('outwardQuality', toOpts(names((r) => String(r.group_name || '').toLowerCase().includes('quality'))), '', (chosen) => {
+      const match = rows.find((r) => String(r.ledger_name || '').trim() === String(chosen.value || '').trim());
+      outwardPerBalesTakha = match && match.per_bales_takha != null ? Number(match.per_bales_takha) : 0;
+      recalcOutwardTakha();
+    });
+  } catch (err) {
+    console.error('Error loading outward ledger options:', err);
+  }
+}
+
+async function loadOutwardList() {
+  const tbody = document.getElementById('outwardListBody');
+  if (!tbody) return;
+  try {
+    const res = await fetch('/api/outward/list', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+    const rows = data.data || [];
+    outwardEntryCache = rows;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#9ca3af;">Abhi koi outward entry nahi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    const labels = ['Date & Time', 'Outward No.', 'Customer Name', 'Customer Code',
+      'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
+
+    rows.forEach((e) => {
+      const tr = document.createElement('tr');
+      tr.className = 'inward-main-row';
+      const expandTd = document.createElement('td');
+      expandTd.className = 'expand-col';
+      const expandBtn = document.createElement('button');
+      expandBtn.type = 'button';
+      expandBtn.className = 'row-expand-btn';
+      expandBtn.textContent = '▶';
+      expandTd.appendChild(expandBtn);
+      tr.appendChild(expandTd);
+
+      const bales = String(e.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+      const values = [e.outward_at, e.outward_no, e.customer_name, e.customer_code,
+        e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || ''];
+      values.forEach((v, idx) => {
+        const td = document.createElement('td');
+        if (idx === 8) {
+          td.className = 'bale-list-cell';
+          if (!bales.length) td.textContent = '—';
+          else bales.forEach((bale, i) => {
+            if (i) td.appendChild(document.createElement('br'));
+            td.appendChild(document.createTextNode(bale));
+          });
+        } else {
+          td.textContent = String(v == null || v === '' ? '—' : v);
+        }
+        tr.appendChild(td);
+      });
+
+      const actionTd = document.createElement('td');
+      actionTd.className = 'inward-action-cell';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-action-reinstate';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openEditOutward(e));
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'btn-action-remove';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => deleteOutward(e));
+      actionTd.appendChild(editBtn);
+      actionTd.appendChild(deleteBtn);
+      tr.appendChild(actionTd);
+
+      const detailTr = document.createElement('tr');
+      detailTr.className = 'inward-detail-row';
+      detailTr.style.display = 'none';
+      const detailTd = document.createElement('td');
+      detailTd.colSpan = 11;
+      const grid = document.createElement('div');
+      grid.className = 'row-detail-grid';
+      labels.forEach((label, idx) => {
+        const item = document.createElement('div');
+        item.className = 'row-detail-item';
+        const l = document.createElement('span');
+        l.className = 'row-detail-label';
+        l.textContent = label;
+        const v = document.createElement('strong');
+        v.textContent = idx === 8 ? bales.join(', ') : String(values[idx] == null || values[idx] === '' ? '—' : values[idx]);
+        item.appendChild(l);
+        item.appendChild(v);
+        grid.appendChild(item);
+      });
+      detailTd.appendChild(grid);
+      detailTr.appendChild(detailTd);
+      expandBtn.addEventListener('click', () => {
+        const open = detailTr.style.display === 'none';
+        detailTr.style.display = open ? '' : 'none';
+        expandBtn.textContent = open ? '▼' : '▶';
+      });
+
+      tbody.appendChild(tr);
+      tbody.appendChild(detailTr);
+    });
+  } catch (err) {
+    console.error('Error loading outward list:', err);
+  }
+}
+
+function closeEditOutwardModal() {
+  const m = document.getElementById('editOutwardModal');
+  if (m) m.classList.remove('open');
+}
+
+async function openEditOutward(entry) {
+  const modal = document.getElementById('editOutwardModal');
+  if (!modal) return;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val == null ? '' : val); };
+  set('editOutwardId', entry.id);
+  set('editOutwardAt', entry.outward_at || '');
+  set('editOutwardNo', entry.outward_no || '');
+  set('editOutwardCode', entry.customer_code || '');
+  set('editOutwardToken', entry.customer_token || '');
+  set('editOutwardQuality', entry.quality || '');
+  set('editOutwardTakha', entry.total_takha || 0);
+  setBaleBoxes('editOutwardBaleRows', String(entry.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean));
+  const errBox = document.getElementById('editOutwardErrorMsg');
+  if (errBox) errBox.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/admin/customers', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const customers = data.success ? (data.data || []) : [];
+    const opts = customers.map((c) => ({ value: String(c.id), label: (c.customer_name || '') + ' — ' + c.mobile_number }));
+    const sel = customers.find((c) => c.mobile_number === entry.mobile_number || c.customer_name === entry.customer_name);
+    setFieldDropdown('editOutwardCustomer', opts, sel ? String(sel.id) : '');
+  } catch (err) { console.error(err); }
+  refreshEditOutwardBaleCount();
+  modal.classList.add('open');
+}
+
+async function deleteOutward(entry) {
+  if (!confirm('Outward "' + entry.outward_no + '" ko delete karna hai?')) return;
+  try {
+    const res = await fetch('/api/outward/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+      body: JSON.stringify({ id: entry.id })
+    });
+    const data = await res.json();
+    alert(data.message || (data.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
+    if (data.success) loadOutwardList();
+  } catch (err) { alert('Server error: ' + err.message); }
+}
+
+function initOutwardForm() {
+  const form = document.getElementById('outwardForm');
+  if (!form) return;
+  const cancelBtn = document.getElementById('outwardCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+  const addBtn = document.getElementById('outwardAddBaleBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addBaleBox('outwardBaleRows', ''); refreshOutwardBaleCount(); });
+  setBaleBoxes('outwardBaleRows', []);
+  refreshOutwardBaleCount();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('outwardErrorMsg');
+    const resultBox = document.getElementById('outwardResult');
+    if (errBox) errBox.style.display = 'none';
+    if (resultBox) resultBox.style.display = 'none';
+
+    const customerId = fieldDropdownValue('outwardCustomer');
+    const customerCode = fieldDropdownValue('outwardCode');
+    const customerToken = fieldDropdownValue('outwardToken');
+    const quality = fieldDropdownValue('outwardQuality');
+    const baleNumbers = parseOutwardBales();
+
+    if (!customerId || !customerCode || !customerToken || !quality) {
+      if (errBox) { errBox.textContent = 'Customer, Code, Token aur Quality zaroori hain.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (baleNumbers.length < 1 || baleNumbers.length > 30) {
+      if (errBox) { errBox.textContent = 'Bale Numbers 1 se 30 ke beech daalein.'; errBox.style.display = 'block'; }
+      return;
+    }
+    try {
+      const res = await fetch('/api/outward/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+        body: JSON.stringify({ customerId: Number(customerId), customerCode, customerToken, quality,
+          totalTakha: Number(document.getElementById('outwardTotalTakha').value || 0), baleNumbers })
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        setBaleBoxes('outwardBaleRows', []);
+        clearFieldDropdown('outwardCustomer', 'Select Customer...');
+        clearFieldDropdown('outwardCode', 'Select Code...');
+        clearFieldDropdown('outwardToken', 'Select Token...');
+        clearFieldDropdown('outwardQuality', 'Select Quality...');
+        outwardPerBalesTakha = 0;
+        refreshOutwardBaleCount();
+        if (resultBox) { resultBox.textContent = data.message || ('Outward ' + data.data.outwardNo + ' save ho gaya.'); resultBox.style.display = 'block'; }
+        loadOutwardMeta();
+        loadOutwardList();
+      } else if (errBox) {
+        errBox.textContent = data.message || 'Outward save nahi ho paya.';
+        errBox.style.display = 'block';
+      }
+    } catch (err) {
+      if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+    }
+  });
+}
+
+function initOutwardEdit() {
+  const modal = document.getElementById('editOutwardModal');
+  if (!modal) return;
+  const closeBtn = document.getElementById('editOutwardCloseBtn');
+  const cancelBtn = document.getElementById('editOutwardCancelBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeEditOutwardModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeEditOutwardModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeEditOutwardModal(); });
+  const addBtn = document.getElementById('editOutwardAddBaleBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addBaleBox('editOutwardBaleRows', ''); refreshEditOutwardBaleCount(); });
+  setBaleBoxes('editOutwardBaleRows', []);
+
+  const form = document.getElementById('editOutwardForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('editOutwardErrorMsg');
+      if (errBox) errBox.style.display = 'none';
+      const id = parseInt(document.getElementById('editOutwardId').value, 10);
+      const customerId = fieldDropdownValue('editOutwardCustomer');
+      const customerCode = document.getElementById('editOutwardCode').value.trim();
+      const customerToken = document.getElementById('editOutwardToken').value.trim();
+      const quality = document.getElementById('editOutwardQuality').value.trim();
+      const baleNumbers = Array.from(document.querySelectorAll('#editOutwardBaleRows .inward-bale-input'))
+        .map((el) => String(el.value || '').trim()).filter(Boolean);
+      if (!customerId || !customerCode || !customerToken || !quality || baleNumbers.length < 1) {
+        if (errBox) { errBox.textContent = 'Saari required fields bharin.'; errBox.style.display = 'block'; }
+        return;
+      }
+      try {
+        const res = await fetch('/api/outward/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+          body: JSON.stringify({ id, customerId: Number(customerId), customerCode, customerToken, quality,
+            totalTakha: Number(document.getElementById('editOutwardTakha').value || 0), baleNumbers })
+        });
+        const data = await res.json();
+        if (data.success) { closeEditOutwardModal(); alert(data.message || 'Outward update ho gaya.'); loadOutwardList(); }
+        else if (errBox) { errBox.textContent = data.message || 'Update nahi ho paya.'; errBox.style.display = 'block'; }
+      } catch (err) { if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; } }
+    });
   }
 }
 
@@ -2093,6 +2457,8 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initNewLedgerForm);
   safe(initDeleteLedger);
   safe(initInwardForm);
+  safe(initOutwardForm);
+  safe(initOutwardEdit);
   safe(initInwardEdit);
   safe(initDeleteGroup);
   safe(installCardBackButtons);

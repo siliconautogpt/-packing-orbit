@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.7` (Customer Login Like Employees)
+- **Current Version:** `v1.1.0` (Outward Card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 18:34:05 IST] - v1.1.0
+- **Session:** Outward Card — Same Design As Inward.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Outward placeholder ko Inward jaisa poora card banaya: auto Date/Time (`DD-MM-YYYY hh:mm:ss AM/PM`), auto `OUT-DDMMYYYY-NNNN`, Customer Name / Code / Token / Quality (inline dropdowns from selected customer ke ledgers), Total Takha auto formula, Bale Numbers (5-digit numeric boxes, 3 per line, Enter fast entry), Total Bales.
+  - Table: "Outward" heading, row expand/collapse (▶), **Edit / Delete** actions, colour strip separator (amber).
+  - Edit modal + APIs: `GET /api/outward/meta`, `GET /api/outward/ledger-options`, `POST /api/outward/add`, `/update`, `/delete`, `GET /api/outward/list`.
+  - DB: `outward_entries` + `outward_bales` tables.
+  - Verify: meta `OUT-03122026-0001`, save SUCCESS with 2 bales, list OK, cleanup, served hooks, server 200.
+  - Rule **Section 15.42** me record.
+  - Cache-busted `style.css?v=185` / `app.js?v=185`; DB version `v1.1.0`.
+  - Bumped version to `v1.1.0`.
+
 ### [2026-12-03 15:51:37 IST] - v1.0.7
 - **Session:** Customer Login Set Like Employees.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +359,7 @@ Packing Orbit/
   - Purane 2 customers (Rajkamal 9172583355, Rashid Seth 9172800584) ko strong PIN se backfill kiya; teesra mobile 9371783705 employee ke liye already use ho raha tha — skip.
   - Verify: customer login SUCCESS (role=customer, firm Hans Packing Firm); wrong firm block; cleanup, server 200.
   - Rule **Section 15.41** me record.
-  - Cache-busted `style.css?v=184` / `app.js?v=184`; DB version `v1.0.7`.
+  - Cache-busted `style.css?v=185` / `app.js?v=185`; DB version `v1.1.0`.
   - Bumped version to `v1.0.7`.
 
 ### [2026-12-03 15:12:27 IST] - v1.0.6
@@ -3199,7 +3212,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.7)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.1.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3637,3 +3650,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Customer tab ke quick-login list ke liye `/api/public/employees` ki tarah `/api/public/customers` — **PIN/Password kabhi expose nahi**.
 - Customer **firm-bound** hai — doosri firm select karne par login block.
 - Ek mobile number `users` me unique hai — agar koi mobile employee/admin ke liye already use ho to customer registration us mobile se block hoti hai.
+
+### 15.42 MANDATORY — Outward Card (v1.1.0)
+- **Transactions → Outward** card Inward ka exactly same blueprint follow karta hai.
+- Fields: Date & Time (auto, hyphen format), Outward No (auto `OUT-DDMMYYYY-NNNN`), Customer Name / Code / Token / Quality (inline dropdowns, selected customer ke ledgers se), Total Takha (auto = Per Bales Takha × Bales), Bale Numbers (1–30, 5-digit numeric boxes, 3 per line, Enter fast entry), Total Bales (auto).
+- Table: heading **"Outward"**, row ▶ expand/collapse, **Edit / Delete** actions, amber colour strip separator.
+- DB: `outward_entries` + `outward_bales`. APIs: `/api/outward/meta`, `/ledger-options`, `/add`, `/update`, `/delete`, `/list` — admin + employee.
+- Share Badge feature abhi **sirf Inward** ke liye hai; Outward me nahi.
