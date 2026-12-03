@@ -1888,10 +1888,32 @@ async function loadFinancialContext() {
   }
 }
 
-// Quick login me sirf Firm Owner (Main Admin) — baaki admins user naye create karega
-const QUICK_ACCOUNT_OPTIONS = [
+let QUICK_ACCOUNT_OPTIONS = [
   { value: 'admin', label: 'admin — Firm Owner (Main Admin)', group: 'Admin', meta: { role: 'admin', password: 'admin123' } }
 ];
+let refreshLoginRole = null;
+
+async function loadQuickLoginOptions() {
+  try {
+    const res = await fetch('/api/public/admins');
+    const data = await res.json();
+    if (!data.success) return;
+    const admins = data.data || [];
+    const options = admins.map((a) => ({
+      value: a.identifier,
+      label: (a.full_name || a.identifier) + ' — ' + a.identifier,
+      group: 'Admin',
+      meta: { role: 'admin', password: a.identifier === 'admin' ? 'admin123' : '' }
+    }));
+    QUICK_ACCOUNT_OPTIONS = options.length ? options : QUICK_ACCOUNT_OPTIONS;
+    const activeRole = document.querySelector('.login-role-tab.active');
+    if (refreshLoginRole && typeof refreshLoginRole === 'function') {
+      refreshLoginRole(activeRole ? activeRole.getAttribute('data-role-tab') : 'admin');
+    }
+  } catch (err) {
+    console.error('Error loading quick login admins:', err);
+  }
+}
 
 function initLoginRoleTabs() {
   const tabs = document.querySelectorAll('.login-role-tab');
@@ -1977,6 +1999,7 @@ function initLoginRoleTabs() {
     }
   };
 
+  refreshLoginRole = applyLoginRole;
   tabs.forEach((tab) => tab.addEventListener('click', () => applyLoginRole(tab.getAttribute('data-role-tab'))));
 
   // Admin can temporarily unlock Week Ends (festival weeks can be 10-12 days)
@@ -2025,6 +2048,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initFieldDropdowns);
   safe(initFirmSelection);
   safe(initLoginRoleTabs);
+  safe(loadQuickLoginOptions);
   safe(loadFinancialContext);
 
   safe(applyPricingConfig);

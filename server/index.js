@@ -409,6 +409,17 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Public admin list for Login quick-account (no password exposed) ---
+  if (pathname === '/api/public/admins' && req.method === 'GET') {
+    const rows = db.prepare(`
+      SELECT identifier, full_name FROM users
+      WHERE role = 'admin' AND is_active = 1 ORDER BY id ASC
+    `).all();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: rows }));
+    return;
+  }
+
   // --- API: License status (owner exempt, others need lifetime payment) ---
   if (pathname === '/api/license/status' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });

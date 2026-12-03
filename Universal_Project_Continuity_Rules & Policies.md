@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.0` (Login — Main Admin Only)
+- **Current Version:** `v1.0.1` (Quick Login Dynamic Admins)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 09:15:06 IST] - v1.0.1
+- **Session:** Quick Login List — Naye Admins Shamil.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha naye create hue admin records ko Login card ke "Select Account (Quick Login)" inline dropdown me shamil karna hai.
+  - Naya public API `GET /api/public/admins` (sirf identifier + full_name — **password/PIN expose nahi**).
+  - `QUICK_ACCOUNT_OPTIONS` ab dynamic: `loadQuickLoginOptions()` server se admins load karke list banata hai, `refreshLoginRole()` se active tab ki list refresh.
+  - Main admin (`admin`) ke liye `admin123` auto-fill, baaki admins ke liye sirf identifier bharti hai — password manually type karna hoga (security).
+  - Verify: 6 admins API se aa rahe hain (Waseem Bari, Ateequrrahman, Ziyaurrahman, Rashid Bhikku, Asjadurrahman + Main Admin), served hooks 7, server 200.
+  - Rule **Section 15.37** me update.
+  - Cache-busted `style.css?v=179` / `app.js?v=179`; DB version `v1.0.1`.
+  - Bumped version to `v1.0.1`.
+
 ### [2026-12-03 08:56:52 IST] - v1.0.0
 - **Session:** Login Card — Sirf Firm Owner (Main Admin).
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +358,7 @@ Packing Orbit/
   - Identifier placeholder se bhi purana mobile example hata diya.
   - Verify: source/served me koi demo account nahi, sirf Main Admin option, server 200.
   - Rule **Section 15.37** me record.
-  - Cache-busted `style.css?v=178` / `app.js?v=178`; DB version `v1.0.0`.
+  - Cache-busted `style.css?v=179` / `app.js?v=179`; DB version `v1.0.1`.
   - Bumped version to `v1.0.0`.
 
 ### [2026-12-03 08:48:34 IST] - v0.99.1
@@ -3111,7 +3124,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3514,7 +3527,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Existing admin hamesha rahega** — naya admin add karne se purana admin nahi hat jata.
 
 ### 15.37 MANDATORY — Login Quick Accounts (v1.0.0)
-- Login card ke quick-account list me **sirf `admin — Firm Owner (Main Admin)`** rahega.
+- Login card ke quick-account list me **saare active admins** dikhte hain — `GET /api/public/admins` se dynamic load (`loadQuickLoginOptions()`). Ye sirf `identifier` + `full_name` deta hai; **password/PIN kabhi expose nahi**.
 - Purane demo accounts (`admin1`–`admin5`, employee mobiles) **hata diye gaye** — dobara add NA karein.
-- Naye admins user **Admin Control Panel → Admin Registration** se khud create karega.
+- Naye admins user **Admin Control Panel → Admin Registration** se khud create karega — wo apne aap quick-login list me aa jayenge.
+- Main admin (`admin`) ka password `admin123` auto-fill; baaki admins ka password manually type hota hai.
 - Login page par mobile/username field se koi bhi registered identifier manually type karke login kiya ja sakta hai.
