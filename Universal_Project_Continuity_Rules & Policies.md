@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.0.4` (Employees Registration Active)
+- **Current Version:** `v1.0.5` (Employee Register Button Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-03 10:36:36 IST] - v1.0.5
+- **Session:** Employee Register Button Fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Issue: Employees Registration card me mobile + Under select karke "Register & Generate PIN" dabane par kuch nahi hota tha.
+  - Root cause: `initEmployeeRegistration()` ke submit handler me stray **`if (!customerName)`** tha — `customerName` undefined variable tha, jis se submit par **ReferenceError** aata tha aur record save nahi hota tha.
+  - Fix: wo check hata diya — ab sirf mobile (10-digit) aur Under validate hote hain, phir `/api/admin/employees` par POST.
+  - Verify: served JS me stray ref = 0, syntax OK, server 200.
+  - Rule **Section 15.39** me note.
+  - Cache-busted `style.css?v=182` / `app.js?v=182`; DB version `v1.0.5`.
+  - Bumped version to `v1.0.5`.
+
 ### [2026-12-03 10:22:15 IST] - v1.0.4
 - **Session:** Employees Registration Card Active + Employee Login.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +356,7 @@ Packing Orbit/
   - Login Employees tab ke liye naya public API `/api/public/employees` (naam + mobile + under group, **PIN nahi**) — quick-account list me employees bhi dikhte hain.
   - Verify: register → PIN 459244 → login SUCCESS `role=employee`; galat PIN → 400; cleanup ke baad 0 employees, 6 admins, server 200.
   - Rule **Section 15.39** me record.
-  - Cache-busted `style.css?v=181` / `app.js?v=181`; DB version `v1.0.4`.
+  - Cache-busted `style.css?v=182` / `app.js?v=182`; DB version `v1.0.5`.
   - Bumped version to `v1.0.4`.
 
 ### [2026-12-03 10:15:00 IST] - v1.0.3
@@ -3160,7 +3172,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.4)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.0.5)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3583,3 +3595,4 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Employee login: **Mobile Number + generated PIN**, tab **Employees**.
 - Public API `/api/public/employees` quick-login list ke liye — **PIN/Password kabhi expose nahi**; user PIN manually type karta hai.
 - PIN admin ko table me "PIN (Admin View)" me dikhta hai.
+- **Submit handler (v1.0.5):** sirf mobile + Under validate karein — koi bhi doosre card ka variable (jaise `customerName`) yahan reference NA karein, warna ReferenceError se button kaam band ho jata hai.

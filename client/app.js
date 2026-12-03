@@ -1830,10 +1830,6 @@ function initEmployeeRegistration() {
     const errBox = document.getElementById('employeeRegisterErrorMsg');
     if (errBox) errBox.style.display = 'none';
 
-    if (!customerName) {
-      if (errBox) { errBox.textContent = 'Customer Name zaroori hai.'; errBox.style.display = 'block'; }
-      return;
-    }
     if (!/^\d{10}$/.test(mobile)) {
       if (errBox) { errBox.textContent = 'Valid 10-digit Mobile Number daalein.'; errBox.style.display = 'block'; }
       return;
