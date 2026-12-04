@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.3.1` (Create Group Default Master)
+- **Current Version:** `v1.4.0` (App Auto-Starts Server)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 14:13:24 IST] - v1.4.0
+- **Session:** App Tap = Auto Server Start (Termux:Tasker).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: bar baar "server start kijiye" bolna nahi — app tap karte hi server start ho.
+  - MainActivity.onCreate me `startServerViaTermux()` — Termux:Tasker `FIRE_SETTING` broadcast with exact extras (EXECUTABLE, ARGUMENTS, VERSION_CODE, WORKDIR, TERMINAL=false, WAIT_FOR_RESULT=false).
+  - AndroidManifest me `com.termux.permission.RUN_COMMAND` + queries for `com.termux.tasker` / `com.termux`.
+  - Start script `/sdcard/Download/packing_orbit_start_server.sh` — already-running check (`pgrep`) + `nohup node server/index.js`.
+  - One-time user setup: Termux:Tasker install + RUN_COMMAND permission + script copy to `~/.termux/tasker/` + Termux storage permission.
+  - Rule **Section 15.44** me record.
+  - Cache-busted `style.css?v=193` / `app.js?v=193`; DB version `v1.4.0`.
+  - Bumped version to `v1.4.0`.
+
 ### [2026-12-04 13:10:01 IST] - v1.3.1
 - **Session:** Create Group — Default Master Field.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +358,7 @@ Packing Orbit/
   - Create Group aur Delete Group tables me **Default Master** column add (Section 15.33).
   - Verify: create with `Inward Group` SUCCESS, invalid master 400, list me master dikha, cleanup, server 200.
   - Rule **Section 15.43** me update.
-  - Cache-busted `style.css?v=192` / `app.js?v=192`; DB version `v1.3.1`.
+  - Cache-busted `style.css?v=193` / `app.js?v=193`; DB version `v1.4.0`.
   - Bumped version to `v1.3.1`.
 
 ### [2026-12-04 12:51:33 IST] - v1.3.0
@@ -3305,7 +3318,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.3.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3757,3 +3770,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Admin Control Panel → **Default Masters** card in dono ko table me dikhata hai (Master Name · Created IST).
 - **Create Group** card me Group Name ke baad **Default Master \*** inline dropdown (sirf Inward Group / Outward Group) — har naya group kisi master ke under create hota hai (`groups.default_master`). Purane groups me value `—` dikhti hai.
 - Ye Masters accounting-style Heads ki tarah hain — future me Inward/Outward ke group-level reports inhi se link honge.
+
+### 15.44 MANDATORY — App Auto-Starts Server (v1.4.0)
+- User ko baar baar server manually start nahi karna — **app tap karte hi** Termux:Tasker ke through server start ho jata hai.
+- `MainActivity.onCreate()` → `startServerViaTermux()` → `FIRE_SETTING` broadcast to `com.termux.tasker.FireReceiver`.
+- Script `packing_orbit_start_server.sh` (`~/.termux/tasker/` me) — idempotent (`pgrep` check), `nohup node server/index.js`.
+- One-time device setup zaroori: Termux + Termux:Tasker installed, RUN_COMMAND permission granted to app, script copied, Termux storage permission ON, battery optimization OFF for Termux.
+- Ye native code hai — APK rebuild required.

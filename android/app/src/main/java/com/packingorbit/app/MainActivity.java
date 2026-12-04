@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
+import android.util.Log;
 import android.webkit.JavascriptInterface;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
@@ -16,6 +17,34 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getBridge().getWebView().addJavascriptInterface(new WhatsAppBridge(), "PackingOrbitNative");
+        startServerViaTermux();
+    }
+
+    /**
+     * App khulte hi Termux:Tasker plugin ko fire karta hai — server automatically start
+     * ho jata hai, user ko baar baar "server start kijiye" bolne ki zarurat nahi.
+     * One-time setup: Termux:Tasker install + RUN_COMMAND permission + script ~/.termux/tasker/ me.
+     */
+    private void startServerViaTermux() {
+        try {
+            android.os.Bundle bundle = new android.os.Bundle();
+            bundle.putString("com.termux.tasker.extra.EXECUTABLE", "packing_orbit_start_server.sh");
+            bundle.putString("com.termux.execute.arguments", "");
+            bundle.putInt("com.termux.tasker.extra.VERSION_CODE", 1);
+            bundle.putString("com.termux.tasker.extra.WORKDIR", "/sdcard/Download/Project/Packing Orbit");
+            bundle.putBoolean("com.termux.tasker.extra.TERMINAL", false);
+            bundle.putBoolean("com.termux.tasker.extra.WAIT_FOR_RESULT", false);
+
+            Intent intent = new Intent("com.twofortyfouram.locale.intent.action.FIRE_SETTING");
+            intent.setClassName("com.termux.tasker", "com.termux.tasker.FireReceiver");
+            intent.putExtras(bundle);
+            intent.putExtra("com.twofortyfouram.locale.intent.extra.BUNDLE", bundle);
+            intent.putExtra("com.termux.tasker.extra.EXECUTABLE", "packing_orbit_start_server.sh");
+            intent.putExtra("com.termux.tasker.extra.WORKDIR", "/sdcard/Download/Project/Packing Orbit");
+            sendBroadcast(intent);
+        } catch (Exception e) {
+            Log.w("PackingOrbit", "Termux auto-start skipped: " + e.getMessage());
+        }
     }
 
     public class WhatsAppBridge {
