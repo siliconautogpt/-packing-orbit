@@ -1072,6 +1072,60 @@ const server = http.createServer(async (req, res) => {
   }
 
 
+  // --- API: Admin — Edit / Alter ledger ---
+  if (pathname === '/api/admin/ledgers/update' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Sirf Admin ledger edit kar sakta hai.' }));
+        return;
+      }
+      const body = await parseJsonBody(req);
+      const id = parseInt(body.id, 10);
+      const customerId = parseInt(body.customerId, 10);
+      const ledgerName = String(body.ledgerName || '').trim();
+      const underGroupId = parseInt(body.underGroupId, 10);
+      const perBalesTakha = parseInt(body.perBalesTakha, 10);
+
+      const ledger = db.prepare('SELECT id, ledger_name FROM ledgers WHERE id = ?').get(id);
+      if (!ledger) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Ledger nahi mila.' }));
+        return;
+      }
+      const customer = db.prepare('SELECT id, customer_name FROM customers WHERE id = ?').get(customerId);
+      if (!customer || !ledgerName) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Customer aur Ledger Name zaroori hain.' }));
+        return;
+      }
+      const group = db.prepare('SELECT id, group_name FROM groups WHERE id = ?').get(underGroupId);
+      if (!group) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Under Group select karein.' }));
+        return;
+      }
+      if (String(group.group_name || '').toLowerCase().includes('quality') &&
+          (!Number.isFinite(perBalesTakha) || perBalesTakha < 0)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Quality group ke liye Per Bales Takha zaroori hai.' }));
+        return;
+      }
+
+      db.prepare(`
+        UPDATE ledgers SET ledger_name=?, customer_id=?, under_group_id=?, per_bales_takha=? WHERE id=?
+      `).run(ledgerName, customerId, underGroupId, Number.isFinite(perBalesTakha) ? perBalesTakha : null, id);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, message: `Ledger "${ledgerName}" update ho gaya.` }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
   // --- API: Admin — delete a Ledger (only by Admin, with record check) ---
   if (pathname === '/api/admin/ledgers/delete' && req.method === 'POST') {
     try {

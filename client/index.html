@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=194">
+  <link rel="stylesheet" href="style.css?v=195">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -1226,6 +1226,48 @@
     </div>
   </div>
 
+  <!-- EDIT / ALTER LEDGER -->
+  <div class="modal-backdrop" id="editLedgerModal">
+    <div class="modal-dialog-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Edit / Alter Ledger</h3>
+        </div>
+        <button class="modal-close-btn" id="editLedgerModalCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <form id="editLedgerForm" class="modal-form" autocomplete="off">
+        <input type="hidden" id="editLedgerId">
+        <div class="form-group">
+          <label class="form-label">Register Customer *</label>
+          <div class="field-dropdown" data-field-dropdown="editLedgerCustomer">
+            <input type="text" class="form-input-plain field-dropdown-input" id="editLedgerCustomerInput" placeholder="Select Customer..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="editLedgerCustomerList"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editLedgerName" class="form-label">Ledger Name *</label>
+          <input type="text" id="editLedgerName" class="form-input-plain" maxlength="80" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Under *</label>
+          <div class="field-dropdown" data-field-dropdown="editLedgerUnder">
+            <input type="text" class="form-input-plain field-dropdown-input" id="editLedgerUnder" placeholder="Select Group..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="editLedgerUnderList"></div>
+          </div>
+        </div>
+        <div class="form-group" id="editLedgerTakhaGroup" style="display:none;">
+          <label for="editLedgerTakha" class="form-label">Per Bales Takha *</label>
+          <input type="number" id="editLedgerTakha" class="form-input-plain" min="0">
+        </div>
+        <div class="login-error-msg" id="editLedgerErrorMsg"></div>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-secondary" id="editLedgerCancelBtn">Cancel / Back</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LICENSE COPY / CERTIFICATE MODAL -->
   <div class="modal-backdrop" id="licenseCertificateModal">
     <div class="modal-dialog-box modal-dialog-wide">
@@ -1249,6 +1291,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=194"></script>
+  <script src="app.js?v=195"></script>
 </body>
 </html>

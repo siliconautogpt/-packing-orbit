@@ -1050,7 +1050,7 @@ async function fetchDefaultGroups() {
   );
 }
 
-function buildGroupTables(container, groups, rows, groupOf, headers, cellValues, headersForGroup, cellsForGroup) {
+function buildGroupTables(container, groups, rows, groupOf, headers, cellValues, headersForGroup, cellsForGroup, rowIdOf, onEdit) {
   if (!container) return;
   if (!groups.length) {
     container.innerHTML = '<p class="info-page-sub">Koi Default Group nahi — pehle Create Group karein.</p>';
@@ -1061,6 +1061,7 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues,
     const name = String(g.group_name || '');
     const isQualityGroup = name.toLowerCase().includes('quality');
     const groupHeaders = typeof headersForGroup === 'function' ? headersForGroup(isQualityGroup, headers) : headers;
+    const finalHeaders = typeof onEdit === 'function' ? [...groupHeaders, 'Action'] : groupHeaders;
     const groupCells = typeof cellsForGroup === 'function' ? cellsForGroup(isQualityGroup, cellValues) : cellValues;
     const matching = rows.filter((r) => String(groupOf(r)) === name);
     const block = document.createElement('div');
@@ -1076,7 +1077,7 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues,
     table.className = 'data-table';
     const thead = document.createElement('thead');
     const htr = document.createElement('tr');
-    groupHeaders.forEach((h) => {
+    finalHeaders.forEach((h) => {
       const th = document.createElement('th');
       th.textContent = h;
       htr.appendChild(th);
@@ -1088,7 +1089,7 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues,
     if (!matching.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = groupHeaders.length;
+      td.colSpan = finalHeaders.length;
       td.style.textAlign = 'center';
       td.style.color = '#9ca3af';
       td.textContent = 'Is group ke under abhi koi record nahi.';
@@ -1102,6 +1103,16 @@ function buildGroupTables(container, groups, rows, groupOf, headers, cellValues,
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
         });
+        if (typeof onEdit === 'function') {
+          const actionTd = document.createElement('td');
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-action-reinstate';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => onEdit(r));
+          actionTd.appendChild(editBtn);
+          tr.appendChild(actionTd);
+        }
         tbody.appendChild(tr);
       });
     }
@@ -1138,10 +1149,108 @@ async function loadCreatedLedgers() {
     buildGroupTables(container, groups, rows, (l) => l.under_group,
       baseHeaders, baseCells,
       (isQuality, hdrs) => (isQuality ? qHeaders : hdrs),
-      (isQuality, cells) => (isQuality ? qCells : cells)
+      (isQuality, cells) => (isQuality ? qCells : cells),
+      (l) => l.id,
+      (l) => openEditLedger(l)
     );
   } catch (err) {
     console.error('Error loading grouped ledgers:', err);
+  }
+}
+
+// ===== LEDGER EDIT / ALTER =====
+function closeEditLedgerModal() {
+  const m = document.getElementById('editLedgerModal');
+  if (m) m.classList.remove('open');
+}
+
+function syncEditLedgerTakha(groupLabel) {
+  const wrap = document.getElementById('editLedgerTakhaGroup');
+  if (!wrap) return;
+  const show = String(groupLabel || '').toLowerCase().includes('quality');
+  wrap.style.display = show ? '' : 'none';
+  if (!show) {
+    const input = document.getElementById('editLedgerTakha');
+    if (input) input.value = '';
+  }
+}
+
+async function openEditLedger(ledger) {
+  const modal = document.getElementById('editLedgerModal');
+  if (!modal) return;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val == null ? '' : val); };
+  set('editLedgerId', ledger.id);
+  set('editLedgerName', ledger.ledger_name || '');
+  set('editLedgerTakha', ledger.per_bales_takha || '');
+  const errBox = document.getElementById('editLedgerErrorMsg');
+  if (errBox) errBox.style.display = 'none';
+
+  try {
+    const [customersRes, groupsRes] = await Promise.all([
+      fetch('/api/admin/customers', { headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') } }),
+      fetch('/api/admin/groups', { headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') } })
+    ]);
+    const customersData = await customersRes.json();
+    const groupsData = await groupsRes.json();
+    const customers = customersData.success ? (customersData.data || []) : [];
+    const groups = groupsData.success ? [...(groupsData.data || [])].sort((a, b) =>
+      String(a.group_name || '').localeCompare(String(b.group_name || ''), undefined, { sensitivity: 'base' })) : [];
+
+    setFieldDropdown('editLedgerCustomer', customers.map((c) => ({
+      value: String(c.id), label: (c.customer_name || '') + ' — ' + c.mobile_number
+    })), ledger.customer_id ? String(ledger.customer_id) : '');
+
+    setFieldDropdown('editLedgerUnder', groups.map((g) => ({ value: String(g.id), label: g.group_name })),
+      (() => { const m = groups.find((g) => g.group_name === ledger.under_group); return m ? String(m.id) : ''; })(),
+      (chosen) => syncEditLedgerTakha(chosen.label));
+    syncEditLedgerTakha(ledger.under_group || '');
+  } catch (err) { console.error(err); }
+  modal.classList.add('open');
+}
+
+function initLedgerEdit() {
+  const modal = document.getElementById('editLedgerModal');
+  if (!modal) return;
+  const closeBtn = document.getElementById('editLedgerModalCloseBtn');
+  const cancelBtn = document.getElementById('editLedgerCancelBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeEditLedgerModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeEditLedgerModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeEditLedgerModal(); });
+
+  const form = document.getElementById('editLedgerForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('editLedgerErrorMsg');
+      if (errBox) errBox.style.display = 'none';
+      const id = parseInt(document.getElementById('editLedgerId').value, 10);
+      const customerId = fieldDropdownValue('editLedgerCustomer');
+      const ledgerName = document.getElementById('editLedgerName').value.trim();
+      const underGroupId = fieldDropdownValue('editLedgerUnder');
+      const takhaWrap = document.getElementById('editLedgerTakhaGroup');
+      const showTakha = takhaWrap && takhaWrap.style.display !== 'none';
+      const perBalesTakha = document.getElementById('editLedgerTakha').value.trim();
+
+      if (!customerId || !ledgerName || !underGroupId) {
+        if (errBox) { errBox.textContent = 'Customer, Ledger Name aur Under zaroori hain.'; errBox.style.display = 'block'; }
+        return;
+      }
+      if (showTakha && perBalesTakha === '') {
+        if (errBox) { errBox.textContent = 'Quality group ke liye Per Bales Takha zaroori hai.'; errBox.style.display = 'block'; }
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/ledgers/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+          body: JSON.stringify({ id, customerId: Number(customerId), ledgerName, underGroupId: Number(underGroupId),
+            perBalesTakha: showTakha ? Number(perBalesTakha) : null })
+        });
+        const data = await res.json();
+        if (data.success) { closeEditLedgerModal(); alert(data.message || 'Ledger update ho gaya.'); loadCreatedLedgers(); }
+        else if (errBox) { errBox.textContent = data.message || 'Update nahi ho paya.'; errBox.style.display = 'block'; }
+      } catch (err) { if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; } }
+    });
   }
 }
 
@@ -2672,6 +2781,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initCustomerEdit);
   safe(initEmployeeRegistration);
   safe(initNewLedgerForm);
+  safe(initLedgerEdit);
   safe(initDeleteLedger);
   safe(initInwardForm);
   safe(initOutwardBaleMulti);

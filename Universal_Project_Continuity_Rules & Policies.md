@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.4.1` (Group Edit / Alter)
+- **Current Version:** `v1.4.2` (Ledger Edit / Alter)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 14:39:16 IST] - v1.4.2
+- **Session:** Ledger Create — Edit / Alter.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Create kiye hue Ledgers ko edit/alter karna hai.
+  - `buildGroupTables()` me optional Action column + Edit button support add kiya.
+  - Ledger → Create ki group-wise tables me har row par **Edit** button; modal: Register Customer, Ledger Name, Under, conditional **Per Bales Takha** (Quality group).
+  - Server: `POST /api/admin/ledgers/update` — admin-only, customer/group/takha validation, created_at preserve.
+  - Verify: temp ledger create → update (name + under group) → list verify → cleanup (7 ledgers safe), served hooks, server 200.
+  - Rule **Section 15.46** me record.
+  - Cache-busted `style.css?v=195` / `app.js?v=195`; DB version `v1.4.2`.
+  - Bumped version to `v1.4.2`.
+
 ### [2026-12-04 14:23:29 IST] - v1.4.1
 - **Session:** Create Group — Edit / Alter.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +357,7 @@ Packing Orbit/
   - Server: `POST /api/admin/groups/update` — admin-only, duplicate name check (self exclude), valid master check, created_at preserve.
   - Verify: temp group create → update (name + master dono badle) → list me verify → cleanup (14 groups safe), served hooks, server 200.
   - Rule **Section 15.45** me record.
-  - Cache-busted `style.css?v=194` / `app.js?v=194`; DB version `v1.4.1`.
+  - Cache-busted `style.css?v=195` / `app.js?v=195`; DB version `v1.4.2`.
   - Bumped version to `v1.4.1`.
 
 ### [2026-12-04 14:13:24 IST] - v1.4.0
@@ -3330,7 +3343,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3795,3 +3808,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Edit modal: **Group Name** + **Default Master** (inline dropdown: Inward Group / Outward Group).
 - API: `POST /api/admin/groups/update` `{ id, groupName, defaultMaster }` — admin-only, duplicate check, valid master, created_at unchanged.
 - Delete Group card ki table me Edit nahi — sirf Create Group card me (v1.4.1 rule).
+
+### 15.46 MANDATORY — Ledger Edit / Alter (v1.4.2)
+- Ledger → Create ki group-wise table me har ledger row par **Edit** button.
+- Edit modal: Register Customer, Ledger Name, Under (inline dropdown), **Per Bales Takha** (sirf Quality group ke liye dikhta hai).
+- API: `POST /api/admin/ledgers/update` `{ id, customerId, ledgerName, underGroupId, perBalesTakha? }` — admin-only; created_at same rehta hai.
+- Ledger → Delete card me Edit nahi — sirf Create card me.
