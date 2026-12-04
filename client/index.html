@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=193">
+  <link rel="stylesheet" href="style.css?v=194">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -750,10 +750,10 @@
             <div class="table-responsive" style="margin-top: 1rem;">
               <table class="data-table">
                 <thead>
-                  <tr><th>Group Name</th><th>Default Master</th><th>Created (IST)</th></tr>
+                  <tr><th>Group Name</th><th>Default Master</th><th>Created (IST)</th><th>Action</th></tr>
                 </thead>
                 <tbody id="groupsTableBody">
-                  <tr><td colspan="3" style="text-align:center; color:#9ca3af;">Loading groups...</td></tr>
+                  <tr><td colspan="4" style="text-align:center; color:#9ca3af;">Loading groups...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1195,6 +1195,37 @@
     </div>
   </div>
 
+  <!-- EDIT / ALTER GROUP -->
+  <div class="modal-backdrop" id="editGroupModal">
+    <div class="modal-dialog-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">Edit / Alter Group</h3>
+        </div>
+        <button class="modal-close-btn" id="editGroupCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <form id="editGroupForm" class="modal-form" autocomplete="off">
+        <input type="hidden" id="editGroupId">
+        <div class="form-group">
+          <label for="editGroupName" class="form-label">Group Name *</label>
+          <input type="text" id="editGroupName" class="form-input-plain" maxlength="60" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default Master *</label>
+          <div class="field-dropdown" data-field-dropdown="editGroupMaster">
+            <input type="text" class="form-input-plain field-dropdown-input" id="editGroupMasterInput" placeholder="Select Default Master..." readonly autocomplete="off">
+            <div class="field-dropdown-list" id="editGroupMasterList"></div>
+          </div>
+        </div>
+        <div class="login-error-msg" id="editGroupErrorMsg"></div>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-secondary" id="editGroupCancelBtn">Cancel / Back</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- LICENSE COPY / CERTIFICATE MODAL -->
   <div class="modal-backdrop" id="licenseCertificateModal">
     <div class="modal-dialog-box modal-dialog-wide">
@@ -1218,6 +1249,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=193"></script>
+  <script src="app.js?v=194"></script>
 </body>
 </html>

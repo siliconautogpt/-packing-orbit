@@ -660,14 +660,97 @@ async function loadGroupsList() {
 
     const groups = result.data || [];
     setFieldDropdown('groupMaster', ['Inward Group', 'Outward Group'].map((v) => ({ value: v, label: v })), '');
-    const targets = [tbody, deleteTbody].filter(Boolean);
-    const rowsHtml = !groups.length
+
+    const baseRows = !groups.length
       ? '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>'
       : groups.map((g) => '<tr><td><strong>' + escapeHtml(g.group_name) + '</strong></td><td>' +
           escapeHtml(g.default_master || '—') + '</td><td>' + escapeHtml(String(g.created_at || '—')) + '</td></tr>').join('');
-    targets.forEach((el) => { el.innerHTML = rowsHtml; });
+
+    if (deleteTbody) {
+      deleteTbody.innerHTML = groups.length
+        ? groups.map((g) => '<tr><td><strong>' + escapeHtml(g.group_name) + '</strong></td><td>' +
+            escapeHtml(g.default_master || '—') + '</td><td>' + escapeHtml(String(g.created_at || '—')) + '</td></tr>').join('')
+        : baseRows;
+    }
+
+    if (tbody) {
+      tbody.innerHTML = !groups.length
+        ? '<tr><td colspan="4" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>'
+        : groups.map((g) => '<tr><td><strong>' + escapeHtml(g.group_name) + '</strong></td><td>' +
+            escapeHtml(g.default_master || '—') + '</td><td>' + escapeHtml(String(g.created_at || '—')) +
+            '</td><td><button type="button" class="btn-action-reinstate" data-edit-group="' + g.id + '">Edit</button></td></tr>').join('');
+      tbody.querySelectorAll('[data-edit-group]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = groups.find((x) => x.id === Number(btn.getAttribute('data-edit-group')));
+          if (group) openEditGroup(group);
+        });
+      });
+    }
   } catch (err) {
     console.error('Error loading groups:', err);
+  }
+}
+
+function closeEditGroupModal() {
+  const modal = document.getElementById('editGroupModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function openEditGroup(group) {
+  const modal = document.getElementById('editGroupModal');
+  if (!modal) return;
+  const idEl = document.getElementById('editGroupId');
+  const nameEl = document.getElementById('editGroupName');
+  const errBox = document.getElementById('editGroupErrorMsg');
+  if (idEl) idEl.value = String(group.id);
+  if (nameEl) nameEl.value = group.group_name || '';
+  if (errBox) errBox.style.display = 'none';
+  setFieldDropdown('editGroupMaster', ['Inward Group', 'Outward Group'].map((v) => ({ value: v, label: v })), group.default_master || '');
+  modal.classList.add('open');
+}
+
+function initGroupEdit() {
+  const modal = document.getElementById('editGroupModal');
+  if (!modal) return;
+  const closeBtn = document.getElementById('editGroupCloseBtn');
+  const cancelBtn = document.getElementById('editGroupCancelBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeEditGroupModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeEditGroupModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeEditGroupModal(); });
+
+  const form = document.getElementById('editGroupForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('editGroupErrorMsg');
+      if (errBox) errBox.style.display = 'none';
+      const id = parseInt(document.getElementById('editGroupId').value, 10);
+      const groupName = document.getElementById('editGroupName').value.trim();
+      const defaultMaster = fieldDropdownValue('editGroupMaster');
+
+      if (!groupName || !defaultMaster) {
+        if (errBox) { errBox.textContent = 'Group Name aur Default Master zaroori hain.'; errBox.style.display = 'block'; }
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/groups/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+          body: JSON.stringify({ id, groupName, defaultMaster })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeEditGroupModal();
+          alert(data.message || 'Group update ho gaya.');
+          loadGroupsList();
+        } else if (errBox) {
+          errBox.textContent = data.message || 'Update nahi ho paya.';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        if (errBox) { errBox.textContent = 'Server error: ' + err.message; errBox.style.display = 'block'; }
+      }
+    });
   }
 }
 
@@ -2584,6 +2667,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initAdminFeatures);
   safe(initAdminRegistration);
   safe(initGroupCreate);
+  safe(initGroupEdit);
   safe(initCustomerRegistration);
   safe(initCustomerEdit);
   safe(initEmployeeRegistration);

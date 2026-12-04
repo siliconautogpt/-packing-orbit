@@ -217,6 +217,58 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: Admin — Edit / Alter group ---
+  if (pathname === '/api/admin/groups/update' && req.method === 'POST') {
+    try {
+      const authUser = getAuthUser(req);
+      if (!authUser || authUser.role !== 'admin') {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Sirf Admin group edit kar sakta hai.' }));
+        return;
+      }
+
+      const body = await parseJsonBody(req);
+      const id = parseInt(body.id, 10);
+      const name = String(body.groupName || '').trim().replace(/\s+/g, ' ');
+      const defaultMaster = String(body.defaultMaster || '').trim();
+
+      const group = db.prepare('SELECT id, group_name, default_master FROM groups WHERE id = ?').get(id);
+      if (!group) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Group nahi mila.' }));
+        return;
+      }
+      if (!name) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Group Name zaroori hai.' }));
+        return;
+      }
+      if (!['Inward Group', 'Outward Group'].includes(defaultMaster)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Default Master select karein.' }));
+        return;
+      }
+      const dup = db.prepare('SELECT id FROM groups WHERE group_name = ? AND id <> ?').get(name, id);
+      if (dup) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Ye Group pehle se maujood hai.' }));
+        return;
+      }
+
+      db.prepare('UPDATE groups SET group_name = ?, default_master = ? WHERE id = ?').run(name, defaultMaster, id);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        message: `Group "${name}" update ho gaya.`,
+        data: { id, group_name: name, default_master: defaultMaster }
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: err.message }));
+    }
+    return;
+  }
+
   // --- API: Default Groups (admin-only; sirf Group Name field) ---
   if (pathname === '/api/admin/groups' && (req.method === 'GET' || req.method === 'POST')) {
     const authUser = getAuthUser(req);

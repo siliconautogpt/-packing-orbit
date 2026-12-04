@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.4.0` (App Auto-Starts Server)
+- **Current Version:** `v1.4.1` (Group Edit / Alter)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 14:23:29 IST] - v1.4.1
+- **Session:** Create Group — Edit / Alter.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Create Group card me created group ko edit/alter karne ki zarurat hai.
+  - Create Group table me **Action → Edit** button; Edit modal (Group Name + Default Master inline dropdown).
+  - Server: `POST /api/admin/groups/update` — admin-only, duplicate name check (self exclude), valid master check, created_at preserve.
+  - Verify: temp group create → update (name + master dono badle) → list me verify → cleanup (14 groups safe), served hooks, server 200.
+  - Rule **Section 15.45** me record.
+  - Cache-busted `style.css?v=194` / `app.js?v=194`; DB version `v1.4.1`.
+  - Bumped version to `v1.4.1`.
+
 ### [2026-12-04 14:13:24 IST] - v1.4.0
 - **Session:** App Tap = Auto Server Start (Termux:Tasker).
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +357,7 @@ Packing Orbit/
   - Start script `/sdcard/Download/packing_orbit_start_server.sh` — already-running check (`pgrep`) + `nohup node server/index.js`.
   - One-time user setup: Termux:Tasker install + RUN_COMMAND permission + script copy to `~/.termux/tasker/` + Termux storage permission.
   - Rule **Section 15.44** me record.
-  - Cache-busted `style.css?v=193` / `app.js?v=193`; DB version `v1.4.0`.
+  - Cache-busted `style.css?v=194` / `app.js?v=194`; DB version `v1.4.1`.
   - Bumped version to `v1.4.0`.
 
 ### [2026-12-04 13:10:01 IST] - v1.3.1
@@ -3318,7 +3330,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3777,3 +3789,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Script `packing_orbit_start_server.sh` (`~/.termux/tasker/` me) — idempotent (`pgrep` check), `nohup node server/index.js`.
 - One-time device setup zaroori: Termux + Termux:Tasker installed, RUN_COMMAND permission granted to app, script copied, Termux storage permission ON, battery optimization OFF for Termux.
 - Ye native code hai — APK rebuild required.
+
+### 15.45 MANDATORY — Group Edit / Alter (v1.4.1)
+- Admin Control Panel → Create Group card ki table me har row par **Edit** button.
+- Edit modal: **Group Name** + **Default Master** (inline dropdown: Inward Group / Outward Group).
+- API: `POST /api/admin/groups/update` `{ id, groupName, defaultMaster }` — admin-only, duplicate check, valid master, created_at unchanged.
+- Delete Group card ki table me Edit nahi — sirf Create Group card me (v1.4.1 rule).
