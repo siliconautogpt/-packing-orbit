@@ -1189,7 +1189,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     const customers = db.prepare(`
-      SELECT c.id, c.mobile_number, g.group_name AS under_group
+      SELECT c.id, c.mobile_number, c.customer_name, g.group_name AS under_group
       FROM customers c LEFT JOIN groups g ON g.id = c.under_group_id
       ORDER BY c.mobile_number ASC
     `).all();

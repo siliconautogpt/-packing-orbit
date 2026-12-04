@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.4.3` (Two Logical Databases)
+- **Current Version:** `v1.4.4` (Inward Review — Customer Name Fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 15:09:12 IST] - v1.4.4
+- **Session:** Inward Card Operation Review — Customer Name Fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha Inward card operate karke dekhein — step-by-step review kiya.
+  - Observed: Date/Inward No auto, Customer Name dropdown, Code/Token/Quality dropdowns selected customer ke ledgers se, Bale Numbers numeric boxes, Total Takha auto.
+  - Bug: `/api/inward/meta` customer list me `customer_name` nahi tha — dropdown me naam blank aa raha tha. Fix: SELECT me customer_name add.
+  - Verify: ab names dikhte hain (Rajkamal, Rashid Seth, Faizan Seth, Mahalaxmi Transport).
+  - Cache-busted `style.css?v=197` / `app.js?v=197`; DB version `v1.4.4`.
+  - Bumped version to `v1.4.4`.
+
 ### [2026-12-04 15:00:31 IST] - v1.4.3
 - **Session:** Two Logical Databases — Inward & Outward.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +355,7 @@ Packing Orbit/
   - Current: Inward 10 groups, Outward 4 groups (koi unassigned nahi).
   - Default Masters card me ab summary line dikh jati hai: "Inward Database: 10 groups | Outward Database: 4 groups".
   - Rule **Section 15.47** me mandatory record.
-  - Cache-busted `style.css?v=196` / `app.js?v=196`; DB version `v1.4.3`.
+  - Cache-busted `style.css?v=197` / `app.js?v=197`; DB version `v1.4.4`.
   - Bumped version to `v1.4.3`.
 
 ### [2026-12-04 14:39:16 IST] - v1.4.2
@@ -3355,7 +3366,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.3)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.4)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
