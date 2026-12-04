@@ -7,6 +7,33 @@ const db = require('../database/db');
 const PORT = process.env.PORT || 3000;
 const CLIENT_DIR = path.join(__dirname, '..', 'client');
 
+// Inward delivery status — outward saved records ke bale numbers se calculate
+function syncInwardDeliveryStatus() {
+  try {
+    const outwardRows = db.prepare(`
+      SELECT o.customer_id, b.bale_number
+      FROM outward_bales b JOIN outward_entries o ON o.id = b.outward_id
+    `).all();
+    const delivered = new Set(outwardRows.map((r) => `${r.customer_id}:${String(r.bale_number || '').trim()}`));
+    const inwardRows = db.prepare(`
+      SELECT i.id, i.customer_id,
+             (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b WHERE b.inward_id = i.id) AS bale_numbers
+      FROM inward_entries i
+    `).all();
+    const update = db.prepare('UPDATE inward_entries SET status = ? WHERE id = ?');
+    inwardRows.forEach((r) => {
+      const bales = String(r.bale_numbers || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const done = bales.filter((b) => delivered.has(`${r.customer_id}:${b}`)).length;
+      const status = bales.length && done >= bales.length ? 'Delivered to Transport'
+        : (done > 0 ? 'Partially Delivered' : 'In Stock');
+      update.run(status, r.id);
+    });
+  } catch (err) {
+    console.error('Inward status sync failed:', err);
+  }
+}
+syncInwardDeliveryStatus();
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -1562,6 +1589,7 @@ const server = http.createServer(async (req, res) => {
 
       const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
       baleList.forEach((bale) => insertBale.run(Number(result.lastInsertRowid), bale));
+      syncInwardDeliveryStatus();
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
@@ -1623,6 +1651,7 @@ const server = http.createServer(async (req, res) => {
       db.prepare('DELETE FROM outward_bales WHERE outward_id = ?').run(id);
       const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
       baleList.forEach((bale) => insertBale.run(id, bale));
+      syncInwardDeliveryStatus();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, message: `Outward ${entry.outward_no} update ho gaya.` }));
     } catch (err) {
@@ -1651,6 +1680,7 @@ const server = http.createServer(async (req, res) => {
       }
       db.prepare('DELETE FROM outward_bales WHERE outward_id = ?').run(outwardId);
       db.prepare('DELETE FROM outward_entries WHERE id = ?').run(outwardId);
+      syncInwardDeliveryStatus();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, message: `Outward ${entry.outward_no} delete ho gaya.` }));
     } catch (err) {
@@ -1687,6 +1717,7 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
       return;
     }
+    syncInwardDeliveryStatus();
     const rows = db.prepare(`
       SELECT i.*, c.mobile_number,
              (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b WHERE b.inward_id = i.id) AS bale_numbers

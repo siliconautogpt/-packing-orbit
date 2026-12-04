@@ -1589,16 +1589,17 @@ async function loadInwardList() {
     const rows = data.data || [];
     inwardEntryCache = rows;
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#9ca3af;">Abhi koi inward entry nahi.</td></tr>';
       return;
     }
     tbody.innerHTML = '';
 
     const fieldLabels = ['Date & Time', 'Inward No.', 'Customer Name', 'Customer Code',
-      'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers'];
+      'Customer Token', 'Quality', 'Total Takha', 'Total Bales', 'Bale Numbers', 'Status'];
     const fieldValues = (e) => [
       e.inward_at, e.inward_no, e.customer_name || e.mobile_number, e.customer_code,
-      e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || ''
+      e.customer_token, e.quality, e.total_takha, e.total_bales, e.bale_numbers || '',
+      e.status || 'In Stock'
     ];
 
     rows.forEach((e) => {
@@ -1627,6 +1628,13 @@ async function loadInwardList() {
             if (i) td.appendChild(document.createElement('br'));
             td.appendChild(document.createTextNode(bale));
           });
+        } else if (idx === 9) {
+          td.setAttribute('data-col', '10');
+          const st = String(v == null || v === '' ? 'In Stock' : v);
+          const badge = document.createElement('span');
+          badge.className = 'inward-status-badge status-' + (st === 'Delivered to Transport' ? 'delivered' : (st === 'Partially Delivered' ? 'partial' : 'stock'));
+          badge.textContent = st;
+          td.appendChild(badge);
         } else {
           td.textContent = String(v == null || v === '' ? '—' : v);
         }
@@ -1660,7 +1668,7 @@ async function loadInwardList() {
       detailTr.className = 'inward-detail-row';
       detailTr.style.display = 'none';
       const detailTd = document.createElement('td');
-      detailTd.colSpan = 11;
+      detailTd.colSpan = 12;
       const detail = document.createElement('div');
       detail.className = 'row-detail-grid';
       fieldLabels.forEach((label, idx) => {

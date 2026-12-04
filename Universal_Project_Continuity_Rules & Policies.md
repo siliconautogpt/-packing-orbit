@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.10` (JS auto retry — safer build)
+- **Current Version:** `v1.6.0` (Inward Delivery Status)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,22 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 05:17:06 IST] - v1.6.0
+- **Session:** Inward table me Delivery Status column.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: 300-304 bales pack ho kar transport ko deliver ho chuke hain — Inward table/DB me Status column chahiye.
+  - DB: `inward_entries.status TEXT DEFAULT 'In Stock'` (fresh schema + migration).
+  - Server: `syncInwardDeliveryStatus()` — outward_bales se customer+bale match karke status:
+    - sab bales outward me → **Delivered to Transport**
+    - kuch bales → **Partially Delivered**
+    - koi nahi → **In Stock**
+  - Sync calls: outward add/update/delete ke baad aur `/api/inward/list` par (hamesha accurate), startup par backfill.
+  - UI: Inward table me new **Status** column (Bale Numbers ke baad, Action se pehle), coloured badge (green/amber/indigo), expand detail me bhi Status; colspan 12.
+  - Verify: IN-02122026-0002 (300-304) = Delivered to Transport; 0003 = In Stock; temp outward se partial test → Partially Delivered, delete ke baad wapas In Stock; cleanup kiya (1 outward record safe).
+  - Rule **Section 15.54** me mandatory record.
+  - Cache-busted `style.css?v=211` / `app.js?v=211`; DB version `v1.6.0`.
+  - Bumped version to `v1.6.0`.
 ### [2026-12-04 21:20:44 IST] - v1.5.10
 - **Session:** APK download issue — GitHub build failure ke baad safer rebuild.
 - **Agent:** OpenCode AI Assistant
@@ -393,7 +409,7 @@ Packing Orbit/
   - Outward table me **Share Badge** button; `window.shareOutwardOnWhatsApp(id)` — native bridge se image direct customer chat, web par navigator.share. PNG 638x1011 @300 DPI.
   - Verify: served app.js me dono functions, outward list API mobile ke saath, server 200.
   - Rule **Section 15.52** me mandatory record (15.42 ka "Share Badge sirf Inward" superseded).
-  - Cache-busted `style.css?v=210` / `app.js?v=210`; DB version `v1.5.10`.
+  - Cache-busted `style.css?v=211` / `app.js?v=211`; DB version `v1.6.0`.
   - Bumped version to `v1.5.6`.
 ### [2026-12-04 17:21:47 IST] - v1.5.5
 - **Session:** Outward — Customer Name se Quality tak sirf Inward-master ledgers.
@@ -3498,7 +3514,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.10)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.6.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4031,3 +4047,13 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Startup script: `/sdcard/Download/packing_orbit_start_server.sh` → `~/.termux/tasker/` (Tasker fallback ke liye).
 - UI: server ready hone tak **Server Boot overlay**; timeout par message + **Retry** (dobara native server-start + poll) aur **Open Termux** buttons. Native bridge: `startServer()`, `openTermux()` (Termux Settings kholta hai). JS `focus`/`visibilitychange` se auto retry (native onResume hata diya gaya — GitHub build failure se bachne ke liye).
 - Server manually bhi start ho sakta hai: `cd "/sdcard/Download/Project/Packing Orbit" && node server/index.js`.
+
+### 15.54 MANDATORY — Inward Delivery Status (v1.6.0)
+- `inward_entries.status` column hota hai (default `In Stock`).
+- Status Outward saved records se automatic calculate hota hai — customer_id + bale_number match:
+  - **Delivered to Transport** — inward entry ki saari bales kisi outward record me hain.
+  - **Partially Delivered** — kuch bales outward me hain.
+  - **In Stock** — koi bale outward me nahi (abhi firm premises me maujood).
+- Sync: outward add/update/delete ke turant baad, `/api/inward/list` par, aur server startup par.
+- Inward table me Status **last data column** (Bale Numbers ke baad, Action se pehle) coloured badge ke saath; expand detail me bhi dikhta hai.
+- Outward delete karne par status wapas `In Stock`/`Partially Delivered` ho jata hai.
