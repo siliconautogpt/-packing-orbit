@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.1` (Inward Card + Edit — Inward Database only)
+- **Current Version:** `v1.5.2` (Inward Customer Name — real source filtered)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 15:40:03 IST] - v1.5.2
+- **Session:** Bug fix — Inward Customer Name me Mahalaxmi Transport.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: Mahalaxmi Transport (Outward Group ledger) Inward Customer Name dropdown me aa raha hai.
+  - Root cause: `loadInwardMeta()` Customer Name ko `/api/inward/meta` se nahi, `/api/admin/ledgers` se banata hai — pehle koi master filter nahi tha.
+  - Fix: `GET /api/admin/ledgers` response me `under_master` (`g.default_master`) add; `loadInwardMeta()` me sirf `under_master === 'Inward Group'` ki ledgers se customer list.
+  - Verify: customer dropdown ab Rajkamal + Faizan Seth (Mahalaxmi Transport excluded — Outward), server 200.
+  - Rule **Section 15.48** clarify: Customer Name source = Inward-master ledgers.
+  - Cache-busted `style.css?v=200` / `app.js?v=200`; DB version `v1.5.2`.
+  - Bumped version to `v1.5.2`.
 ### [2026-12-04 15:25:21 IST] - v1.5.1
 - **Session:** Inward Edit modal — sirf Inward Database customers.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +354,7 @@ Packing Orbit/
   - `GET /api/admin/customers` response me `under_master` (`g.default_master`) add kiya; client `openEditInward()` me `under_master === 'Inward Group'` filter.
   - Verify: admin customers list me Mahalaxmi Transport = Outward Group, baaki 3 = Inward Group.
   - Rule **Section 15.48** update (edit modal bhi cover).
-  - Cache-busted `style.css?v=199` / `app.js?v=199`; DB version `v1.5.1`.
+  - Cache-busted `style.css?v=200` / `app.js?v=200`; DB version `v1.5.2`.
   - Bumped version to `v1.5.1`.
 ### [2026-12-04 15:20:03 IST] - v1.5.0
 - **Session:** Inward Card — sirf Inward Database (Inward Group master) values.
@@ -3387,7 +3398,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3870,7 +3881,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.48 MANDATORY — Inward Card: sirf Inward Database values (v1.5.0)
 - Inward card me **Date & Time** aur **Inward No.** auto fields hain — in par koi master filter nahi.
 - Baaki **har field ki inline dropdown** sirf **Inward Database** (`groups.default_master = 'Inward Group'`) se values degi:
-  - Customer Name → sirf un customers ki jinki group Inward master ke under hai.
+  - Customer Name → sirf **Inward-master ledgers** (`/api/admin/ledgers` me `under_master = 'Inward Group'`) se banta hai — Outward master ki ledger (jaise Mahalaxmi Transport / Transport) kabhi nahi.
   - Customer Code / Customer Token / Quality (aur future fields) → sirf Inward-master groups ki ledgers.
 - Outward Database ki koi value Inward card me kabhi nahi aayegi.
 - APIs: `GET /api/inward/meta`, `GET /api/inward/ledger-options?customerId=` — dono `default_master = 'Inward Group'` filter lagate hain.

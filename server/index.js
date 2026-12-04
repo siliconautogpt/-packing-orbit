@@ -997,7 +997,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       const rows = db.prepare(`
         SELECT l.id, l.ledger_name, l.created_at,
-               g.id AS group_id, g.group_name AS under_group,
+               g.id AS group_id, g.group_name AS under_group, g.default_master AS under_master,
                c.id AS customer_id, c.customer_name, c.mobile_number,
                l.customer_code, l.customer_token, l.quality, l.per_bales_takha
         FROM ledgers l

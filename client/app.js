@@ -1516,11 +1516,13 @@ async function loadInwardMeta() {
     if (no) no.value = d.nextInwardNo || '';
 
     // Customer Name bhi CREATED LEDGERS se — registered customers se nahi
+    // Rule 15.48: sirf Inward Database (Inward Group master) ki ledgers
     const ledgersRes = await fetch('/api/admin/ledgers', {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const ledgersData = await ledgersRes.json();
-    const rows = (ledgersData.success && Array.isArray(ledgersData.data)) ? ledgersData.data : [];
+    const allLedgerRows = (ledgersData.success && Array.isArray(ledgersData.data)) ? ledgersData.data : [];
+    const rows = allLedgerRows.filter((l) => l.under_master === 'Inward Group');
 
     const seen = new Set();
     const customerOptions = [];
