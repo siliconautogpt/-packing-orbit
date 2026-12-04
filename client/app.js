@@ -2858,9 +2858,18 @@ async function bootPackingOrbit() {
   const overlay = document.getElementById('serverBootOverlay');
   const msg = document.getElementById('serverBootMsg');
   const retry = document.getElementById('serverBootRetry');
+  const openTermux = document.getElementById('serverBootOpenTermux');
   if (overlay) overlay.style.display = 'flex';
   if (msg) msg.textContent = 'Server start ho raha hai...';
   if (retry) retry.style.display = 'none';
+  if (openTermux) openTermux.style.display = 'none';
+
+  // APK me Retry ke saath server start karne ki koshish bhi karein
+  try {
+    if (window.PackingOrbitNative && typeof window.PackingOrbitNative.startServer === 'function') {
+      window.PackingOrbitNative.startServer();
+    }
+  } catch (err) { console.warn('Native server start failed:', err); }
 
   let ready = false;
   for (let i = 0; i < 30; i++) {
@@ -2873,8 +2882,9 @@ async function bootPackingOrbit() {
   serverBooting = false;
 
   if (!ready) {
-    if (msg) msg.textContent = 'Local server start nahi hua. Termux → Settings me "Allow External Apps" ON karein, ya Termux me server manually start karke Retry dabayein.';
+    if (msg) msg.textContent = 'Local server start nahi hua. Pehle Termux kholein → Settings me "Allow External Apps" ON karein. Phir yahan Retry dabayein (ya Termux me server manually start karke Retry).';
     if (retry) retry.style.display = 'inline-block';
+    if (openTermux) openTermux.style.display = 'inline-block';
     return;
   }
   if (overlay) overlay.style.display = 'none';
@@ -2884,6 +2894,14 @@ async function bootPackingOrbit() {
 document.addEventListener('DOMContentLoaded', () => {
   const retry = document.getElementById('serverBootRetry');
   if (retry) retry.addEventListener('click', () => bootPackingOrbit());
+  const openTermux = document.getElementById('serverBootOpenTermux');
+  if (openTermux) openTermux.addEventListener('click', () => {
+    try {
+      if (window.PackingOrbitNative && typeof window.PackingOrbitNative.openTermux === 'function') {
+        window.PackingOrbitNative.openTermux();
+      }
+    } catch (err) { console.warn('Termux open failed:', err); }
+  });
   bootPackingOrbit();
 });
 

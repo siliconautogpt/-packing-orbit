@@ -77,6 +77,28 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class WhatsAppBridge {
+        /** JS se server auto-start dobara trigger karna (Retry button) */
+        @JavascriptInterface
+        public boolean startServer() {
+            if (startServerViaTermuxRunCommand()) return true;
+            startServerViaTermux();
+            return false;
+        }
+
+        /** Termux app kholein taaki user "Allow External Apps" ON kar sake */
+        @JavascriptInterface
+        public void openTermux() {
+            try {
+                Intent launch = getPackageManager().getLaunchIntentForPackage("com.termux");
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(launch);
+                }
+            } catch (Exception e) {
+                Log.w("PackingOrbit", "Termux open failed: " + e.getMessage());
+            }
+        }
+
         /**
          * Save the base64 badge PNG and open WhatsApp with the exact customer chat (jid)
          * and the image attached — no contact search, no wrong-recipient risk.

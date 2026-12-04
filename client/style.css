@@ -3552,3 +3552,12 @@ select.form-input-plain {
   font-weight: 600;
   cursor: pointer;
 }
+.server-boot-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.server-boot-actions button#serverBootOpenTermux {
+  background: #374151;
+}

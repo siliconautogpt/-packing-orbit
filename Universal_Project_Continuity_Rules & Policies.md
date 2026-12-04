@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.7` (App boot — server auto-start fallback)
+- **Current Version:** `v1.5.8` (Boot Retry — re-start + Open Termux)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 19:02:43 IST] - v1.5.8
+- **Session:** Boot screen — Retry ab server start bhi karta hai.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: pehli screen "Server start ho raha hai...", doosri "Local server start nahi hua..." aur Retry dabane par app start nahi hota tha.
+  - Root cause: Retry sirf `/api/info` ko dobara poll karta tha; server start karne ki koshish nahi karta tha (Termux run-command permission/setting band hone par koi retry nahi).
+  - Native bridge me `startServer()` aur `openTermux()` add kiye.
+  - `bootPackingOrbit()` ab har boot/Retry par pehle native `startServer()` call karta hai, phir poll karta hai.
+  - Failure screen me ab **Retry** + **Open Termux** dono buttons; message me clear instruction.
+  - Verify: served HTML me Open Termux button, app.js me native startServer call, `/api/info` 200, DB v1.5.8.
+  - Rule **Section 15.53** update.
+  - Cache-busted `style.css?v=208` / `app.js?v=208`.
+  - Bumped version to `v1.5.8`.
 ### [2026-12-04 18:55:02 IST] - v1.5.7
 - **Session:** App server ke bina kyun nahi chalta — root cause + auto-start fallback.
 - **Agent:** OpenCode AI Assistant
@@ -358,7 +371,7 @@ Packing Orbit/
   - Outward table me **Share Badge** button; `window.shareOutwardOnWhatsApp(id)` — native bridge se image direct customer chat, web par navigator.share. PNG 638x1011 @300 DPI.
   - Verify: served app.js me dono functions, outward list API mobile ke saath, server 200.
   - Rule **Section 15.52** me mandatory record (15.42 ka "Share Badge sirf Inward" superseded).
-  - Cache-busted `style.css?v=207` / `app.js?v=207`; DB version `v1.5.7`.
+  - Cache-busted `style.css?v=208` / `app.js?v=208`; DB version `v1.5.8`.
   - Bumped version to `v1.5.6`.
 ### [2026-12-04 17:21:47 IST] - v1.5.5
 - **Session:** Outward — Customer Name se Quality tak sirf Inward-master ledgers.
@@ -3463,7 +3476,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.7)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.8)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3994,5 +4007,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Auto-start priority: **direct Termux RUN_COMMAND** → **Termux:Tasker FIRE_SETTING** fallback.
 - One-time setup (user): Termux → Settings → **Allow External Apps** ON. Tasker install ho to wo bhi chalega.
 - Startup script: `/sdcard/Download/packing_orbit_start_server.sh` → `~/.termux/tasker/` (Tasker fallback ke liye).
-- UI: server ready hone tak **Server Boot overlay**; timeout par message + **Retry** button.
+- UI: server ready hone tak **Server Boot overlay**; timeout par message + **Retry** (dobara native server-start + poll) aur **Open Termux** buttons. Native bridge: `startServer()`, `openTermux()`.
 - Server manually bhi start ho sakta hai: `cd "/sdcard/Download/Project/Packing Orbit" && node server/index.js`.
