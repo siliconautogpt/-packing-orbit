@@ -1442,6 +1442,13 @@ const server = http.createServer(async (req, res) => {
     if (code) { baleWhere.push('i.customer_code = ?'); baleParams.push(code); }
     if (token) { baleWhere.push('i.customer_token = ?'); baleParams.push(token); }
     if (quality) { baleWhere.push('i.quality = ?'); baleParams.push(quality); }
+    // Sirf woh bales jo abhi tak kisi outward me delivered nahi hue (usse customer ke liye)
+    const notDelivered = `NOT EXISTS (
+      SELECT 1 FROM outward_bales ob
+      JOIN outward_entries o ON o.id = ob.outward_id
+      WHERE ob.bale_number = b.bale_number AND o.customer_id = i.customer_id
+    )`;
+    baleWhere.push(notDelivered);
     const baleWhereSql = baleWhere.length ? 'WHERE ' + baleWhere.join(' AND ') : '';
     const baleRows = customerId ? db.prepare(`
       SELECT DISTINCT b.bale_number
@@ -1450,7 +1457,7 @@ const server = http.createServer(async (req, res) => {
       ${baleWhereSql}
       ORDER BY b.bale_number
     `).all(...baleParams) : [];
-    const allBaleRows = customerId ? db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all() : [];
+    const allBaleRows = baleRows;
     const ledgerRows = db.prepare(`
       SELECT l.ledger_name, g.group_name
       FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
