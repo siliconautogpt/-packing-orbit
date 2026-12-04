@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.4.2` (Ledger Edit / Alter)
+- **Current Version:** `v1.4.3` (Two Logical Databases)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 15:00:31 IST] - v1.4.3
+- **Session:** Two Logical Databases — Inward & Outward.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya: project me **do main Database** — **Inward** aur **Outward** — **logical grouping** ke taur par (ek hi DB file, alag physical files nahi).
+  - Rule: `default_master = 'Inward Group'` wale saare groups = **Inward Database**; `default_master = 'Outward Group'` wale = **Outward Database**.
+  - Current: Inward 10 groups, Outward 4 groups (koi unassigned nahi).
+  - Default Masters card me ab summary line dikh jati hai: "Inward Database: 10 groups | Outward Database: 4 groups".
+  - Rule **Section 15.47** me mandatory record.
+  - Cache-busted `style.css?v=196` / `app.js?v=196`; DB version `v1.4.3`.
+  - Bumped version to `v1.4.3`.
+
 ### [2026-12-04 14:39:16 IST] - v1.4.2
 - **Session:** Ledger Create — Edit / Alter.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +357,7 @@ Packing Orbit/
   - Server: `POST /api/admin/ledgers/update` — admin-only, customer/group/takha validation, created_at preserve.
   - Verify: temp ledger create → update (name + under group) → list verify → cleanup (7 ledgers safe), served hooks, server 200.
   - Rule **Section 15.46** me record.
-  - Cache-busted `style.css?v=195` / `app.js?v=195`; DB version `v1.4.2`.
+  - Cache-busted `style.css?v=196` / `app.js?v=196`; DB version `v1.4.3`.
   - Bumped version to `v1.4.2`.
 
 ### [2026-12-04 14:23:29 IST] - v1.4.1
@@ -3343,7 +3355,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.3)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3814,3 +3826,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Edit modal: Register Customer, Ledger Name, Under (inline dropdown), **Per Bales Takha** (sirf Quality group ke liye dikhta hai).
 - API: `POST /api/admin/ledgers/update` `{ id, customerId, ledgerName, underGroupId, perBalesTakha? }` — admin-only; created_at same rehta hai.
 - Ledger → Delete card me Edit nahi — sirf Create card me.
+
+### 15.47 FOUNDATIONAL — Two Logical Databases: Inward & Outward (v1.4.3)
+- Project ke **do main Database** hain — **Inward** aur **Outward** — ye **logical grouping** hai (ek hi `packing_orbit.db` file).
+- **Inward Database** = `groups.default_master = 'Inward Group'` wale saare groups.
+- **Outward Database** = `groups.default_master = 'Outward Group'` wale saare groups.
+- Koi group bina master ke nahi — naya group Create Group card se hi banta hai aur usme Default Master chunna zaroori hai (Section 15.43).
+- Har future feature/card/table ko in dono databases me se kisi ek se link karna hota hai — dono ko mix NA karein.
+- Default Masters card me dono databases ka group-count summary dikhta hai.

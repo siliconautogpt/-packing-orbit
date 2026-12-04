@@ -561,6 +561,7 @@ function closeAdminControlPanel() {
 // ===== DEFAULT GROUPS (Admin Control Panel — sirf Group Name field) =====
 async function loadDefaultMasters() {
   const tbody = document.getElementById('defaultMastersBody');
+  const summary = document.getElementById('defaultMastersSummary');
   if (!tbody) return;
   try {
     const res = await fetch('/api/admin/groups', {
@@ -568,7 +569,13 @@ async function loadDefaultMasters() {
     });
     const data = await res.json();
     if (!data.success) return;
-    const masters = (data.data || []).filter((g) => ['Inward Group', 'Outward Group'].includes(g.group_name));
+    const groups = data.data || [];
+    const masters = groups.filter((g) => ['Inward Group', 'Outward Group'].includes(g.group_name));
+    const inwardCount = groups.filter((g) => g.default_master === 'Inward Group').length;
+    const outwardCount = groups.filter((g) => g.default_master === 'Outward Group').length;
+    if (summary) {
+      summary.textContent = 'Inward Database: ' + inwardCount + ' groups  |  Outward Database: ' + outwardCount + ' groups';
+    }
     tbody.innerHTML = masters.length
       ? masters.map((m) => '<tr><td><strong>' + escapeHtml(m.group_name) + '</strong></td><td>' +
           escapeHtml(String(m.created_at || '—')) + '</td></tr>').join('')
