@@ -2133,10 +2133,19 @@ async function openEditOutward(entry) {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
-    const customers = data.success ? (data.data || []) : [];
+    const allCustomers = data.success ? (data.data || []) : [];
+    // Outward card: sirf Outward Database (Outward Group master) ke customers
+    const customers = allCustomers.filter((c) => c.under_master === 'Outward Group');
     const opts = customers.map((c) => ({ value: String(c.id), label: (c.customer_name || '') + ' — ' + c.mobile_number }));
     const sel = customers.find((c) => c.mobile_number === entry.mobile_number || c.customer_name === entry.customer_name);
     setFieldDropdown('editOutwardCustomer', opts, sel ? String(sel.id) : '');
+    if (sel) {
+      const oRes = await fetch('/api/outward/options?customerId=' + encodeURIComponent(sel.id), {
+        headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+      });
+      const oData = await oRes.json();
+      setEditOutwardBaleOptions((oData.success && oData.data ? oData.data.bales : []) || []);
+    }
   } catch (err) { console.error(err); }
   refreshEditOutwardBaleCount();
   modal.classList.add('open');

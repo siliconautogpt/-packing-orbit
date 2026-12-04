@@ -1397,22 +1397,24 @@ const server = http.createServer(async (req, res) => {
     const customerId = parseInt(url.searchParams.get('customerId'), 10);
     const filterSql = customerId ? 'WHERE customer_id = ?' : '';
     const filterParams = customerId ? [customerId] : [];
-    const inward = db.prepare(`
+    // Bina customer select kiye Inward records bilkul nahi dikhate (rule 15.49)
+    const inward = customerId ? db.prepare(`
       SELECT customer_code, customer_token, quality, total_takha, total_bales
       FROM inward_entries ${filterSql} ORDER BY id DESC
-    `).all(...filterParams);
-    const baleRows = db.prepare(`
+    `).all(...filterParams) : [];
+    const baleRows = customerId ? db.prepare(`
       SELECT DISTINCT b.bale_number
       FROM inward_bales b
       JOIN inward_entries i ON i.id = b.inward_id
-      ${customerId ? 'WHERE i.customer_id = ?' : ''}
+      WHERE i.customer_id = ?
       ORDER BY b.bale_number
-    `).all(...filterParams);
-    const allBaleRows = db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all();
+    `).all(customerId) : [];
+    const allBaleRows = customerId ? db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all() : [];
     const ledgerRows = db.prepare(`
       SELECT l.ledger_name, g.group_name
       FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
-      WHERE g.group_name IN ('Transport', 'Tempo Numbers', 'Transport Hammal')
+      WHERE g.default_master = 'Outward Group'
+        AND g.group_name IN ('Transport', 'Tempo Numbers', 'Transport Hammal')
       ORDER BY g.group_name, l.id
     `).all();
 
@@ -1454,7 +1456,9 @@ const server = http.createServer(async (req, res) => {
     }
     const customers = db.prepare(`
       SELECT c.id, c.mobile_number, c.customer_name, g.group_name AS under_group
-      FROM customers c LEFT JOIN groups g ON g.id = c.under_group_id
+      FROM customers c
+      JOIN groups g ON g.id = c.under_group_id
+      WHERE g.default_master = 'Outward Group'
       ORDER BY c.mobile_number ASC
     `).all();
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1482,7 +1486,7 @@ const server = http.createServer(async (req, res) => {
     const rows = db.prepare(`
       SELECT l.ledger_name, g.group_name, l.per_bales_takha
       FROM ledgers l LEFT JOIN groups g ON g.id = l.under_group_id
-      WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 200
+      WHERE l.customer_id = ? AND g.default_master = 'Outward Group' ORDER BY l.id DESC LIMIT 200
     `).all(customerId);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data: rows }));

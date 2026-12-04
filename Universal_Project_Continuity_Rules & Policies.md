@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.2` (Inward Customer Name — real source filtered)
+- **Current Version:** `v1.5.3` (Outward Card — Outward Database only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 15:58:17 IST] - v1.5.3
+- **Session:** Outward Card — Inward values nikalna (Inward card jaisa symmetry).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: jaise Inward Customer Name se Mahalaxmi Transport (Outward) hataya tha, waise hi Outward me Inward ke ledgers nahi aane chahiye.
+  - `GET /api/outward/meta` — customers ab sirf `default_master = 'Outward Group'` (ab sirf Mahalaxmi Transport).
+  - `GET /api/outward/ledger-options` — ab sirf Outward-master ledgers.
+  - `/api/outward/options` — Transport/Tempo/Hammal sirf Outward-master groups; bina customer select kiye Code/Token/Quality/Bale khali (purane Inward ledger values ab default me list nahi hote).
+  - Outward Edit modal ka Customer dropdown bhi sirf Outward-master; bale options selected outward customer se load.
+  - Verify: outward customers = Mahalaxmi Transport; options without/with customer me inward codes/tokens/qualities/bales nahi; transports = Mahalaxmi Transport. Inward card unchanged.
+  - Rule **Section 15.49** me mandatory record.
+  - Cache-busted `style.css?v=202` / `app.js?v=202`; DB version `v1.5.3`.
+  - Bumped version to `v1.5.3`.
 ### [2026-12-04 15:40:03 IST] - v1.5.2
 - **Session:** Bug fix — Inward Customer Name me Mahalaxmi Transport.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +357,7 @@ Packing Orbit/
   - Fix: `GET /api/admin/ledgers` response me `under_master` (`g.default_master`) add; `loadInwardMeta()` me sirf `under_master === 'Inward Group'` ki ledgers se customer list.
   - Verify: customer dropdown ab Rajkamal + Faizan Seth (Mahalaxmi Transport excluded — Outward), server 200.
   - Rule **Section 15.48** clarify: Customer Name source = Inward-master ledgers.
-  - Cache-busted `style.css?v=200` / `app.js?v=200`; DB version `v1.5.2`.
+  - Cache-busted `style.css?v=202` / `app.js?v=202`; DB version `v1.5.3`.
   - Bumped version to `v1.5.2`.
 ### [2026-12-04 15:25:21 IST] - v1.5.1
 - **Session:** Inward Edit modal — sirf Inward Database customers.
@@ -3398,7 +3411,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.3)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3886,3 +3899,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Outward Database ki koi value Inward card me kabhi nahi aayegi.
 - APIs: `GET /api/inward/meta`, `GET /api/inward/ledger-options?customerId=` — dono `default_master = 'Inward Group'` filter lagate hain.
 - Inward entry **Edit modal** ka Customer dropdown bhi sirf Inward Database customers dikhata hai (`/api/admin/customers` ka `under_master` field).
+
+### 15.49 MANDATORY — Outward Card: sirf Outward Database values (v1.5.3)
+- **Outward Customer Name** dropdown sirf **Outward Database** (`groups.default_master = 'Outward Group'`) ke customers/ledgers dikhati hai — Inward-master ledgers (jaise Rajkamal, Faizan Seth) yahan kabhi nahi.
+- **Transport / Tempo Numbers / Transport Hammal** sirf Outward-master groups ki ledgers se.
+- **Code / Token / Quality / Bale Numbers** sirf us selected Outward customer ke Inwarded records se; customer select karne se pehle ye khali rahte hain — kisi bhi doosre customer ki inward ledger value default me list nahi hoti.
+- Outward Edit modal ka Customer dropdown bhi isi rule ko follow karta hai.
+- APIs: `/api/outward/meta`, `/api/outward/options`, `/api/outward/ledger-options` — sab Outward-master filter lagate hain.
