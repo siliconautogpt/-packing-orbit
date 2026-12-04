@@ -2097,8 +2097,14 @@ async function loadOutwardList() {
       deleteBtn.className = 'btn-action-remove';
       deleteBtn.textContent = 'Delete';
       deleteBtn.addEventListener('click', () => deleteOutward(e));
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn-action-reinstate';
+      shareBtn.textContent = 'Share Badge';
+      shareBtn.addEventListener('click', () => shareOutwardOnWhatsApp(e.id));
       actionTd.appendChild(editBtn);
       actionTd.appendChild(deleteBtn);
+      actionTd.appendChild(shareBtn);
       tr.appendChild(actionTd);
 
       const detailTr = document.createElement('tr');
@@ -4145,6 +4151,290 @@ function buildInwardBadgeCanvas(e) {
   return canvas;
 }
 
+
+function buildOutwardBadgeCanvas(e) {
+  e = Object.assign({}, e, {
+    party_name: e.party_name || e.customer_name || '-',
+    mobile: e.mobile || e.mobile_number || '-',
+    token: e.token || e.customer_token || '-',
+    bales: badgeBales(e)
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = 638;
+  canvas.height = 1011;
+  const ctx = canvas.getContext('2d');
+
+  const radius = 28;
+  ctx.clearRect(0, 0, 638, 1011);
+  ctx.beginPath();
+  ctx.moveTo(radius, 0);
+  ctx.arcTo(638, 0, 638, 1011, radius);
+  ctx.arcTo(638, 1011, 0, 1011, radius);
+  ctx.arcTo(0, 1011, 0, 0, radius);
+  ctx.arcTo(0, 0, 638, 0, radius);
+  ctx.closePath();
+  ctx.save();
+  ctx.clip();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 638, 1011);
+
+  const put = (text, x, y, font, color, maxWidth) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.fillText(text == null || text === '' ? '—' : String(text), x, y, maxWidth || 560);
+  };
+
+  const firmName = (currentUser && currentUser.firmName) ? currentUser.firmName : '—';
+
+  // Watermark — red tint for outward
+  ctx.save();
+  ctx.translate(319, 560);
+  ctx.rotate(-Math.PI / 6);
+  ctx.font = 'bold 58px Arial';
+  ctx.fillStyle = 'rgba(127, 29, 29, 0.06)';
+  ctx.textAlign = 'center';
+  ctx.fillText(firmName, 0, 0, 700);
+  ctx.restore();
+
+  // RED header band
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(0, 0, 638, 240);
+  put('PACKING ORBIT', 32, 58, 'bold 30px Arial', '#ffffff');
+  put('Original Brand - License Protected', 32, 80, '15px Arial', '#fee2e2');
+  try {
+    if (typeof qrcode === 'function') {
+      const qrData = [
+        'PACKING ORBIT', firmName,
+        `Outward: ${e.outward_no || '-'}`,
+        `Date: ${e.outward_at || '-'}`,
+        `Customer: ${e.party_name || '-'} (${e.mobile || '-'})`,
+        `Code: ${e.customer_code || '-'} | Token: ${e.token || '-'}`,
+        `Quality: ${e.quality || '-'}`,
+        `Bales: ${e.bales.join(', ')}`,
+        `Total Takha: ${e.total_takha != null ? e.total_takha : '-'}`,
+        `Transport: ${e.transport || '-'} | Tempo: ${e.tempo_number || '-'} | Hammal: ${e.transport_hammal || '-'}`
+      ].join('\n');
+      const qr = qrcode(0, 'M');
+      qr.addData(qrData);
+      qr.make();
+      const modules = qr.getModuleCount();
+      const boxX = 414, boxY = 20, boxSize = 200, quiet = 3;
+      const cell = boxSize / (modules + quiet * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(boxX, boxY, boxSize, boxSize);
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(boxX + (c + quiet) * cell, boxY + (r + quiet) * cell, cell + 0.6, cell + 0.6);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.error('QR generate error:', err);
+  }
+
+  ctx.textAlign = 'center';
+  put(firmName, 319, 270, 'bold 32px Arial', '#111827', 560);
+  put('OUTWARD ENTRY', 319, 312, 'bold 25px Arial', '#b91c1c');
+  ctx.textAlign = 'left';
+
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 330, 590, 600);
+
+  const compactRows = [
+    ['Outward No', e.outward_no],
+    ['Date & Time', e.outward_at],
+    ['Customer', e.party_name],
+    ['Mobile', e.mobile],
+    ['Customer Code', e.customer_code],
+    ['Token', e.token],
+    ['Quality', e.quality],
+    ['Transport', e.transport],
+    ['Tempo Numbers', e.tempo_number],
+    ['Transport Hammal', e.transport_hammal]
+  ];
+  let y = 355;
+  compactRows.forEach(([label, value]) => {
+    put(label, 44, y, '17px Arial', '#4b5563');
+    put(value, 240, y, 'bold 19px Arial', '#111827', 360);
+    y += 25;
+  });
+
+  put('Bale Numbers', 44, 610, '19px Arial', '#4b5563');
+  const bales = e.bales.map(String);
+  const boxW = bales.length <= 10 ? 56 : 46;
+  const boxH = 32;
+  const gap = 8;
+  const cols = Math.max(1, Math.floor((360 + gap) / (boxW + gap)));
+  const lines = Math.min(3, Math.max(1, Math.ceil(bales.length / cols)));
+  bales.forEach((num, i) => {
+    const line = Math.floor(i / cols);
+    const col = i % cols;
+    const x = 240 + col * (boxW + gap);
+    const yc = 606 + line * 32;
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, yc - boxH / 2, boxW, boxH);
+    ctx.textAlign = 'center';
+    put(num, x + boxW / 2, yc + 6, 'bold 18px Arial', '#111827', boxW - 4);
+    ctx.textAlign = 'left';
+  });
+  if (!bales.length) put('—', 240, 610, 'bold 26px Arial', '#111827');
+
+  const balesPatchY = 660;
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(40, balesPatchY, 558, 58);
+  put('Total Bales', 44, balesPatchY + 38, '20px Arial', '#4b5563');
+  ctx.textAlign = 'right';
+  const totalBalesCount = e.total_bales != null && e.total_bales !== '' ? e.total_bales : bales.length;
+  put(totalBalesCount, 590, balesPatchY + 38, 'bold 30px Arial', '#a16207', 200);
+  ctx.textAlign = 'left';
+
+  const totalPatchY = 726;
+  ctx.fillStyle = '#fee2e2';
+  ctx.fillRect(40, totalPatchY, 558, 58);
+  put('Total Takha', 44, totalPatchY + 38, '20px Arial', '#4b5563');
+  ctx.textAlign = 'right';
+  put(e.total_takha != null ? e.total_takha : '—', 590, totalPatchY + 38, 'bold 30px Arial', '#991b1b', 200);
+  ctx.textAlign = 'left';
+
+  const sepY = 800;
+  ctx.fillStyle = '#e5e7eb';
+  ctx.fillRect(24, sepY, 590, 1);
+
+  const rightEdge = 606;
+  const signHeadingY = 918;
+  const signImgH = 52;
+  const signImgY = signHeadingY - 64;
+
+  const terms = [
+    'Terms & Conditions',
+    '1. Material dispatched in good condition.',
+    '2. Report shortage within 24 hours.',
+    '3. Quality / rate as per ledger entry.',
+    '4. Computer-generated outward record.',
+    '5. Goods risk ceases at our godown gate.',
+    '6. Bales listed are inwarded only.',
+    '7. Take delivery on vehicle verification.'
+  ];
+  ctx.textAlign = 'left';
+  terms.forEach((line, i) => {
+    ctx.font = i === 0 ? 'bold 10px Arial' : '9px Arial';
+    ctx.fillStyle = i === 0 ? '#374151' : '#6b7280';
+    ctx.fillText(line, 44, signImgY - 12 + i * 12, 350);
+  });
+
+  ctx.textAlign = 'right';
+  put(`${firmName} [Admin1]`, rightEdge, signImgY - 8, '13px Arial', '#4b5563');
+  ctx.textAlign = 'left';
+
+  if (signatureImage && signatureImage.complete && signatureImage.naturalWidth > 0) {
+    ctx.drawImage(signatureImage, rightEdge - 100, signImgY, 100, signImgH);
+  } else {
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(rightEdge - 100, signImgY + signImgH / 2);
+    ctx.lineTo(rightEdge, signImgY + signImgH / 2);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  const ink = 'rgba(185, 28, 28, 0.85)';
+  const bx = 404, by = signImgY + 4, bw = 84, bh = 56;
+  ctx.translate(bx + bw, by + bh / 2);
+  ctx.rotate(16 * Math.PI / 180);
+  ctx.translate(-(bx + bw), -(by + bh / 2));
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(bx, by, bw, bh);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
+  ctx.fillStyle = 'rgba(185, 28, 28, 0.35)';
+  for (let i = 0; i < 46; i++) {
+    const a = (i * 2.399) % (Math.PI * 2);
+    const r = 6 + ((i * 17) % 46);
+    const px = bx + bw / 2 + Math.cos(a) * r;
+    const py = by + bh / 2 + Math.sin(a) * r * 0.7;
+    ctx.fillRect(px, py, i % 5 === 0 ? 1.6 : 1, i % 5 === 0 ? 1.6 : 1);
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = ink;
+  ctx.font = 'bold 8px Arial';
+  ctx.fillText('PACKING ORBIT', bx + bw / 2, by + 15, bw - 10);
+  ctx.font = '8px Arial';
+  ctx.fillText(firmName, bx + bw / 2, by + 27, bw - 10);
+  ctx.font = 'bold 8px Arial';
+  ctx.fillText('OFFICIAL SEAL', bx + bw / 2, by + 38, bw - 10);
+  ctx.font = 'bold 12px Arial';
+  ctx.fillText('VERIFIED', bx + bw / 2, by + 51, bw - 10);
+  ctx.textAlign = 'left';
+  ctx.restore();
+
+  ctx.textAlign = 'right';
+  put('Authorised Signatory', rightEdge, signHeadingY, '13px Arial', '#6b7280');
+  ctx.textAlign = 'left';
+
+  const footerH = 34;
+  const footerY = 1011 - footerH;
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(0, footerY, 638, footerH);
+  ctx.textAlign = 'center';
+  put('Original Brand - License Protected', 319, footerY + 22, '13px Arial', '#ffffff', 620);
+  ctx.textAlign = 'left';
+
+  ctx.restore();
+  return canvas;
+}
+
+window.shareOutwardOnWhatsApp = async function(id) {
+  const e = outwardEntryCache.find((x) => x.id === id);
+  if (!e) { alert('Outward entry nahi mila.'); return; }
+
+  const digits = String(e.mobile_number || e.mobile || '').replace(/\D/g, '');
+  const phone = (digits.length === 12 && digits.startsWith('91')) ? digits
+    : (digits.length === 10 ? `91${digits}` : digits);
+
+  const canvas = buildOutwardBadgeCanvas(e);
+  const fileName = `outward-${e.outward_no || 'entry'}.png`;
+  const waText = '';
+
+  canvas.toBlob(async (rawBlob) => {
+    if (!rawBlob) { alert('Image ban nahi payi.'); return; }
+    const blob = await pngWithDpi(rawBlob, 300);
+
+    if (window.PackingOrbitNative && typeof window.PackingOrbitNative.shareImageToWhatsApp === 'function') {
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        const shared = window.PackingOrbitNative.shareImageToWhatsApp(dataUrl, phone, waText);
+        if (shared) return;
+      } catch (err) {
+        console.warn('Native WhatsApp share failed:', err);
+      }
+    }
+
+    const imageFile = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+      try {
+        await navigator.share({ title: 'Outward Badge', text: waText, files: [imageFile] });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    alert('Is browser me image share support nahi. Badge image directly customer chat me bhejne ke liye Packing Orbit APK use karein.');
+  }, 'image/png');
+};
 
 window.shareInwardOnWhatsApp = async function(id) {
   const e = inwardEntryCache.find((x) => x.id === id);

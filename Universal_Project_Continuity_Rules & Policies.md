@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.5` (Outward Customer→Quality = Inward ledgers)
+- **Current Version:** `v1.5.6` (Outward Badge — red header)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 17:40:29 IST] - v1.5.6
+- **Session:** Outward saved record check + Red-header Outward Badge.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Saved outward record verify kiya: OUT-04122026-0001, Rajkamal (9172583355), Code NM, Token Rajkamal Plus, Quality Cot - 66 x 52 -:9 takha, 45 takha, 5 bales (300-304), transport details.
+  - Inward badge (green header) ke blueprint par **Outward Badge** banaya — **red header** (`#7f1d1d`), red footer, OUTWARD ENTRY title, rose/amber total patches, outward T&C, QR me outward + transport details, signature + stamp.
+  - Outward list API me `mobile_number` add (direct WhatsApp chat ke liye).
+  - Outward table me **Share Badge** button; `window.shareOutwardOnWhatsApp(id)` — native bridge se image direct customer chat, web par navigator.share. PNG 638x1011 @300 DPI.
+  - Verify: served app.js me dono functions, outward list API mobile ke saath, server 200.
+  - Rule **Section 15.52** me mandatory record (15.42 ka "Share Badge sirf Inward" superseded).
+  - Cache-busted `style.css?v=206` / `app.js?v=206`; DB version `v1.5.6`.
+  - Bumped version to `v1.5.6`.
 ### [2026-12-04 17:21:47 IST] - v1.5.5
 - **Session:** Outward — Customer Name se Quality tak sirf Inward-master ledgers.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +358,7 @@ Packing Orbit/
   - Verify: outward customers = Rajkamal, Faizan Seth (Mahalaxmi nahi); Rajkamal → Code NM, Token Rajkamal Plus, Quality Cot - 66 x 52 -:9 takha, Takha 9, bales 300-304/501-505; Faizan → FF, FAMOUS, PC Quality.
   - Bug fix: meta me customer duplicate (har ledger ke group se DISTINCT fail) → GROUP BY c.id.
   - Rule **Section 15.51** me mandatory record.
-  - Cache-busted `style.css?v=205` / `app.js?v=205`; DB version `v1.5.5`.
+  - Cache-busted `style.css?v=206` / `app.js?v=206`; DB version `v1.5.6`.
   - Bumped version to `v1.5.5`.
 ### [2026-12-04 16:10:36 IST] - v1.5.4
 - **Session:** Outward — Inward saved records ke mutabiq cascading inline dropdowns.
@@ -3438,7 +3450,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.5)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.6)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3955,3 +3967,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Bale Numbers** apni jagah **Inward saved records** (`inward_entries` + `inward_bales`) se aate hain — selected customer/code/token/quality ke mutabiq.
 - Transport / Tempo Numbers / Transport Hammal Outward-master ledgers se (15.49).
 - Note: Section 15.49 ka "Outward Customer Name sirf Outward master" wala hissa **superseded** — ab Customer Name Inward-master ledgers se.
+
+### 15.52 MANDATORY — Outward Badge (Red Header) (v1.5.6)
+- Inward badge ka exact blueprint, lekin **red theme** (`#7f1d1d` header/footer) — title **OUTWARD ENTRY**.
+- Badge me: Outward No, Date & Time, Customer, Mobile, Customer Code, Token, Quality, Transport, Tempo, Hammal, Bale Numbers (boxes), Total Bales, Total Takha, QR (outward + transport data), signature, official seal, outward T&C.
+- Image: PNG **638×1011**, **300 DPI** metadata.
+- Outward table me **Share Badge** button — image direct customer WhatsApp chat me attach (native bridge `shareImageToWhatsApp`), web par `navigator.share`.
+- Mobile number `/api/outward/list` se aata hai.
+- Note: Section 15.42 ka "Share Badge abhi sirf Inward ke liye hai" **superseded**.

@@ -1669,9 +1669,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT o.*,
+      SELECT o.*, c.mobile_number,
         (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
-      FROM outward_entries o ORDER BY o.id DESC LIMIT 200
+      FROM outward_entries o LEFT JOIN customers c ON c.id = o.customer_id
+      ORDER BY o.id DESC LIMIT 200
     `).all();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data: rows }));
