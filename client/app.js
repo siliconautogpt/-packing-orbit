@@ -1941,6 +1941,15 @@ function setOutwardBaleOptions(values) {
   });
 }
 
+function resetOutwardBaleSelection() {
+  outwardSelectedBales = [];
+  const input = document.getElementById('outwardBalesInput');
+  if (input) input.value = '';
+  outwardPerBalesTakha = 0;
+  refreshOutwardBaleCount();
+  setOutwardBaleOptions([]);
+}
+
 async function loadOutwardMeta() {
   try {
     const res = await fetch('/api/outward/meta', {
@@ -1962,23 +1971,25 @@ async function loadOutwardMeta() {
       clearFieldDropdown('outwardCode', 'Select Code...');
       clearFieldDropdown('outwardToken', 'Select Token...');
       clearFieldDropdown('outwardQuality', 'Select Quality...');
-      outwardSelectedBales = [];
-      const input = document.getElementById('outwardBalesInput');
-      if (input) input.value = '';
-      outwardPerBalesTakha = 0;
-      refreshOutwardBaleCount();
-      loadOutwardOptions(chosen.value);
+      resetOutwardBaleSelection();
+      loadOutwardOptions(chosen.value, 'customer');
     });
-    await loadOutwardOptions();
+    await loadOutwardOptions(null, 'customer');
   } catch (err) {
     console.error('Error loading outward meta:', err);
   }
 }
 
-async function loadOutwardOptions(customerId) {
+async function loadOutwardOptions(customerId, stage, code, token, quality) {
+  stage = stage || 'customer';
   try {
-    const url = '/api/outward/options' + (customerId ? '?customerId=' + encodeURIComponent(customerId) : '');
-    const res = await fetch(url, {
+    const qs = new URLSearchParams();
+    if (customerId) qs.set('customerId', customerId);
+    if (code) qs.set('code', code);
+    if (token) qs.set('token', token);
+    if (quality) qs.set('quality', quality);
+    const query = qs.toString();
+    const res = await fetch('/api/outward/options' + (query ? '?' + query : ''), {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
@@ -1987,17 +1998,37 @@ async function loadOutwardOptions(customerId) {
     outwardOptionsCache = d;
     outwardQualityTakha = d.qualityTakha || {};
     const toOpts = (arr) => (arr || []).map((v) => ({ value: v, label: v }));
+    const cid = () => fieldDropdownValue('outwardCustomer');
+    const cd = () => fieldDropdownValue('outwardCode');
+    const tk = () => fieldDropdownValue('outwardToken');
 
-    setFieldDropdown('outwardCode', toOpts(d.codes), '');
-    setFieldDropdown('outwardToken', toOpts(d.tokens), '');
-    setFieldDropdown('outwardQuality', toOpts(d.qualities), '', (chosen) => {
-      outwardPerBalesTakha = Number(outwardQualityTakha[chosen.value] || 0);
-      recalcOutwardTakha();
-    });
-    setOutwardBaleOptions(d.bales);
-    setFieldDropdown('outwardTransport', toOpts(d.transports), '');
-    setFieldDropdown('outwardTempo', toOpts(d.tempos), '');
-    setFieldDropdown('outwardHammal', toOpts(d.hammals), '');
+    // Har agla dropdown sirf pichhle selected field ke Inward saved records se
+    if (stage === 'customer') {
+      setFieldDropdown('outwardCode', toOpts(d.codes), '', (chosen) => {
+        clearFieldDropdown('outwardToken', 'Select Token...');
+        clearFieldDropdown('outwardQuality', 'Select Quality...');
+        resetOutwardBaleSelection();
+        loadOutwardOptions(cid(), 'code', chosen.value);
+      });
+      setFieldDropdown('outwardTransport', toOpts(d.transports), '');
+      setFieldDropdown('outwardTempo', toOpts(d.tempos), '');
+      setFieldDropdown('outwardHammal', toOpts(d.hammals), '');
+    } else if (stage === 'code') {
+      setFieldDropdown('outwardToken', toOpts(d.tokens), '', (chosen) => {
+        clearFieldDropdown('outwardQuality', 'Select Quality...');
+        resetOutwardBaleSelection();
+        loadOutwardOptions(cid(), 'token', cd(), chosen.value);
+      });
+    } else if (stage === 'token') {
+      setFieldDropdown('outwardQuality', toOpts(d.qualities), '', (chosen) => {
+        resetOutwardBaleSelection();
+        outwardPerBalesTakha = Number((d.qualityTakha || {})[chosen.value] || 0);
+        recalcOutwardTakha();
+        loadOutwardOptions(cid(), 'quality', cd(), tk(), chosen.value);
+      });
+    } else if (stage === 'quality') {
+      setOutwardBaleOptions(d.bales);
+    }
   } catch (err) {
     console.error('Error loading outward options:', err);
   }
@@ -2140,7 +2171,8 @@ async function openEditOutward(entry) {
     const sel = customers.find((c) => c.mobile_number === entry.mobile_number || c.customer_name === entry.customer_name);
     setFieldDropdown('editOutwardCustomer', opts, sel ? String(sel.id) : '');
     if (sel) {
-      const oRes = await fetch('/api/outward/options?customerId=' + encodeURIComponent(sel.id), {
+      const oq = new URLSearchParams({ customerId: String(sel.id), code: entry.customer_code || '', token: entry.customer_token || '', quality: entry.quality || '' });
+      const oRes = await fetch('/api/outward/options?' + oq.toString(), {
         headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
       });
       const oData = await oRes.json();

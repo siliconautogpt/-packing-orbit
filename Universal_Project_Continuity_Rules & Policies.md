@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.3` (Outward Card — Outward Database only)
+- **Current Version:** `v1.5.4` (Outward cascading Inward dropdowns)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 16:10:36 IST] - v1.5.4
+- **Session:** Outward — Inward saved records ke mutabiq cascading inline dropdowns.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: audit ki gayi tamam Inward-dependent fields ki inline dropdowns unki apni specific field ke Inward saved records se chalni chahiye.
+  - Implemented cascade: **Customer Name → Customer Code → Customer Token → Quality → Bale Numbers**.
+  - `GET /api/outward/options` me optional `code`, `token`, `quality` params; `inward_entries` aur `inward_bales` dono par cascading WHERE lagta hai.
+  - Client `loadOutwardOptions(customerId, stage, code, token, quality)` — har stage sirf agla dropdown bharata hai, pichhle selection badalne par aage wale clear + reload.
+  - Per-bale Takha selected quality ke Inward record se; Total Takha/Total Bales auto.
+  - Edit modal bhi saved code/token/quality ke saath bale options laata hai.
+  - Verify: customer=4 → codes [NM]; +code → tokens [Rajkamal Plus]; +token → qualities [Cot - 66 x 52 -:9 takha]; +quality → bales [300-304, 501-505]; outward customer=8 → sab khali.
+  - Rule **Section 15.50** me mandatory record.
+  - Cache-busted `style.css?v=203` / `app.js?v=203`; DB version `v1.5.4`.
+  - Bumped version to `v1.5.4`.
 ### [2026-12-04 15:58:17 IST] - v1.5.3
 - **Session:** Outward Card — Inward values nikalna (Inward card jaisa symmetry).
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +360,7 @@ Packing Orbit/
   - Outward Edit modal ka Customer dropdown bhi sirf Outward-master; bale options selected outward customer se load.
   - Verify: outward customers = Mahalaxmi Transport; options without/with customer me inward codes/tokens/qualities/bales nahi; transports = Mahalaxmi Transport. Inward card unchanged.
   - Rule **Section 15.49** me mandatory record.
-  - Cache-busted `style.css?v=202` / `app.js?v=202`; DB version `v1.5.3`.
+  - Cache-busted `style.css?v=203` / `app.js?v=203`; DB version `v1.5.4`.
   - Bumped version to `v1.5.3`.
 ### [2026-12-04 15:40:03 IST] - v1.5.2
 - **Session:** Bug fix — Inward Customer Name me Mahalaxmi Transport.
@@ -3411,7 +3425,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.3)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.4)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3906,3 +3920,15 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Code / Token / Quality / Bale Numbers** sirf us selected Outward customer ke Inwarded records se; customer select karne se pehle ye khali rahte hain — kisi bhi doosre customer ki inward ledger value default me list nahi hoti.
 - Outward Edit modal ka Customer dropdown bhi isi rule ko follow karta hai.
 - APIs: `/api/outward/meta`, `/api/outward/options`, `/api/outward/ledger-options` — sab Outward-master filter lagate hain.
+
+### 15.50 MANDATORY — Outward cascading inline dropdowns (v1.5.4)
+- Outward card me Inward saved records par depend karne wali **har field** apni inline dropdown list sirf **pichhle selected field ke records** se dikhayegi:
+  1. Customer Name (Outward master) →
+  2. Customer Code = us customer ke `inward_entries.customer_code` →
+  3. Customer Token = us customer + selected code ke `inward_entries.customer_token` →
+  4. Quality = us customer + code + token ke `inward_entries.quality` →
+  5. Bale Numbers = us customer + code + token + quality ke `inward_bales` (multi-select).
+- Koi pichhla field badle to uske baad wale sab dropdowns clear ho kar dobara load hote hain.
+- Per Bales Takha selected quality ke Inward record se aata hai; Total Takha aur Total Bales auto.
+- Transport / Tempo Numbers / Transport Hammal Outward-master ledgers se (Inward se independent).
+- API: `GET /api/outward/options?customerId=&code=&token=&quality=` — cascading filters.

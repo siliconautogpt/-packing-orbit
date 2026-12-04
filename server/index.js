@@ -1395,20 +1395,35 @@ const server = http.createServer(async (req, res) => {
     }
 
     const customerId = parseInt(url.searchParams.get('customerId'), 10);
-    const filterSql = customerId ? 'WHERE customer_id = ?' : '';
-    const filterParams = customerId ? [customerId] : [];
-    // Bina customer select kiye Inward records bilkul nahi dikhate (rule 15.49)
+    const code = String(url.searchParams.get('code') || '').trim();
+    const token = String(url.searchParams.get('token') || '').trim();
+    const quality = String(url.searchParams.get('quality') || '').trim();
+    // Cascading: har field sirf pichhle selected fields ke Inward saved records se
+    const where = [];
+    const params = [];
+    if (customerId) { where.push('customer_id = ?'); params.push(customerId); }
+    if (code) { where.push('customer_code = ?'); params.push(code); }
+    if (token) { where.push('customer_token = ?'); params.push(token); }
+    if (quality) { where.push('quality = ?'); params.push(quality); }
+    const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
     const inward = customerId ? db.prepare(`
       SELECT customer_code, customer_token, quality, total_takha, total_bales
-      FROM inward_entries ${filterSql} ORDER BY id DESC
-    `).all(...filterParams) : [];
+      FROM inward_entries ${whereSql} ORDER BY id DESC
+    `).all(...params) : [];
+    const baleWhere = [];
+    const baleParams = [];
+    if (customerId) { baleWhere.push('i.customer_id = ?'); baleParams.push(customerId); }
+    if (code) { baleWhere.push('i.customer_code = ?'); baleParams.push(code); }
+    if (token) { baleWhere.push('i.customer_token = ?'); baleParams.push(token); }
+    if (quality) { baleWhere.push('i.quality = ?'); baleParams.push(quality); }
+    const baleWhereSql = baleWhere.length ? 'WHERE ' + baleWhere.join(' AND ') : '';
     const baleRows = customerId ? db.prepare(`
       SELECT DISTINCT b.bale_number
       FROM inward_bales b
       JOIN inward_entries i ON i.id = b.inward_id
-      WHERE i.customer_id = ?
+      ${baleWhereSql}
       ORDER BY b.bale_number
-    `).all(customerId) : [];
+    `).all(...baleParams) : [];
     const allBaleRows = customerId ? db.prepare('SELECT DISTINCT bale_number FROM inward_bales ORDER BY bale_number').all() : [];
     const ledgerRows = db.prepare(`
       SELECT l.ledger_name, g.group_name
