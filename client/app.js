@@ -2892,6 +2892,11 @@ async function bootPackingOrbit() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Termux settings se wapas aate hi (onResume) retry — sirf tab jab boot screen dikh raha ho
+  window.onPackingOrbitResume = function () {
+    const overlay = document.getElementById('serverBootOverlay');
+    if (overlay && overlay.style.display === 'flex') bootPackingOrbit();
+  };
   const retry = document.getElementById('serverBootRetry');
   if (retry) retry.addEventListener('click', () => bootPackingOrbit());
   const openTermux = document.getElementById('serverBootOpenTermux');

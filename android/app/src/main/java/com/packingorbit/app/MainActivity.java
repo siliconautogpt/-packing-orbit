@@ -76,6 +76,20 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Termux settings se wapas aate hi boot check dobara chalayein
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().evaluateJavascript(
+                    "if (typeof window.onPackingOrbitResume === 'function') window.onPackingOrbitResume();", null);
+            }
+        } catch (Exception e) {
+            Log.w("PackingOrbit", "Resume boot check skipped: " + e.getMessage());
+        }
+    }
+
     public class WhatsAppBridge {
         /** JS se server auto-start dobara trigger karna (Retry button) */
         @JavascriptInterface
@@ -85,9 +99,18 @@ public class MainActivity extends BridgeActivity {
             return false;
         }
 
-        /** Termux app kholein taaki user "Allow External Apps" ON kar sake */
+        /** Termux Settings kholein taaki user "Allow External Apps" ON kar sake */
         @JavascriptInterface
         public void openTermux() {
+            try {
+                Intent settings = new Intent();
+                settings.setClassName("com.termux", "com.termux.app.activities.SettingsActivity");
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(settings);
+                return;
+            } catch (Exception e) {
+                Log.w("PackingOrbit", "Termux settings open failed, trying launcher: " + e.getMessage());
+            }
             try {
                 Intent launch = getPackageManager().getLaunchIntentForPackage("com.termux");
                 if (launch != null) {
