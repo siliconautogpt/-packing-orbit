@@ -2816,7 +2816,7 @@ async function loadFirmOptions() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initAppUI() {
   const safe = (fn) => { try { fn(); } catch (err) { console.error('Init error:', fn && fn.name, err); } };
 
   // Login page pehle — baaki cards me koi error ho to bhi login theek rahe
@@ -2849,6 +2849,42 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(initInwardEdit);
   safe(initDeleteGroup);
   safe(installCardBackButtons);
+}
+
+let serverBooting = false;
+async function bootPackingOrbit() {
+  if (serverBooting) return;
+  serverBooting = true;
+  const overlay = document.getElementById('serverBootOverlay');
+  const msg = document.getElementById('serverBootMsg');
+  const retry = document.getElementById('serverBootRetry');
+  if (overlay) overlay.style.display = 'flex';
+  if (msg) msg.textContent = 'Server start ho raha hai...';
+  if (retry) retry.style.display = 'none';
+
+  let ready = false;
+  for (let i = 0; i < 30; i++) {
+    try {
+      const res = await fetch('/api/info', { cache: 'no-store' });
+      if (res.ok) { ready = true; break; }
+    } catch (err) { /* server abhi start ho raha hai */ }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  serverBooting = false;
+
+  if (!ready) {
+    if (msg) msg.textContent = 'Local server start nahi hua. Termux → Settings me "Allow External Apps" ON karein, ya Termux me server manually start karke Retry dabayein.';
+    if (retry) retry.style.display = 'inline-block';
+    return;
+  }
+  if (overlay) overlay.style.display = 'none';
+  initAppUI();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const retry = document.getElementById('serverBootRetry');
+  if (retry) retry.addEventListener('click', () => bootPackingOrbit());
+  bootPackingOrbit();
 });
 
 // 1. Fetch system information from backend API

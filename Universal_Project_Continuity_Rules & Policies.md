@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.6` (Outward Badge — red header)
+- **Current Version:** `v1.5.7` (App boot — server auto-start fallback)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 18:55:02 IST] - v1.5.7
+- **Session:** App server ke bina kyun nahi chalta — root cause + auto-start fallback.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne poocha: app server start kiye bina kyun nahi launch hota hai.
+  - Root cause: APK ke web assets local hain, lekin `app.js` har `/api/` call ko `http://127.0.0.1:3000` par bhejta hai — Node server band hone par login/API sab fail. Auto-start sirf Termux:Tasker par tha, jo phone par **install hi nahi** (sirf com.termux).
+  - Fix: `MainActivity.onCreate()` me pehle **direct Termux RUN_COMMAND** (`com.termux.RUN_COMMAND` → `com.termux.app.RunCommandService`) — Tasker fallback ke saath.
+  - App me **server boot overlay** add: `/api/info` ko 30×400ms poll, ready hone par UI init; timeout par clear message + Retry button.
+  - One-time user setup: Termux → Settings → **Allow External Apps** ON.
+  - Verify: served HTML/JS me overlay + boot function, `/api/info` 200, DB v1.5.7.
+  - Rule **Section 15.53** me record.
+  - Cache-busted `style.css?v=207` / `app.js?v=207`.
+  - Bumped version to `v1.5.7`.
 ### [2026-12-04 17:40:29 IST] - v1.5.6
 - **Session:** Outward saved record check + Red-header Outward Badge.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +358,7 @@ Packing Orbit/
   - Outward table me **Share Badge** button; `window.shareOutwardOnWhatsApp(id)` — native bridge se image direct customer chat, web par navigator.share. PNG 638x1011 @300 DPI.
   - Verify: served app.js me dono functions, outward list API mobile ke saath, server 200.
   - Rule **Section 15.52** me mandatory record (15.42 ka "Share Badge sirf Inward" superseded).
-  - Cache-busted `style.css?v=206` / `app.js?v=206`; DB version `v1.5.6`.
+  - Cache-busted `style.css?v=207` / `app.js?v=207`; DB version `v1.5.7`.
   - Bumped version to `v1.5.6`.
 ### [2026-12-04 17:21:47 IST] - v1.5.5
 - **Session:** Outward — Customer Name se Quality tak sirf Inward-master ledgers.
@@ -3450,7 +3463,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.6)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.7)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3975,3 +3988,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Outward table me **Share Badge** button — image direct customer WhatsApp chat me attach (native bridge `shareImageToWhatsApp`), web par `navigator.share`.
 - Mobile number `/api/outward/list` se aata hai.
 - Note: Section 15.42 ka "Share Badge abhi sirf Inward ke liye hai" **superseded**.
+
+### 15.53 MANDATORY — App launch aur local server dependency (v1.5.7)
+- APK ke web assets local hain, par **saare `/api/` calls phone par chal rahe Node server (`127.0.0.1:3000`)** par jaate hain — server band = app ka data load nahi hota.
+- Auto-start priority: **direct Termux RUN_COMMAND** → **Termux:Tasker FIRE_SETTING** fallback.
+- One-time setup (user): Termux → Settings → **Allow External Apps** ON. Tasker install ho to wo bhi chalega.
+- Startup script: `/sdcard/Download/packing_orbit_start_server.sh` → `~/.termux/tasker/` (Tasker fallback ke liye).
+- UI: server ready hone tak **Server Boot overlay**; timeout par message + **Retry** button.
+- Server manually bhi start ho sakta hai: `cd "/sdcard/Download/Project/Packing Orbit" && node server/index.js`.

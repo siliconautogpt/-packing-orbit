@@ -17,7 +17,36 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getBridge().getWebView().addJavascriptInterface(new WhatsAppBridge(), "PackingOrbitNative");
-        startServerViaTermux();
+        // Termux:Tasker (optional) se pehle direct Termux RUN_COMMAND try karein
+        if (!startServerViaTermuxRunCommand()) {
+            startServerViaTermux();
+        }
+    }
+
+    /**
+     * Termux:Tasker ke bina direct Termux RUN_COMMAND se server start karta hai.
+     * Termux settings me "Allow External Apps" ek dafa ON hona zaroori hai.
+     */
+    private boolean startServerViaTermuxRunCommand() {
+        try {
+            String shell = "/data/data/com.termux/files/usr/bin/bash";
+            String cmd = "cd '/sdcard/Download/Project/Packing Orbit' && "
+                    + "(pgrep -f 'node server/index.js' >/dev/null 2>&1 || "
+                    + "nohup node server/index.js > '/sdcard/Download/packing_orbit_server.log' 2>&1 &)";
+            Intent intent = new Intent();
+            intent.setAction("com.termux.RUN_COMMAND");
+            intent.setClassName("com.termux", "com.termux.app.RunCommandService");
+            intent.putExtra("com.termux.RUN_COMMAND_PATH", shell);
+            intent.putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[] { "-c", cmd });
+            intent.putExtra("com.termux.RUN_COMMAND_WORKDIR", "/sdcard/Download/Project/Packing Orbit");
+            intent.putExtra("com.termux.RUN_COMMAND_BACKGROUND", true);
+            startService(intent);
+            Log.i("PackingOrbit", "Termux RUN_COMMAND sent for server auto-start");
+            return true;
+        } catch (Exception e) {
+            Log.w("PackingOrbit", "Termux RUN_COMMAND skipped: " + e.getMessage());
+            return false;
+        }
     }
 
     /**

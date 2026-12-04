@@ -4,12 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=206">
+  <link rel="stylesheet" href="style.css?v=207">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+  <!-- SERVER BOOT STATUS — app ke saare API local Node server par jaate hain -->
+  <div id="serverBootOverlay" class="server-boot-overlay" style="display:none;">
+    <div class="server-boot-card">
+      <h2>Packing Orbit</h2>
+      <p id="serverBootMsg">Server start ho raha hai...</p>
+      <button type="button" id="serverBootRetry" style="display:none;">Retry</button>
+    </div>
+  </div>
   <!-- HEADER -->
   <header class="header" id="mainHeader" style="display: none;">
     <div class="header-container">
@@ -1292,6 +1300,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=206"></script>
+  <script src="app.js?v=207"></script>
 </body>
 </html>
