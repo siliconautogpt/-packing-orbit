@@ -1398,18 +1398,17 @@ const server = http.createServer(async (req, res) => {
     const code = String(url.searchParams.get('code') || '').trim();
     const token = String(url.searchParams.get('token') || '').trim();
     const quality = String(url.searchParams.get('quality') || '').trim();
-    // Cascading: har field sirf pichhle selected fields ke Inward saved records se
-    const where = [];
-    const params = [];
-    if (customerId) { where.push('customer_id = ?'); params.push(customerId); }
-    if (code) { where.push('customer_code = ?'); params.push(code); }
-    if (token) { where.push('customer_token = ?'); params.push(token); }
-    if (quality) { where.push('quality = ?'); params.push(quality); }
-    const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
-    const inward = customerId ? db.prepare(`
-      SELECT customer_code, customer_token, quality, total_takha, total_bales
-      FROM inward_entries ${whereSql} ORDER BY id DESC
-    `).all(...params) : [];
+    // Customer Name → Code / Token / Quality: sirf Inward-master groups ki LEDGERS
+    const inwardLedgerRows = db.prepare(`
+      SELECT l.ledger_name, g.group_name, l.per_bales_takha, l.customer_id
+      FROM ledgers l
+      JOIN groups g ON g.id = l.under_group_id
+      WHERE g.default_master = 'Inward Group'
+      ORDER BY l.id DESC
+    `).all();
+    const scopedLedgers = customerId
+      ? inwardLedgerRows.filter((r) => String(r.customer_id) === String(customerId))
+      : [];
     const baleWhere = [];
     const baleParams = [];
     if (customerId) { baleWhere.push('i.customer_id = ?'); baleParams.push(customerId); }
@@ -1434,11 +1433,13 @@ const server = http.createServer(async (req, res) => {
     `).all();
 
     const unique = (arr) => [...new Set(arr.map((v) => String(v || '').trim()).filter(Boolean))];
+    const ledgerNames = (groupCheck) => unique(scopedLedgers.filter(groupCheck).map((r) => r.ledger_name));
     const qualityTakha = {};
-    inward.forEach((r) => {
-      if (!r.quality || qualityTakha[r.quality] != null) return;
-      const per = r.total_bales ? Number(r.total_takha || 0) / Number(r.total_bales) : 0;
-      qualityTakha[r.quality] = per;
+    scopedLedgers.forEach((r) => {
+      if (!String(r.group_name || '').toLowerCase().includes('quality')) return;
+      if (r.ledger_name && qualityTakha[r.ledger_name] == null) {
+        qualityTakha[r.ledger_name] = Number(r.per_bales_takha || 0);
+      }
     });
 
     const byGroup = (name) => unique(ledgerRows.filter((r) => r.group_name === name).map((r) => r.ledger_name));
@@ -1447,9 +1448,9 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({
       success: true,
       data: {
-        codes: unique(inward.map((r) => r.customer_code)),
-        tokens: unique(inward.map((r) => r.customer_token)),
-        qualities: unique(inward.map((r) => r.quality)),
+        codes: ledgerNames((r) => String(r.group_name || '') === 'Customer Code'),
+        tokens: ledgerNames((r) => String(r.group_name || '') === 'Customer Token'),
+        qualities: ledgerNames((r) => String(r.group_name || '').toLowerCase().includes('quality')),
         qualityTakha,
         bales: unique(baleRows.map((r) => r.bale_number)),
         allBales: unique(allBaleRows.map((r) => r.bale_number)),
@@ -1469,11 +1470,13 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
       return;
     }
+    // Outward card ka Customer Name bhi Inward-master ledgers se (rule 15.51)
     const customers = db.prepare(`
-      SELECT c.id, c.mobile_number, c.customer_name, g.group_name AS under_group
-      FROM customers c
-      JOIN groups g ON g.id = c.under_group_id
-      WHERE g.default_master = 'Outward Group'
+      SELECT c.id, c.mobile_number, c.customer_name, MIN(g.group_name) AS under_group
+      FROM ledgers l
+      JOIN groups g ON g.id = l.under_group_id AND g.default_master = 'Inward Group'
+      JOIN customers c ON c.id = l.customer_id
+      GROUP BY c.id, c.mobile_number, c.customer_name
       ORDER BY c.mobile_number ASC
     `).all();
     res.writeHead(200, { 'Content-Type': 'application/json' });

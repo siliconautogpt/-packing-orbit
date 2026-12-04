@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.4` (Outward cascading Inward dropdowns)
+- **Current Version:** `v1.5.5` (Outward Customer→Quality = Inward ledgers)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 17:21:47 IST] - v1.5.5
+- **Session:** Outward — Customer Name se Quality tak sirf Inward-master ledgers.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne confirm kiya: Outward card ke **Customer Name → Customer Code → Customer Token → Quality** dropdowns sirf **Inward Master ke Default Groups ki ledgers** se values lein; inward saved records in fields ke liye nahi.
+  - `GET /api/outward/meta`: customers ab Inward-master ledgers se (dedupe by customer), Outward-master customer list rule 15.49 superseded.
+  - `GET /api/outward/options`: codes/tokens/qualities ab `ledgers` (Inward master, customer ke liye) se; qualityTakha ledger ke `per_bales_takha` se.
+  - **Bale Numbers** apni jagah Inward saved records (`inward_entries` + `inward_bales`) se — user ki doosri shaart.
+  - Verify: outward customers = Rajkamal, Faizan Seth (Mahalaxmi nahi); Rajkamal → Code NM, Token Rajkamal Plus, Quality Cot - 66 x 52 -:9 takha, Takha 9, bales 300-304/501-505; Faizan → FF, FAMOUS, PC Quality.
+  - Bug fix: meta me customer duplicate (har ledger ke group se DISTINCT fail) → GROUP BY c.id.
+  - Rule **Section 15.51** me mandatory record.
+  - Cache-busted `style.css?v=205` / `app.js?v=205`; DB version `v1.5.5`.
+  - Bumped version to `v1.5.5`.
 ### [2026-12-04 16:10:36 IST] - v1.5.4
 - **Session:** Outward — Inward saved records ke mutabiq cascading inline dropdowns.
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +360,7 @@ Packing Orbit/
   - Edit modal bhi saved code/token/quality ke saath bale options laata hai.
   - Verify: customer=4 → codes [NM]; +code → tokens [Rajkamal Plus]; +token → qualities [Cot - 66 x 52 -:9 takha]; +quality → bales [300-304, 501-505]; outward customer=8 → sab khali.
   - Rule **Section 15.50** me mandatory record.
-  - Cache-busted `style.css?v=203` / `app.js?v=203`; DB version `v1.5.4`.
+  - Cache-busted `style.css?v=205` / `app.js?v=205`; DB version `v1.5.5`.
   - Bumped version to `v1.5.4`.
 ### [2026-12-04 15:58:17 IST] - v1.5.3
 - **Session:** Outward Card — Inward values nikalna (Inward card jaisa symmetry).
@@ -3425,7 +3438,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.4)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.5)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3932,3 +3945,13 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Per Bales Takha selected quality ke Inward record se aata hai; Total Takha aur Total Bales auto.
 - Transport / Tempo Numbers / Transport Hammal Outward-master ledgers se (Inward se independent).
 - API: `GET /api/outward/options?customerId=&code=&token=&quality=` — cascading filters.
+
+### 15.51 MANDATORY — Outward Customer→Quality: Inward-master ledgers (v1.5.5)
+- Outward card me shuru se **Customer Name, Customer Code, Customer Token, Quality** — ye chaar inline dropdowns **sirf Inward Master (`groups.default_master = 'Inward Group'`) ke Default Groups ki Ledgers** se bharte hain:
+  - Customer Name → Inward-master ledgers ke customers (ek customer ek hi baar).
+  - Customer Code → `Customer Code` group ki ledgers.
+  - Customer Token → `Customer Token` group ki ledgers.
+  - Quality → Quality wale Inward groups ki ledgers; Per Bales Takha ledger ke `per_bales_takha` se.
+- **Bale Numbers** apni jagah **Inward saved records** (`inward_entries` + `inward_bales`) se aate hain — selected customer/code/token/quality ke mutabiq.
+- Transport / Tempo Numbers / Transport Hammal Outward-master ledgers se (15.49).
+- Note: Section 15.49 ka "Outward Customer Name sirf Outward master" wala hissa **superseded** — ab Customer Name Inward-master ledgers se.
