@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=190">
+  <link rel="stylesheet" href="style.css?v=191">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -671,6 +671,22 @@
         </div>
 
         <section class="admin-control-panel-page" id="adminControlPanelPage" style="display: none;">
+          <div class="info-page-card ledger-create-card" id="defaultMastersCard" style="display: none;">
+            <div class="ledger-card-top">
+              <span class="ledger-card-badge">Default Masters</span>
+            </div>
+            <h2 class="info-page-title">Default Masters</h2>
+            <p class="info-page-sub">System ke fixed Default Groups — ye Masters hamesha maujood rahte hain.</p>
+            <div class="table-responsive" style="margin-top: 1rem;">
+              <table class="data-table">
+                <thead><tr><th>Master Name</th><th>Created (IST)</th></tr></thead>
+                <tbody id="defaultMastersBody">
+                  <tr><td colspan="2" style="text-align:center; color:#9ca3af;">Loading masters...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="info-page-card ledger-create-card" id="adminRegistrationCard" style="display: none;">
             <div class="ledger-card-top">
               <span class="ledger-card-badge">Admin Registration</span>
@@ -1195,6 +1211,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=190"></script>
+  <script src="app.js?v=191"></script>
 </body>
 </html>

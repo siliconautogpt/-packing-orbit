@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.2.4` (Outward Bale Customer-only)
+- **Current Version:** `v1.3.0` (Default Masters)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 12:51:33 IST] - v1.3.0
+- **Session:** Two Default Masters — Inward Group & Outward Group.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne Admin Control Panel me do Default Masters create karne kaha: **Inward Group** aur **Outward Group**.
+  - DB seed (`db.js`) me dono groups auto-create (`INSERT` agar pehle se na ho) — fresh install par bhi rahenge.
+  - Admin Control Panel me naya sub-menu + card **Default Masters** — table (Master Name, Created IST) sirf inhi dono ko dikhata hai.
+  - Verify: dono groups DB me (created 12:51:46 IST), groups API me 14 groups including dono, served hooks, server 200.
+  - Rule **Section 15.43** me record.
+  - Cache-busted `style.css?v=191` / `app.js?v=191`; DB version `v1.3.0`.
+  - Bumped version to `v1.3.0`.
+
 ### [2026-12-03 21:56:16 IST] - v1.2.4
 - **Session:** Outward Bale Numbers — Customer-only Inward Records.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +356,7 @@ Packing Orbit/
   - Multi-select overwrite fix (v1.2.3) waise hi rahega.
   - Verify: served `setOutwardBaleOptions(d.bales)` present, CSS/JS v190, server 200.
   - Rule **Section 15.42** me update.
-  - Cache-busted `style.css?v=190` / `app.js?v=190`; DB version `v1.2.4`.
+  - Cache-busted `style.css?v=191` / `app.js?v=191`; DB version `v1.3.0`.
   - Bumped version to `v1.2.4`.
 
 ### [2026-12-03 21:43:06 IST] - v1.2.3
@@ -3280,7 +3292,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.2.4)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.3.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3725,3 +3737,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Table: heading **"Outward"**, row ▶ expand/collapse, **Edit / Delete** actions, amber colour strip separator.
 - DB: `outward_entries` (`transport`, `tempo_number`, `transport_hammal` ke saath) + `outward_bales`. APIs: `/api/outward/meta`, `/ledger-options`, `/add`, `/update`, `/delete`, `/list` — admin + employee.
 - Share Badge feature abhi **sirf Inward** ke liye hai; Outward me nahi.
+
+### 15.43 MANDATORY — Default Masters (v1.3.0)
+- System ke do fixed Default Masters hain: **Inward Group** aur **Outward Group**.
+- Ye `groups` table me DB seed se auto-create hote hain — kabhi remove/delete NA karein.
+- Admin Control Panel → **Default Masters** card in dono ko table me dikhata hai (Master Name · Created IST).
+- Ye Masters accounting-style Heads ki tarah hain — future me Inward/Outward ke group-level reports inhi se link honge.

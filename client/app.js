@@ -468,6 +468,11 @@ function openEmployeeRegistrationCard() {
 
 // Admin Control Panel → "Customer Registration" sub-menu
 // Admin Control Panel → "Admin Registration" sub-menu
+function openDefaultMastersCard() {
+  if (!currentUser || currentUser.role !== 'admin') return;
+  showAdminPanel('Default Masters');
+}
+
 function openAdminRegistrationCard() {
   if (!currentUser || currentUser.role !== 'admin') return;
   showAdminPanel('Admin Registration');
@@ -517,6 +522,7 @@ function showAdminPanel(viewName) {
   if (panel) panel.style.display = 'block';
 
   // Keval wahi card dikhaayein jo sub-menu se khula hai (overlap nahi)
+  const isMasters = viewName === 'Default Masters';
   const isAdminReg = viewName === 'Admin Registration';
   const isCustomer = viewName === 'Customer Registration';
   const isEmployee = viewName === 'Employees Registration';
@@ -524,11 +530,12 @@ function showAdminPanel(viewName) {
   const cards = document.querySelectorAll('#adminControlPanelPage .info-page-card');
   cards.forEach((card) => {
     let show = false;
-    if (isAdminReg) show = card.id === 'adminRegistrationCard';
+    if (isMasters) show = card.id === 'defaultMastersCard';
+    else if (isAdminReg) show = card.id === 'adminRegistrationCard';
     else if (isCustomer) show = card.id === 'customerRegistrationCard';
     else if (isEmployee) show = card.id === 'employeeRegistrationCard';
     else if (isDelete) show = card.id === 'deleteGroupCard';
-    else show = card.id !== 'adminRegistrationCard' && card.id !== 'customerRegistrationCard' && card.id !== 'employeeRegistrationCard' && card.id !== 'deleteGroupCard';
+    else show = card.id !== 'defaultMastersCard' && card.id !== 'adminRegistrationCard' && card.id !== 'customerRegistrationCard' && card.id !== 'employeeRegistrationCard' && card.id !== 'deleteGroupCard';
     card.style.display = show ? '' : 'none';
   });
 
@@ -536,6 +543,7 @@ function showAdminPanel(viewName) {
   if (currentView) currentView.textContent = viewName;
 
   loadGroupsList();
+  if (isMasters) loadDefaultMasters();
   if (isAdminReg) loadRegisteredAdmins();
   if (isCustomer) loadRegisteredCustomers();
   if (isEmployee) loadRegisteredEmployees();
@@ -551,6 +559,25 @@ function closeAdminControlPanel() {
 }
 
 // ===== DEFAULT GROUPS (Admin Control Panel — sirf Group Name field) =====
+async function loadDefaultMasters() {
+  const tbody = document.getElementById('defaultMastersBody');
+  if (!tbody) return;
+  try {
+    const res = await fetch('/api/admin/groups', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    if (!data.success) return;
+    const masters = (data.data || []).filter((g) => ['Inward Group', 'Outward Group'].includes(g.group_name));
+    tbody.innerHTML = masters.length
+      ? masters.map((m) => '<tr><td><strong>' + escapeHtml(m.group_name) + '</strong></td><td>' +
+          escapeHtml(String(m.created_at || '—')) + '</td></tr>').join('')
+      : '<tr><td colspan="2" style="text-align:center; color:#9ca3af;">Koi Default Master nahi.</td></tr>';
+  } catch (err) {
+    console.error('Error loading default masters:', err);
+  }
+}
+
 async function loadRegisteredAdmins() {
   const tbody = document.getElementById('registeredAdminsBody');
   if (!tbody) return;
@@ -2877,6 +2904,11 @@ function syncAdminNavItem() {
       </svg>
     </a>
     <ul class="nav-sublist">
+      <li class="nav-subitem" data-sub-menu="defaultMasters">
+        <a href="#default-masters" class="nav-link">
+          <span class="nav-label">Default Masters</span>
+        </a>
+      </li>
       <li class="nav-subitem" data-sub-menu="adminRegistration">
         <a href="#admin-registration" class="nav-link">
           <span class="nav-label">Admin Registration</span>
@@ -2923,7 +2955,10 @@ function syncAdminNavItem() {
       sub.classList.add('active');
       const subMenu = sub.getAttribute('data-sub-menu');
       const currentView = document.getElementById('currentViewName');
-      if (subMenu === 'adminRegistration') {
+      if (subMenu === 'defaultMasters') {
+        if (currentView) currentView.textContent = 'Default Masters';
+        openDefaultMastersCard();
+      } else if (subMenu === 'adminRegistration') {
         if (currentView) currentView.textContent = 'Admin Registration';
         openAdminRegistrationCard();
       } else if (subMenu === 'customerRegistration') {

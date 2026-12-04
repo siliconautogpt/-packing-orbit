@@ -237,4 +237,14 @@ if (checkInfo.count === 0) {
   );
 }
 
+// Default Masters — system ke two fixed groups (Inward / Outward)
+['Inward Group', 'Outward Group'].forEach((name) => {
+  const exists = db.prepare('SELECT 1 FROM groups WHERE group_name = ?').get(name);
+  if (!exists) {
+    const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    const stamp = now.toISOString().replace('T', ' ').substring(0, 19) + ' IST';
+    db.prepare('INSERT INTO groups (group_name, created_at) VALUES (?, ?)').run(name, stamp);
+  }
+});
+
 module.exports = db;
