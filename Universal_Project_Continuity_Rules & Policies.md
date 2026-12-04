@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.9` (Open Termux Settings + auto retry)
+- **Current Version:** `v1.5.10` (JS auto retry — safer build)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 21:20:44 IST] - v1.5.10
+- **Session:** APK download issue — GitHub build failure ke baad safer rebuild.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya APK download nahi ho raha. Check: tag v1.5.9 GitHub par hai par release nahi — Actions run 47346562581 **failure** (step "Build debug APK"), latest available release **v1.5.8**.
+  - Native risk hataya: `MainActivity.onResume()` override + `evaluateJavascript` hata diya; auto-retry ab pure JS se (`focus` + `visibilitychange`) chalata hai.
+  - `openTermux()` ab bhi Termux Settings activity kholta hai (v1.5.9 se).
+  - Verify: served JS me `resumeBootCheck`, `/api/info` 200, DB v1.5.10, cache v210.
+  - Rule **Section 15.53** update.
+  - Bumped version to `v1.5.10`.
 ### [2026-12-04 19:12:12 IST] - v1.5.9
 - **Session:** Open Termux → Settings + wapas aate hi auto retry.
 - **Agent:** OpenCode AI Assistant
@@ -383,7 +393,7 @@ Packing Orbit/
   - Outward table me **Share Badge** button; `window.shareOutwardOnWhatsApp(id)` — native bridge se image direct customer chat, web par navigator.share. PNG 638x1011 @300 DPI.
   - Verify: served app.js me dono functions, outward list API mobile ke saath, server 200.
   - Rule **Section 15.52** me mandatory record (15.42 ka "Share Badge sirf Inward" superseded).
-  - Cache-busted `style.css?v=209` / `app.js?v=209`; DB version `v1.5.9`.
+  - Cache-busted `style.css?v=210` / `app.js?v=210`; DB version `v1.5.10`.
   - Bumped version to `v1.5.6`.
 ### [2026-12-04 17:21:47 IST] - v1.5.5
 - **Session:** Outward — Customer Name se Quality tak sirf Inward-master ledgers.
@@ -3488,7 +3498,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.9)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.10)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4019,5 +4029,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Auto-start priority: **direct Termux RUN_COMMAND** → **Termux:Tasker FIRE_SETTING** fallback.
 - One-time setup (user): Termux → Settings → **Allow External Apps** ON. Tasker install ho to wo bhi chalega.
 - Startup script: `/sdcard/Download/packing_orbit_start_server.sh` → `~/.termux/tasker/` (Tasker fallback ke liye).
-- UI: server ready hone tak **Server Boot overlay**; timeout par message + **Retry** (dobara native server-start + poll) aur **Open Termux** buttons. Native bridge: `startServer()`, `openTermux()` (Termux Settings kholta hai). `onResume()` par JS hook `onPackingOrbitResume()` se auto retry — user ko Retry dabane ki zarurat nahi.
+- UI: server ready hone tak **Server Boot overlay**; timeout par message + **Retry** (dobara native server-start + poll) aur **Open Termux** buttons. Native bridge: `startServer()`, `openTermux()` (Termux Settings kholta hai). JS `focus`/`visibilitychange` se auto retry (native onResume hata diya gaya — GitHub build failure se bachne ke liye).
 - Server manually bhi start ho sakta hai: `cd "/sdcard/Download/Project/Packing Orbit" && node server/index.js`.

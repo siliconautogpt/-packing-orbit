@@ -2892,11 +2892,16 @@ async function bootPackingOrbit() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Termux settings se wapas aate hi (onResume) retry — sirf tab jab boot screen dikh raha ho
-  window.onPackingOrbitResume = function () {
+  // Termux Settings se wapas aate hi (focus/visibility) retry — sirf tab jab boot screen dikhe
+  const resumeBootCheck = function () {
     const overlay = document.getElementById('serverBootOverlay');
     if (overlay && overlay.style.display === 'flex') bootPackingOrbit();
   };
+  window.onPackingOrbitResume = resumeBootCheck;
+  window.addEventListener('focus', resumeBootCheck);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) resumeBootCheck();
+  });
   const retry = document.getElementById('serverBootRetry');
   if (retry) retry.addEventListener('click', () => bootPackingOrbit());
   const openTermux = document.getElementById('serverBootOpenTermux');

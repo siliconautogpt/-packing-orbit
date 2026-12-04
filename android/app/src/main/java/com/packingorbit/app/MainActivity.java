@@ -76,20 +76,6 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // Termux settings se wapas aate hi boot check dobara chalayein
-        try {
-            if (getBridge() != null && getBridge().getWebView() != null) {
-                getBridge().getWebView().evaluateJavascript(
-                    "if (typeof window.onPackingOrbitResume === 'function') window.onPackingOrbitResume();", null);
-            }
-        } catch (Exception e) {
-            Log.w("PackingOrbit", "Resume boot check skipped: " + e.getMessage());
-        }
-    }
-
     public class WhatsAppBridge {
         /** JS se server auto-start dobara trigger karna (Retry button) */
         @JavascriptInterface
