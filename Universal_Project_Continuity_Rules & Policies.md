@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.5.0` (Inward Card — Inward Database only)
+- **Current Version:** `v1.5.1` (Inward Card + Edit — Inward Database only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 15:25:21 IST] - v1.5.1
+- **Session:** Inward Edit modal — sirf Inward Database customers.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Inward entry Edit modal bhi ab sirf **Inward Group master** ke customers dikhata hai (pehle `/api/admin/customers` ki poori list aati thi).
+  - `GET /api/admin/customers` response me `under_master` (`g.default_master`) add kiya; client `openEditInward()` me `under_master === 'Inward Group'` filter.
+  - Verify: admin customers list me Mahalaxmi Transport = Outward Group, baaki 3 = Inward Group.
+  - Rule **Section 15.48** update (edit modal bhi cover).
+  - Cache-busted `style.css?v=199` / `app.js?v=199`; DB version `v1.5.1`.
+  - Bumped version to `v1.5.1`.
 ### [2026-12-04 15:20:03 IST] - v1.5.0
 - **Session:** Inward Card — sirf Inward Database (Inward Group master) values.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +354,7 @@ Packing Orbit/
   - `GET /api/inward/ledger-options?customerId=` — Code / Token / Quality ab sirf Inward-master groups ki ledgers se.
   - Verify: inward meta me sirf Rajkamal, Rashid Seth, Faizan Seth (Mahalaxmi Transport — Outward master — excluded); ledger-options sirf Inward ledgers.
   - Rule **Section 15.48** me mandatory record.
-  - Cache-busted `style.css?v=198` / `app.js?v=198`; DB version `v1.5.0`.
+  - Cache-busted `style.css?v=199` / `app.js?v=199`; DB version `v1.5.1`.
   - Bumped version to `v1.5.0`.
 ### [2026-12-04 15:09:12 IST] - v1.4.4
 - **Session:** Inward Card Operation Review — Customer Name Fix.
@@ -3377,7 +3387,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3864,3 +3874,4 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
   - Customer Code / Customer Token / Quality (aur future fields) → sirf Inward-master groups ki ledgers.
 - Outward Database ki koi value Inward card me kabhi nahi aayegi.
 - APIs: `GET /api/inward/meta`, `GET /api/inward/ledger-options?customerId=` — dono `default_master = 'Inward Group'` filter lagate hain.
+- Inward entry **Edit modal** ka Customer dropdown bhi sirf Inward Database customers dikhata hai (`/api/admin/customers` ka `under_master` field).

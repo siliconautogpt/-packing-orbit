@@ -1711,7 +1711,9 @@ async function openEditInward(entry) {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
-    const customers = (data.success && Array.isArray(data.data)) ? data.data : [];
+    const allCustomers = (data.success && Array.isArray(data.data)) ? data.data : [];
+    // Inward card: sirf Inward Database ke customers
+    const customers = allCustomers.filter((c) => c.under_master === 'Inward Group');
     const opts = customers.map((c) => ({
       value: String(c.id),
       label: (c.customer_name || '') + ' — ' + c.mobile_number

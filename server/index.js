@@ -441,7 +441,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       const rows = db.prepare(`
         SELECT c.id, c.customer_name, c.mobile_number, c.pin, c.is_active, c.created_at,
-               g.id AS group_id, g.group_name AS under_group
+               g.id AS group_id, g.group_name AS under_group, g.default_master AS under_master
         FROM customers c
         LEFT JOIN groups g ON g.id = c.under_group_id
         ORDER BY c.id DESC LIMIT 200
