@@ -1190,7 +1190,9 @@ const server = http.createServer(async (req, res) => {
 
     const customers = db.prepare(`
       SELECT c.id, c.mobile_number, c.customer_name, g.group_name AS under_group
-      FROM customers c LEFT JOIN groups g ON g.id = c.under_group_id
+      FROM customers c
+      JOIN groups g ON g.id = c.under_group_id
+      WHERE g.default_master = 'Inward Group'
       ORDER BY c.mobile_number ASC
     `).all();
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1219,7 +1221,7 @@ const server = http.createServer(async (req, res) => {
       SELECT l.ledger_name, g.group_name, l.per_bales_takha
       FROM ledgers l
       LEFT JOIN groups g ON g.id = l.under_group_id
-      WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 200
+      WHERE l.customer_id = ? AND g.default_master = 'Inward Group' ORDER BY l.id DESC LIMIT 200
     `).all(customerId);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data: rows }));

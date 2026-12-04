@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.4.4` (Inward Review — Customer Name Fix)
+- **Current Version:** `v1.5.0` (Inward Card — Inward Database only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 15:20:03 IST] - v1.5.0
+- **Session:** Inward Card — sirf Inward Database (Inward Group master) values.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne clarify kiya: Default Masters system se groups assign hue, Ledger → Create se ledgers un Default Groups ke under bane. Ab Inward card me Date & Time aur Inward No. ke baad **har field ki inline dropdown sirf Inward Group master** ke andar se values dikhaye.
+  - `GET /api/inward/meta` — customers list ab sirf un customers ki jinki group ka `default_master = 'Inward Group'`.
+  - `GET /api/inward/ledger-options?customerId=` — Code / Token / Quality ab sirf Inward-master groups ki ledgers se.
+  - Verify: inward meta me sirf Rajkamal, Rashid Seth, Faizan Seth (Mahalaxmi Transport — Outward master — excluded); ledger-options sirf Inward ledgers.
+  - Rule **Section 15.48** me mandatory record.
+  - Cache-busted `style.css?v=198` / `app.js?v=198`; DB version `v1.5.0`.
+  - Bumped version to `v1.5.0`.
 ### [2026-12-04 15:09:12 IST] - v1.4.4
 - **Session:** Inward Card Operation Review — Customer Name Fix.
 - **Agent:** OpenCode AI Assistant
@@ -343,7 +354,7 @@ Packing Orbit/
   - Observed: Date/Inward No auto, Customer Name dropdown, Code/Token/Quality dropdowns selected customer ke ledgers se, Bale Numbers numeric boxes, Total Takha auto.
   - Bug: `/api/inward/meta` customer list me `customer_name` nahi tha — dropdown me naam blank aa raha tha. Fix: SELECT me customer_name add.
   - Verify: ab names dikhte hain (Rajkamal, Rashid Seth, Faizan Seth, Mahalaxmi Transport).
-  - Cache-busted `style.css?v=197` / `app.js?v=197`; DB version `v1.4.4`.
+  - Cache-busted `style.css?v=198` / `app.js?v=198`; DB version `v1.5.0`.
   - Bumped version to `v1.4.4`.
 
 ### [2026-12-04 15:00:31 IST] - v1.4.3
@@ -3366,7 +3377,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.4.4)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.5.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3845,3 +3856,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Koi group bina master ke nahi — naya group Create Group card se hi banta hai aur usme Default Master chunna zaroori hai (Section 15.43).
 - Har future feature/card/table ko in dono databases me se kisi ek se link karna hota hai — dono ko mix NA karein.
 - Default Masters card me dono databases ka group-count summary dikhta hai.
+
+### 15.48 MANDATORY — Inward Card: sirf Inward Database values (v1.5.0)
+- Inward card me **Date & Time** aur **Inward No.** auto fields hain — in par koi master filter nahi.
+- Baaki **har field ki inline dropdown** sirf **Inward Database** (`groups.default_master = 'Inward Group'`) se values degi:
+  - Customer Name → sirf un customers ki jinki group Inward master ke under hai.
+  - Customer Code / Customer Token / Quality (aur future fields) → sirf Inward-master groups ki ledgers.
+- Outward Database ki koi value Inward card me kabhi nahi aayegi.
+- APIs: `GET /api/inward/meta`, `GET /api/inward/ledger-options?customerId=` — dono `default_master = 'Inward Group'` filter lagate hain.
