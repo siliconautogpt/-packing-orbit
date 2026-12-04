@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.3.0` (Default Masters)
+- **Current Version:** `v1.3.1` (Create Group Default Master)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-04 13:10:01 IST] - v1.3.1
+- **Session:** Create Group — Default Master Field.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Admin Control Panel → Create Group card me Group Name ke baad **Default Master \*** field add karein (inline dropdown of Default Masters).
+  - Field: `groupMaster` dropdown with **Inward Group / Outward Group**.
+  - DB: `groups.default_master` (nullable) + migration. Server: required validation, store + list include.
+  - Create Group aur Delete Group tables me **Default Master** column add (Section 15.33).
+  - Verify: create with `Inward Group` SUCCESS, invalid master 400, list me master dikha, cleanup, server 200.
+  - Rule **Section 15.43** me update.
+  - Cache-busted `style.css?v=192` / `app.js?v=192`; DB version `v1.3.1`.
+  - Bumped version to `v1.3.1`.
+
 ### [2026-12-04 12:51:33 IST] - v1.3.0
 - **Session:** Two Default Masters — Inward Group & Outward Group.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +357,7 @@ Packing Orbit/
   - Admin Control Panel me naya sub-menu + card **Default Masters** — table (Master Name, Created IST) sirf inhi dono ko dikhata hai.
   - Verify: dono groups DB me (created 12:51:46 IST), groups API me 14 groups including dono, served hooks, server 200.
   - Rule **Section 15.43** me record.
-  - Cache-busted `style.css?v=191` / `app.js?v=191`; DB version `v1.3.0`.
+  - Cache-busted `style.css?v=192` / `app.js?v=192`; DB version `v1.3.1`.
   - Bumped version to `v1.3.0`.
 
 ### [2026-12-03 21:56:16 IST] - v1.2.4
@@ -3292,7 +3305,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.3.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.3.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -3742,4 +3755,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - System ke do fixed Default Masters hain: **Inward Group** aur **Outward Group**.
 - Ye `groups` table me DB seed se auto-create hote hain — kabhi remove/delete NA karein.
 - Admin Control Panel → **Default Masters** card in dono ko table me dikhata hai (Master Name · Created IST).
+- **Create Group** card me Group Name ke baad **Default Master \*** inline dropdown (sirf Inward Group / Outward Group) — har naya group kisi master ke under create hota hai (`groups.default_master`). Purane groups me value `—` dikhti hai.
 - Ye Masters accounting-style Heads ki tarah hain — future me Inward/Outward ke group-level reports inhi se link honge.

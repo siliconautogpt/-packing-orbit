@@ -86,6 +86,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS groups (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     group_name TEXT UNIQUE NOT NULL,
+    default_master TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -212,6 +213,7 @@ ensureColumn('outward_entries', 'transport', 'TEXT DEFAULT NULL');
 ensureColumn('outward_entries', 'tempo_number', 'TEXT DEFAULT NULL');
 ensureColumn('outward_entries', 'transport_hammal', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'per_bales_takha', 'INTEGER DEFAULT NULL');
+ensureColumn('groups', 'default_master', 'TEXT DEFAULT NULL');
 
 // Existing inward dates: DDMMYYYY → DD-MM-YYYY (idempotent migration)
 db.exec(`

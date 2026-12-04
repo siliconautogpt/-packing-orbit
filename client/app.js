@@ -659,10 +659,12 @@ async function loadGroupsList() {
     if (!result.success) return;
 
     const groups = result.data || [];
+    setFieldDropdown('groupMaster', ['Inward Group', 'Outward Group'].map((v) => ({ value: v, label: v })), '');
     const targets = [tbody, deleteTbody].filter(Boolean);
     const rowsHtml = !groups.length
-      ? '<tr><td colspan="2" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>'
-      : groups.map((g) => '<tr><td><strong>' + escapeHtml(g.group_name) + '</strong></td><td>' + escapeHtml(String(g.created_at || '—')) + '</td></tr>').join('');
+      ? '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">Abhi koi Group nahi. Upar Group Name daal kar create karein.</td></tr>'
+      : groups.map((g) => '<tr><td><strong>' + escapeHtml(g.group_name) + '</strong></td><td>' +
+          escapeHtml(g.default_master || '—') + '</td><td>' + escapeHtml(String(g.created_at || '—')) + '</td></tr>').join('');
     targets.forEach((el) => { el.innerHTML = rowsHtml; });
   } catch (err) {
     console.error('Error loading groups:', err);
@@ -678,10 +680,15 @@ function initGroupCreate() {
     const input = document.getElementById('groupNameInput');
     const errBox = document.getElementById('groupErrorMsg');
     const name = input ? input.value.trim() : '';
+    const defaultMaster = fieldDropdownValue('groupMaster');
     if (errBox) errBox.style.display = 'none';
 
     if (!name) {
       if (errBox) { errBox.textContent = 'Group Name zaroori hai.'; errBox.style.display = 'block'; }
+      return;
+    }
+    if (!defaultMaster) {
+      if (errBox) { errBox.textContent = 'Kripya Default Master select karein.'; errBox.style.display = 'block'; }
       return;
     }
 
@@ -690,7 +697,7 @@ function initGroupCreate() {
       const res = await fetch('/api/admin/groups', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ groupName: name })
+        body: JSON.stringify({ groupName: name, defaultMaster })
       });
       const data = await res.json();
       if (data.success) {

@@ -227,7 +227,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET') {
-      const groups = db.prepare('SELECT id, group_name, created_at FROM groups ORDER BY id ASC').all();
+      const groups = db.prepare('SELECT id, group_name, default_master, created_at FROM groups ORDER BY id ASC').all();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, data: groups }));
       return;
@@ -236,9 +236,16 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await parseJsonBody(req);
       const name = String(body.groupName || '').trim().replace(/\s+/g, ' ');
+      const defaultMaster = String(body.defaultMaster || '').trim();
+      const masters = ['Inward Group', 'Outward Group'];
       if (!name) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Group Name zaroori hai.' }));
+        return;
+      }
+      if (!masters.includes(defaultMaster)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: 'Kripya valid Default Master select karein.' }));
         return;
       }
       if (name.length > 60) {
@@ -247,12 +254,12 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const createdAt = typeof getISTTimestamp === 'function' ? getISTTimestamp() : new Date().toISOString();
-      const result = db.prepare('INSERT INTO groups (group_name, created_at) VALUES (?, ?)').run(name, createdAt);
+      const result = db.prepare('INSERT INTO groups (group_name, default_master, created_at) VALUES (?, ?, ?)').run(name, defaultMaster, createdAt);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         success: true,
-        message: `Group "${name}" create ho gaya.`,
-        data: { id: Number(result.lastInsertRowid), group_name: name }
+        message: `Group "${name}" create ho gaya — Master: ${defaultMaster}.`,
+        data: { id: Number(result.lastInsertRowid), group_name: name, default_master: defaultMaster }
       }));
     } catch (err) {
       const isDup = String(err.message || '').includes('UNIQUE constraint failed');
