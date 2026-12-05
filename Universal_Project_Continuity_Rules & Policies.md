@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.16.4` (Outward badge T&C trim)
+- **Current Version:** `v1.17.0` (Dashboard Inward quick card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 18:59:19 IST] - v1.17.0
+- **Session:** Dashboard me Inward quick-access toggle card.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Dashboard placeholder me sabse pehle Inward table toggle card — toggle default off, tap par table dikhe. Confirm button blink kare jab toggle off aur pending records ho; na ho to blink nahi.
+  - HTML: `#dashboardInwardCard` with switch `#dashboardInwardToggle`, `#dashboardInwardTableWrap`, `#dashboardInwardBody`, `#dashboardConfirmBlinkBtn`.
+  - JS: `loadDashboardInward()` (admin-only) — `/api/inward/list` se table bharti hai; pending (`!godown_confirmed`) count ke saath blink button; toggle default off; button click → Inward page.
+  - CSS: custom toggle switch + `@keyframes confirmBlink`.
+  - Verify: served HTML/JS me card + loader, pending confirm 2, `/api/info` 200, DB v1.17.0.
+  - Rule **Section 15.65** me record.
+  - Cache-busted `style.css?v=231` / `app.js?v=231`.
+  - Bumped version to `v1.17.0`.
 ### [2026-12-05 18:45:43 IST] - v1.16.4
 - **Session:** Outward badge T&C — 2, 3, 7 remove.
 - **Agent:** OpenCode AI Assistant
@@ -366,7 +378,7 @@ Packing Orbit/
   - Fix: server filter `r.pending_count > 0`; client `loadPackingOrders()` me bhi defensive filter.
   - Verify: pehle 8 records (7 me pending 0) → ab sirf 1 record (IN-05122026-0006, pending 5); DB me 9 inward / 58 bales safe.
   - Rule **Section 15.56** update.
-  - Cache-busted `style.css?v=230` / `app.js?v=230`; DB version `v1.16.4`.
+  - Cache-busted `style.css?v=231` / `app.js?v=231`; DB version `v1.17.0`.
   - Bumped version to `v1.16.2`.
 ### [2026-12-05 11:01:55 IST] - v1.16.1
 - **Session:** Packed record select par bale selection tak auto-scroll.
@@ -3743,7 +3755,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.4)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.17.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4355,3 +4367,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.64 MANDATORY — Record select par auto-scroll (v1.16.1)
 - Outward page ki Packed Records table me koi bhi record select karte hi page **smooth auto-scroll** karke bale numbers selection grid par ruk jata hai.
 - User ko manually niche scroll karne ki zarurat nahi — turant bale boxes tap kar sakta hai.
+
+### 15.65 MANDATORY — Dashboard Inward quick card (v1.17.0)
+- Dashboard par sabse pehle **Inward** quick-access card hota hai (admin-only).
+- Card ka toggle **default OFF** hota hai; user tap kare to hi inward table dikhti hai.
+- Card par **Confirm Godown** button tab **blink** karta hai jab koi inward record godown-confirmed na ho (pending > 0); pending 0 ho to button chhupa rahta hai aur blink nahi hota.
+- Button tap karne par Inward page khulti hai jahan admin confirm karta hai.
+- Confirm/list refresh ke baad card khud update hota hai.

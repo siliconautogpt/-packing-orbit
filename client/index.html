@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=230">
+  <link rel="stylesheet" href="style.css?v=231">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -731,6 +731,30 @@
           <strong class="firm-run-name" id="firmRunName">—</strong>
           <span class="firm-run-type" id="firmRunType" style="display: none;"></span>
         </h2>
+
+        <div class="info-page-card ledger-create-card" id="dashboardInwardCard" style="display:none;">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Inward</span>
+            <label class="dash-toggle" title="Table dikhane ke liye tap karein">
+              <input type="checkbox" id="dashboardInwardToggle">
+              <span class="dash-toggle-track"></span>
+            </label>
+          </div>
+          <h2 class="info-page-title">Inward — Quick Access</h2>
+          <p class="info-page-sub">Toggle tap karein table dekhne ke liye. Confirm pending ho to button blink karega.</p>
+          <button type="button" id="dashboardConfirmBlinkBtn" class="btn-action-reinstate" style="display:none;">Confirm Godown</button>
+          <div id="dashboardInwardTableWrap" style="display:none; margin-top:0.8rem;">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Inward No.</th><th>Customer</th><th>Quality</th><th>Total Bales</th><th>Status</th><th>Godown</th></tr></thead>
+                <tbody id="dashboardInwardBody">
+                  <tr><td colspan="6" style="text-align:center; color:#9ca3af;">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <div class="info-page-card placeholder-card">
           <div class="ledger-card-top">
             <span class="ledger-card-badge">Placeholder</span>
@@ -1387,6 +1411,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=230"></script>
+  <script src="app.js?v=231"></script>
 </body>
 </html>

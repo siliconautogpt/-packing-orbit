@@ -1707,8 +1707,66 @@ async function packBale(baleId) {
   }
 }
 
+async function loadDashboardInward() {
+  const card = document.getElementById('dashboardInwardCard');
+  if (!card) return;
+  if (!(currentUser && currentUser.role === 'admin')) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+  const toggle = document.getElementById('dashboardInwardToggle');
+  const wrap = document.getElementById('dashboardInwardTableWrap');
+  if (toggle) toggle.checked = false;
+  if (wrap) wrap.style.display = 'none';
+  try {
+    const res = await fetch('/api/inward/list', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    const tbody = document.getElementById('dashboardInwardBody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.style.textAlign = 'center';
+        td.style.color = '#9ca3af';
+        td.textContent = 'Koi inward entry nahi.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        rows.slice(0, 12).forEach((r) => {
+          const tr = document.createElement('tr');
+          const vals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
+            r.total_bales, r.status || 'In Stock',
+            r.godown_confirmed ? 'Confirmed' : 'Pending'];
+          vals.forEach((v) => {
+            const td = document.createElement('td');
+            td.textContent = String(v == null || v === '' ? '—' : v);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+    }
+    const pending = rows.filter((r) => !r.godown_confirmed).length;
+    const btn = document.getElementById('dashboardConfirmBlinkBtn');
+    if (btn) {
+      btn.style.display = pending > 0 ? 'inline-block' : 'none';
+      btn.textContent = 'Confirm Godown (' + pending + ' pending)';
+      btn.classList.toggle('blink', pending > 0);
+    }
+  } catch (err) {
+    console.error('Dashboard inward load error:', err);
+  }
+}
+
 async function loadInwardList() {
   const tbody = document.getElementById('inwardListBody');
+  loadDashboardInward();
   if (!tbody) return;
 
   try {
@@ -3135,6 +3193,14 @@ function initAppUI() {
   safe(initInwardEdit);
   safe(initDeleteGroup);
   safe(installCardBackButtons);
+
+  const dashToggle = document.getElementById('dashboardInwardToggle');
+  if (dashToggle) dashToggle.addEventListener('change', () => {
+    const wrap = document.getElementById('dashboardInwardTableWrap');
+    if (wrap) wrap.style.display = dashToggle.checked ? '' : 'none';
+  });
+  const dashConfirmBtn = document.getElementById('dashboardConfirmBlinkBtn');
+  if (dashConfirmBtn) dashConfirmBtn.addEventListener('click', () => switchTab('inward'));
 }
 
 let serverBooting = false;
@@ -5071,6 +5137,7 @@ function renderAppUI(user) {
       if (labourControlSection) labourControlSection.style.display = 'none';
       loadAdminLoginLogs();
       loadAdminFirmList();
+      loadDashboardInward();
     } else if (user.role === 'employee') {
       if (labourControlSection) labourControlSection.style.display = 'block';
       loadPackingOrders();
