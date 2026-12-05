@@ -2187,6 +2187,7 @@ let selectedOutwardPackedIndex = -1;
 
 async function loadOutwardPackedOrders() {
   const tbody = document.getElementById('outwardPackedOrdersBody');
+  const doneBody = document.getElementById('outwardCompletedBody');
   if (!tbody) return;
   try {
     const res = await fetch('/api/outward/packed-orders', {
@@ -2196,22 +2197,28 @@ async function loadOutwardPackedOrders() {
     const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
     outwardPackedOrdersCache = rows;
     tbody.innerHTML = '';
-    if (!rows.length) {
+    if (doneBody) doneBody.innerHTML = '';
+
+    // Jo bales 0 ho gayi hain (sab trip me chali gayi) — sirf table se clear, DB me rehti hain
+    const active = rows.map((r, idx) => ({ r, idx })).filter((x) => x.r.packed_count > 0);
+    const completed = rows.map((r, idx) => ({ r, idx })).filter((x) => x.r.packed_count === 0 && (x.r.trips || []).length > 0);
+
+    if (!active.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 8;
+      td.colSpan = 9;
       td.style.textAlign = 'center';
       td.style.color = '#9ca3af';
-      td.textContent = 'Koi packed record nahi — pehle Labour bales pack kare.';
+      td.textContent = 'Koi active packed record nahi — sab bales outward ho chuki hain.';
       tr.appendChild(td);
       tbody.appendChild(tr);
-      return;
     }
-    rows.forEach((r, idx) => {
+    active.forEach(({ r, idx }) => {
       const tr = document.createElement('tr');
       tr.className = 'packing-order-row';
+      tr.setAttribute('data-packing-index', String(idx));
       const vals = [r.inward_no, r.customer_name || r.mobile_number, r.customer_code,
-        r.customer_token, r.quality, (r.bales || []).map((b) => b.number).join(', '),
+        r.customer_token, r.quality, (r.bales || []).filter((b) => !b.locked).map((b) => b.number).join(', '),
         r.packed_count, r.all_packed ? 'All Packed ✅' : ('Packed ' + r.packed_count + '/' + r.total_count)];
       vals.forEach((v) => {
         const td = document.createElement('td');
@@ -2229,6 +2236,38 @@ async function loadOutwardPackedOrders() {
       tr.addEventListener('click', () => selectOutwardPackedOrder(idx));
       tbody.appendChild(tr);
     });
+
+    if (doneBody) {
+      if (!completed.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.style.textAlign = 'center';
+        td.style.color = '#9ca3af';
+        td.textContent = 'Koi completed batch nahi.';
+        tr.appendChild(td);
+        doneBody.appendChild(tr);
+      }
+      completed.forEach(({ r, idx }) => {
+        const tr = document.createElement('tr');
+        const vals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
+          (r.trips || []).length + ' trip(s)'];
+        vals.forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = String(v == null || v === '' ? '—' : v);
+          tr.appendChild(td);
+        });
+        const actionTd = document.createElement('td');
+        const badgeBtn = document.createElement('button');
+        badgeBtn.type = 'button';
+        badgeBtn.className = 'btn-action-reinstate';
+        badgeBtn.textContent = 'Share Badge';
+        badgeBtn.addEventListener('click', () => shareOutwardMergedBadge(idx));
+        actionTd.appendChild(badgeBtn);
+        tr.appendChild(actionTd);
+        doneBody.appendChild(tr);
+      });
+    }
   } catch (err) {
     console.error('Packed outward rows load error:', err);
   }

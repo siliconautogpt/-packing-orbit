@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.11.0` (Merged trip badge)
+- **Current Version:** `v1.12.0` (Zero-bale rows cleared from table)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 08:57:23 IST] - v1.12.0
+- **Session:** Zero bales wale records table se clear (DB se nahi).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Packed Bales (Packing Orders) table me jinki bales 0 ho gayi hain woh table se clear ho jayein — sirf UI se, DB se remove/delete nahi.
+  - `loadOutwardPackedOrders()` ab active (`packed_count > 0`) aur completed (`packed_count = 0` + trips) rows alag karta hai.
+  - Active table me sirf bachi hui bales dikhti hain; completed rows **Completed Trips — Badge** table me shift (sirf Share Badge).
+  - DB/API me sab records/trips waise hi rehte hain — koi delete nahi.
+  - Verify: served app.js me clear message, HTML me completed table, `/api/info` 200, DB v1.12.0.
+  - Rule **Section 15.60** update.
+  - Cache-busted `style.css?v=220` / `app.js?v=220`.
+  - Bumped version to `v1.12.0`.
 ### [2026-12-05 08:40:27 IST] - v1.11.0
 - **Session:** Outward merged trip badge (ek hi badge, alag alag trip date/time).
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +357,7 @@ Packing Orbit/
   - Outward page ki **Packed Records** table me **Share Badge** button — selected packed record ka merged badge banata hai (per-trip row wala Share Badge hata diya gaya).
   - Verify: live data me IN-05122026-0003 ke 2 trips (08:25:53 AM → 3 bales, 08:26:12 AM → 5 bales) API se mile; served JS me merge function + trip badge code, server 200.
   - Rule **Section 15.60** me mandatory record.
-  - Cache-busted `style.css?v=219` / `app.js?v=219`; DB version `v1.11.0`.
+  - Cache-busted `style.css?v=220` / `app.js?v=220`; DB version `v1.12.0`.
   - Bumped version to `v1.11.0`.
 ### [2026-12-05 08:20:58 IST] - v1.10.0
 - **Session:** Outward trip-wise bale selection (employee packing jaisa).
@@ -3614,7 +3626,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.11.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.12.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4207,3 +4219,4 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai.
 - Share Badge button Outward page ki **Packed Records** table me hota hai — purana per-trip Share Badge hata diya gaya.
 - Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).
+- Jin records ki `packed_count = 0` ho gayi ho (sab bales trip me chali gayi), woh **Packed Records table se clear** ho jati hain — DB se kabhi delete nahi; unhe **Completed Trips — Badge** table me badge ke liye rakha jata hai.
