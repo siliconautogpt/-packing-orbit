@@ -1700,6 +1700,11 @@ async function loadInwardList() {
   }
 }
 
+function closeEditInwardModal() {
+  const modal = document.getElementById('editInwardModal');
+  if (modal) modal.classList.remove('open');
+}
+
 async function openEditInward(entry) {
   const modal = document.getElementById('editInwardModal');
   if (!modal) return;

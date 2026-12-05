@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.6.1` (Outward — undelivered bales only)
+- **Current Version:** `v1.6.2` (Inward Edit Save fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 06:41:17 IST] - v1.6.2
+- **Session:** Inward Edit Save bug fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: IN-05122026-0005 (ya koi bhi inward record) Edit to hota hai par Save dabane par bahar kar deta hai.
+  - Root cause: `closeEditInwardModal()` reference to thi par **definition nahi** — save success ke baad aur close/cancel par ReferenceError aa raha tha (try/catch me "Server error" dikhta tha).
+  - Fix: `closeEditInwardModal()` add kiya (modal `.open` class remove karta hai).
+  - Audit: baaki sab `close*Modal` helpers defined hain (local arrow wale bhi theek).
+  - Verify: served app.js me function, `/api/inward/update` API direct test success (id 19, same values, DB unchanged), server 200.
+  - Rule **Section 15.54** me note.
+  - Cache-busted `style.css?v=213` / `app.js?v=213`; DB version `v1.6.2`.
+  - Bumped version to `v1.6.2`.
 ### [2026-12-05 05:28:55 IST] - v1.6.1
 - **Session:** Outward Bale Numbers — sirf undelivered (In Stock) bales.
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +356,7 @@ Packing Orbit/
   - Customer filter pehle se hai; code/token/quality cascade bhi bales par lagta hai. `allBales` bhi ab filtered (sirf selected customer ke undelivered bales).
   - Verify: customer 4 (Rajkamal) → [501,502,503,504,505] (300-304 delivered hat gaye); customer 2 → [2000..2009]; bina code/token par bhi customer 4 ke sirf undelivered bales.
   - Rule **Section 15.55** me mandatory record.
-  - Cache-busted `style.css?v=212` / `app.js?v=212`; DB version `v1.6.1`.
+  - Cache-busted `style.css?v=213` / `app.js?v=213`; DB version `v1.6.2`.
   - Bumped version to `v1.6.1`.
 ### [2026-12-05 05:17:06 IST] - v1.6.0
 - **Session:** Inward table me Delivery Status column.
@@ -3525,7 +3537,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.6.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.6.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4068,6 +4080,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Sync: outward add/update/delete ke turant baad, `/api/inward/list` par, aur server startup par.
 - Inward table me Status **last data column** (Bale Numbers ke baad, Action se pehle) coloured badge ke saath; expand detail me bhi dikhta hai.
 - Outward delete karne par status wapas `In Stock`/`Partially Delivered` ho jata hai.
+- Inward Edit modal ke **Close / Cancel / Save** sab `closeEditInwardModal()` use karte hain — ye helper zaroori hai (v1.6.2 me add).
 
 ### 15.55 MANDATORY — Outward dropdown: sirf undelivered bales (v1.6.1)
 - Outward **Bale Numbers** inline multi-select me sirf woh bales dikhte hain jo abhi tak kisi outward record me **delivered nahi** hue.
