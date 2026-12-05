@@ -1384,6 +1384,59 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: ADMIN — Godown arrival confirm (Admin confirm karega) ---
+  if (pathname === '/api/inward/confirm-godown' && req.method === 'POST') {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin godown confirm kar sakta hai.' }));
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const id = parseInt(body.id, 10);
+    const entry = db.prepare('SELECT id, inward_no FROM inward_entries WHERE id = ?').get(id);
+    if (!entry) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Inward entry nahi mila.' }));
+      return;
+    }
+    const by = authUser.full_name || authUser.identifier || 'Admin';
+    db.prepare(`
+      UPDATE inward_entries SET godown_confirmed = 1, godown_confirmed_at = ?, godown_confirmed_by = ?
+      WHERE id = ?
+    `).run(getISTInwardDateTime(), by, id);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, message: `Inward ${entry.inward_no} godown arrival confirm ho gaya — ab Packing Order ready hai.` }));
+    return;
+  }
+
+  // --- API: ADMIN/EMPLOYEE — Packing Orders (confirmed inward bales to pack) ---
+  if (pathname === '/api/packing-orders' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const rows = db.prepare(`
+      SELECT i.*, c.mobile_number,
+             (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b
+              WHERE b.inward_id = i.id
+                AND NOT EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
+                                WHERE ob.bale_number = b.bale_number AND o.customer_id = i.customer_id)) AS pending_bales
+      FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
+      WHERE i.godown_confirmed = 1 AND i.status <> 'Delivered to Transport'
+      ORDER BY i.id DESC LIMIT 200
+    `).all();
+    const data = rows.map((r) => {
+      const bales = String(r.pending_bales || '').split(',').map((s) => s.trim()).filter(Boolean);
+      return { ...r, pending_bales: bales.join(', '), pending_count: bales.length };
+    }).filter((r) => r.pending_count > 0);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data }));
+    return;
+  }
+
   // --- API: INWARD delete ---
   if (pathname === '/api/inward/delete' && req.method === 'POST') {
     try {

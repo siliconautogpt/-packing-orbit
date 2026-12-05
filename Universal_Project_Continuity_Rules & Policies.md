@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.6.2` (Inward Edit Save fix)
+- **Current Version:** `v1.7.0` (Godown Confirm → Packing Order)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 07:07:02 IST] - v1.7.0
+- **Session:** Inward → Outward gap fill: Admin Godown confirm → Employee Packing Order.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: Inward record (naya ya purana) pehle Admin manually godown arrival confirm karega; confirm ke baad Employees ko Packing Order dikhna chahiye.
+  - DB: `inward_entries` me `godown_confirmed`, `godown_confirmed_at`, `godown_confirmed_by` columns (migration + fresh schema).
+  - Admin API `POST /api/inward/confirm-godown` {id} — sirf admin; confirm ke baad Inward table me "Confirm Godown" button hat jata hai aur detail me Godown: Confirmed (by/at) dikhta hai.
+  - API `GET /api/packing-orders` — admin + employee; sirf confirmed records, `status <> 'Delivered to Transport'`, aur bale-level filter se jo bales abhi delivered nahi hain.
+  - New page **Packing Orders** (Transactions submenu) — table: Date, Inward No, Customer, Code, Token, Quality, Bales to Pack, Total, Confirmed By, Status.
+  - Verify: pehle orders 0 → admin confirm id 19 → orders 1 (IN-05122026-0005, bales 006-010, by Firm Owner); employee login se GET 200; employee confirm attempt 403; test cleanup (godown flag wapas 0).
+  - Rule **Section 15.56** me mandatory record.
+  - Cache-busted `style.css?v=214` / `app.js?v=214`; DB version `v1.7.0`.
+  - Bumped version to `v1.7.0`.
 ### [2026-12-05 06:41:17 IST] - v1.6.2
 - **Session:** Inward Edit Save bug fix.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +358,7 @@ Packing Orbit/
   - Audit: baaki sab `close*Modal` helpers defined hain (local arrow wale bhi theek).
   - Verify: served app.js me function, `/api/inward/update` API direct test success (id 19, same values, DB unchanged), server 200.
   - Rule **Section 15.54** me note.
-  - Cache-busted `style.css?v=213` / `app.js?v=213`; DB version `v1.6.2`.
+  - Cache-busted `style.css?v=214` / `app.js?v=214`; DB version `v1.7.0`.
   - Bumped version to `v1.6.2`.
 ### [2026-12-05 05:28:55 IST] - v1.6.1
 - **Session:** Outward Bale Numbers — sirf undelivered (In Stock) bales.
@@ -3537,7 +3550,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.6.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.7.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4088,3 +4101,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Filter hamesha **selected Customer Name** ke andar hota hai — doosre customer ke In Stock bales kabhi list nahi hote.
 - Code → Token → Quality cascade bhi isi filtered list par lagta hai.
 - API: `GET /api/outward/options?customerId=&code=&token=&quality=` me `bales` aur `allBales` dono filtered.
+
+### 15.56 MANDATORY — Godown Confirm → Packing Order (v1.7.0)
+- Har Inward record (naya ya purana) ko **Admin** manually godown arrival confirm karta hai — Inward table ke Action me **Confirm Godown** button.
+- Confirm ke baad `inward_entries.godown_confirmed = 1`, `godown_confirmed_at`, `godown_confirmed_by` save hote hain; button hat jata hai aur detail me Confirmed dikhta hai.
+- **Employees** ko **Transactions → Packing Orders** page par confirmed inward records ki bales "Bales to Pack" ke taur par dikhti hain.
+- Packing Order me sirf woh bales hain jo abhi tak kisi outward me delivered nahi hain; fully delivered (`Delivered to Transport`) records list me nahi aate.
+- APIs: `POST /api/inward/confirm-godown` (admin-only), `GET /api/packing-orders` (admin + employee).
+- Ye Inward aur Outward ke beech ka workflow gap hai — goods godown me aane ki admin confirmation ke bina koi Packing Order nahi banta.

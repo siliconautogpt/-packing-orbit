@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=213">
+  <link rel="stylesheet" href="style.css?v=214">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -626,6 +626,34 @@
                 </thead>
                 <tbody id="outwardListBody">
                   <tr><td colspan="14" style="text-align:center; color:#9ca3af;">Loading outward entries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.8 PACKING ORDERS (Admin + Employee) -->
+      <section class="info-page" id="packingOrdersPage" style="display: none;">
+        <div class="info-page-card ledger-create-card">
+          <div class="ledger-card-top">
+            <span class="ledger-card-badge">Packing Orders</span>
+          </div>
+          <h2 class="info-page-title">Packing Orders</h2>
+          <p class="info-page-sub">Admin godown arrival confirm karte hi yahan packing ke liye bales dikhti hain.</p>
+          <div class="group-table-block">
+            <h4 class="group-table-title">Packing Orders</h4>
+            <div class="table-responsive">
+              <table class="data-table" id="packingOrdersTable">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th><th>Inward No.</th><th>Customer</th><th>Code</th>
+                    <th>Token</th><th>Quality</th><th>Bales to Pack</th><th>Total Bales</th>
+                    <th>Confirmed By</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="packingOrdersBody">
+                  <tr><td colspan="10" style="text-align:center; color:#9ca3af;">Loading packing orders...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1303,6 +1331,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=213"></script>
+  <script src="app.js?v=214"></script>
 </body>
 </html>

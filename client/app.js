@@ -99,7 +99,7 @@ function switchTab(tab) {
   if (tab.startsWith('ledger') && !(currentUser && currentUser.role === 'admin')) {
     tab = 'home';
   }
-  if ((tab === 'inward' || tab === 'outward') &&
+  if ((tab === 'inward' || tab === 'outward' || tab === 'packingOrders') &&
       !(currentUser && ['admin', 'employee'].includes(currentUser.role))) {
     tab = 'home';
   }
@@ -119,6 +119,7 @@ function switchTab(tab) {
     ledger: 'ledgerPage',
     inward: 'inwardPage',
     outward: 'outwardPage',
+    packingOrders: 'packingOrdersPage',
     create: 'universalCreatePage',
     ledgerEdit: 'ledgerEditPage',
     ledgerDelete: 'ledgerDeletePage',
@@ -127,7 +128,7 @@ function switchTab(tab) {
     contacts: 'contactsPage'
   };
 
-  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -162,6 +163,7 @@ function switchTab(tab) {
   if (tab === 'ledgerDelete') loadDeleteLedgerOptions();
   if (tab === 'inward') { loadInwardMeta(); loadInwardList(); }
   if (tab === 'outward') { loadOutwardMeta(); loadOutwardList(); }
+  if (tab === 'packingOrders') loadPackingOrders();
 
   installCardBackButtons();
 
@@ -507,7 +509,7 @@ function showAdminPanel(viewName) {
   const panel = document.getElementById('adminControlPanelPage');
 
   // Saare doosre pages chhupayein — overlap na ho
-  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage',    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage',    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -1575,6 +1577,53 @@ async function loadInwardLedgerOptions(customerId) {
   }
 }
 
+async function confirmGodown(id) {
+  if (!confirm('Godown arrival confirm karna hai? Employees ko Packing Order dikh jayega.')) return;
+  try {
+    const res = await fetch('/api/inward/confirm-godown', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+      body: JSON.stringify({ id: Number(id) })
+    });
+    const data = await res.json();
+    alert(data.message || (data.success ? 'Confirm ho gaya.' : 'Confirm nahi ho paya.'));
+    if (data.success) loadInwardList();
+  } catch (err) {
+    alert('Server error: ' + err.message);
+  }
+}
+
+async function loadPackingOrders() {
+  const tbody = document.getElementById('packingOrdersBody');
+  if (!tbody) return;
+  try {
+    const res = await fetch('/api/packing-orders', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#9ca3af;">Abhi koi Packing Order nahi — Admin godown confirm karega.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      const vals = [r.inward_at, r.inward_no, r.customer_name || r.mobile_number,
+        r.customer_code, r.customer_token, r.quality, r.pending_bales, r.pending_count,
+        r.godown_confirmed_by || 'Admin', r.status];
+      vals.forEach((v) => {
+        const td = document.createElement('td');
+        td.textContent = String(v == null || v === '' ? '—' : v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Packing orders load error:', err);
+  }
+}
+
 async function loadInwardList() {
   const tbody = document.getElementById('inwardListBody');
   if (!tbody) return;
@@ -1662,6 +1711,14 @@ async function loadInwardList() {
       actionTd.appendChild(editBtn);
       actionTd.appendChild(deleteBtn);
       actionTd.appendChild(shareBtn);
+      if (currentUser && currentUser.role === 'admin' && !e.godown_confirmed) {
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn-action-reinstate';
+        confirmBtn.textContent = 'Confirm Godown';
+        confirmBtn.addEventListener('click', () => confirmGodown(e.id));
+        actionTd.appendChild(confirmBtn);
+      }
       tr.appendChild(actionTd);
 
       const detailTr = document.createElement('tr');
@@ -1683,6 +1740,18 @@ async function loadInwardList() {
         item.appendChild(v);
         detail.appendChild(item);
       });
+      const godownItem = document.createElement('div');
+      godownItem.className = 'row-detail-item';
+      const godownLabel = document.createElement('span');
+      godownLabel.className = 'row-detail-label';
+      godownLabel.textContent = 'Godown';
+      const godownVal = document.createElement('strong');
+      godownVal.textContent = e.godown_confirmed
+        ? ('Confirmed' + (e.godown_confirmed_at ? ' · ' + e.godown_confirmed_at : '') + (e.godown_confirmed_by ? ' · ' + e.godown_confirmed_by : ''))
+        : 'Pending (Admin confirm required)';
+      godownItem.appendChild(godownLabel);
+      godownItem.appendChild(godownVal);
+      detail.appendChild(godownItem);
       detailTd.appendChild(detail);
       detailTr.appendChild(detailTd);
 
@@ -3174,6 +3243,9 @@ function syncOpsNavItems() {
       <li class="nav-subitem" data-sub-menu="outward">
         <a href="#outward" class="nav-link"><span class="nav-label">Outward</span></a>
       </li>
+      <li class="nav-subitem" data-sub-menu="packingOrders">
+        <a href="#packingOrders" class="nav-link"><span class="nav-label">Packing Orders</span></a>
+      </li>
     </ul>
   `;
 
@@ -4573,7 +4645,7 @@ function renderAppUI(user) {
   const headerTabs = document.getElementById('headerTabs');
 
   // Any auth state change should return to the Home tab
-  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
+  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });

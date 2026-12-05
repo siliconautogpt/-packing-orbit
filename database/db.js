@@ -152,6 +152,9 @@ db.exec(`
     total_takha INTEGER DEFAULT NULL,
     total_bales INTEGER NOT NULL DEFAULT 0,
     status TEXT DEFAULT 'In Stock',
+    godown_confirmed INTEGER DEFAULT 0,
+    godown_confirmed_at TEXT DEFAULT NULL,
+    godown_confirmed_by TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(customer_id) REFERENCES customers(id)
   );
@@ -216,6 +219,9 @@ ensureColumn('outward_entries', 'transport_hammal', 'TEXT DEFAULT NULL');
 ensureColumn('ledgers', 'per_bales_takha', 'INTEGER DEFAULT NULL');
 ensureColumn('groups', 'default_master', 'TEXT DEFAULT NULL');
 ensureColumn('inward_entries', 'status', "TEXT DEFAULT 'In Stock'");
+ensureColumn('inward_entries', 'godown_confirmed', 'INTEGER DEFAULT 0');
+ensureColumn('inward_entries', 'godown_confirmed_at', 'TEXT DEFAULT NULL');
+ensureColumn('inward_entries', 'godown_confirmed_by', 'TEXT DEFAULT NULL');
 
 // Existing inward dates: DDMMYYYY → DD-MM-YYYY (idempotent migration)
 db.exec(`
