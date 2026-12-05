@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.17.2` (Dashboard pending-only card)
+- **Current Version:** `v1.18.0` (Back buttons arranged)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 20:07:05 IST] - v1.18.0
+- **Session:** Sab Card Back buttons arrange aur fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: bahut saare back button previously kaam nahi kar rahe, overlap ho rahe hain aur placeholders hain.
+  - `installCardBackButtons()` ab har innermost card par **sirf ek** `← Back` button banata hai (bottom wala hata diya), wrapper aur pricing page skip.
+  - Naya `wireBackButtons()` — saare `.card-back-btn`, "Cancel / Back" aur pricing back ko ek hi jagah `goBack()` se wire karta hai; `data-back-wired` se double-listener nahi.
+  - 8 purane alag-alag cancel listeners remove; pricing back ka inline onclick hata kar central wiring kiya.
+  - `goBack()` ab stale/self entries skip karke home par fallback karta hai.
+  - Verify: served app.js me wiring, bottom button 0, `/api/info` 200, DB v1.18.0.
+  - Rule **Section 15.66** me record.
+  - Cache-busted `style.css?v=234` / `app.js?v=234`.
+  - Bumped version to `v1.18.0`.
 ### [2026-12-05 19:19:57 IST] - v1.17.2
 - **Session:** Dashboard Inward card — pending-only filter + Waiting state.
 - **Agent:** OpenCode AI Assistant
@@ -4390,3 +4403,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Sab confirm hone par table **clear** ho jati hai (DB se delete nahi) aur button **"Waiting..."** ho jata hai (blink band). Nayi inward aate hi 10s poll se wapas "Confirm Inward (N pending)" + blink.
 - Button tap karne par Inward page khulti hai jahan admin confirm karta hai.
 - Confirm/list refresh ke baad card khud update hota hai.
+
+### 15.66 MANDATORY — Card Back buttons (v1.18.0)
+- Har card par **sirf ek** `← Back` button hota hai (top-right) — bottom/duplicate buttons nahi, overlap/placeholder nahi.
+- Saare **Cancel / Back** buttons aur card back buttons `wireBackButtons()` se centrally `goBack()` par wired hote hain — kisi bhi doosri jagah listener nahi.
+- `goBack()` origin-aware history use karta hai; stale ya khud wali entry skip karke Home par fallback.
+- Wrapper cards (jinme doosra card ho) aur Pricing page par additional injected back button nahi.

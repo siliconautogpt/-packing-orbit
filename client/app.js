@@ -181,8 +181,12 @@ function setDashboardChromeVisible(visible) {
 }
 
 function goBack() {
-  if (viewHistory.length) {
-    const prev = viewHistory.pop();
+  let prev = null;
+  while (viewHistory.length) {
+    const candidate = viewHistory.pop();
+    if (candidate && candidate !== currentViewKey) { prev = candidate; break; }
+  }
+  if (prev) {
     navigatingBack = true;
     if (prev === 'adminControlPanel') {
       openAdminControlPanel();
@@ -198,37 +202,43 @@ function goBack() {
 // Install standard ← Back buttons on every card: top-right + bottom-left.
 // Safe to call repeatedly — also used by newly created cards in the future.
 function installCardBackButtons() {
-  // Remove ALL old back buttons (including previously injected ones) so we
-  // never stack duplicates on a card or its wrapper.
-  document.querySelectorAll('.info-back-btn, .pricing-back-btn, .card-back-btn').forEach((el) => el.remove());
-  document.querySelectorAll('button').forEach((btn) => {
-    if ((btn.textContent || '').includes('← Back')) btn.remove();
-  });
+  // Purane injected back buttons hatao taaki duplicates/overlap na hon
+  document.querySelectorAll('.card-back-btn').forEach((el) => el.remove());
 
-  // Only the innermost card gets buttons. Skip wrapper containers that already
-  // contain an .info-page-card (e.g. #adminControlPanelPage) — otherwise the
-  // same card ends up with 4 back buttons (2 on wrapper + 2 on card).
-  const targets = [
-    ...document.querySelectorAll('.info-page-card, #pricingPage, #adminControlPanelPage')
-  ].filter((el) => !el.querySelector('.info-page-card'));
-
+  // Sirf andarle cards — wrapper (jinme doosra card hai) aur pricing page skip
+  const targets = Array.from(document.querySelectorAll('.info-page-card')).filter((el) => !el.querySelector('.info-page-card'));
   targets.forEach((card) => {
     if (card.querySelector('.card-back-top')) return;
     card.style.position = card.style.position || 'relative';
-
     const top = document.createElement('button');
     top.type = 'button';
     top.className = 'card-back-btn card-back-top';
     top.textContent = '← Back';
-    top.addEventListener('click', goBack);
+    top.setAttribute('data-back-btn', '1');
     card.insertBefore(top, card.firstChild);
+  });
+}
 
-    const bottom = document.createElement('button');
-    bottom.type = 'button';
-    bottom.className = 'card-back-btn card-back-bottom';
-    bottom.textContent = '← Back';
-    bottom.addEventListener('click', goBack);
-    card.appendChild(bottom);
+// Saare back/cancel buttons ko ek hi jagah wire karo — doosri jagah listener nahi
+function wireBackButtons() {
+  document.querySelectorAll('button').forEach((btn) => {
+    if (btn.getAttribute('data-back-wired') === '1') return;
+    const txt = String(btn.textContent || '').trim();
+    const isBack = btn.getAttribute('data-back-btn') === '1'
+      || txt === 'Cancel / Back'
+      || txt === '← Back'
+      || btn.id === 'pricingBackBtn';
+    if (!isBack) return;
+    btn.setAttribute('data-back-wired', '1');
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.id === 'pricingBackBtn' && typeof closePricingPage === 'function') {
+        closePricingPage();
+        return;
+      }
+      goBack();
+    });
   });
 }
 
@@ -617,7 +627,7 @@ function initAdminRegistration() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('adminRegisterCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -880,7 +890,7 @@ function initCustomerRegistration() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('customerRegisterCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -952,7 +962,7 @@ function initDeleteGroup() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('deleteGroupCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1268,7 +1278,7 @@ function initNewLedgerForm() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('newLedgerCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1346,7 +1356,7 @@ function initDeleteLedger() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('deleteLedgerCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2555,7 +2565,7 @@ function initOutwardForm() {
   const form = document.getElementById('outwardForm');
   if (!form) return;
   const cancelBtn = document.getElementById('outwardCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
   outwardSelectedBales = [];
   const balesInput = document.getElementById('outwardBalesInput');
   if (balesInput) balesInput.value = '';
@@ -2679,7 +2689,7 @@ function initInwardForm() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('inwardCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   const addBtn = document.getElementById('inwardAddBaleBtn');
   if (addBtn) addBtn.addEventListener('click', () => {
@@ -2920,7 +2930,7 @@ function initEmployeeRegistration() {
   if (!form) return;
 
   const cancelBtn = document.getElementById('employeeRegisterCancelBtn');
-  if (cancelBtn) cancelBtn.addEventListener('click', goBack);
+
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -3201,6 +3211,7 @@ function initAppUI() {
   safe(initInwardEdit);
   safe(initDeleteGroup);
   safe(installCardBackButtons);
+  safe(wireBackButtons);
 
   const dashToggle = document.getElementById('dashboardInwardToggle');
   if (dashToggle) dashToggle.addEventListener('change', () => {
