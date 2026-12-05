@@ -2242,15 +2242,27 @@ async function loadOutwardPackedOrders() {
       }
       completed.forEach(({ r, idx }) => {
         const tr = document.createElement('tr');
-        const vals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
-          (r.trips || []).length + ' trip(s)',
-          String(r.share_count || 0) + ' baar',
-          (r.last_shared_at ? r.last_shared_at + (r.last_shared_by ? ' · ' + r.last_shared_by : '') : '—')];
-        vals.forEach((v) => {
+        const firstVals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
+          (r.trips || []).length + ' trip(s)'];
+        firstVals.forEach((v) => {
           const td = document.createElement('td');
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
         });
+        const countTd = document.createElement('td');
+        if (!r.share_count) {
+          const dot = document.createElement('span');
+          dot.className = 'share-pending-dot';
+          dot.title = 'Badge share pending';
+          countTd.appendChild(dot);
+        }
+        const countText = document.createElement('span');
+        countText.textContent = String(r.share_count || 0) + ' baar';
+        countTd.appendChild(countText);
+        tr.appendChild(countTd);
+        const lastTd = document.createElement('td');
+        lastTd.textContent = (r.last_shared_at ? r.last_shared_at + (r.last_shared_by ? ' · ' + r.last_shared_by : '') : '—');
+        tr.appendChild(lastTd);
         const actionTd = document.createElement('td');
         if (currentUser && currentUser.role === 'admin') {
           const badgeBtn = document.createElement('button');

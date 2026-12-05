@@ -3635,3 +3635,20 @@ select.form-input-plain {
   border-color: #2563eb;
   color: #1e3a8a;
 }
+
+/* ===== BADGE SHARE PENDING (red blinking circle) ===== */
+.share-pending-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+  animation: sharePendingBlink 1s ease-in-out infinite;
+  vertical-align: middle;
+}
+@keyframes sharePendingBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.75); }
+}

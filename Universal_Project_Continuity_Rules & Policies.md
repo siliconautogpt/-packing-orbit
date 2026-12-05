@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.13.0` (Badge share count)
+- **Current Version:** `v1.14.0` (Pending share blinking dot)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 09:22:04 IST] - v1.14.0
+- **Session:** Pending badge share — red blinking circle.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Completed Trips table me jin badges ka share count 0 (pending) hai unme red filled circle blink karna chahiye.
+  - Completed rows me `share_count === 0` par `<span class="share-pending-dot">` (red #dc2626, 12px filled circle) + CSS `@keyframes sharePendingBlink`.
+  - Share hone ke baad count > 0 ho jata hai aur dot apne aap hat jata hai (table refresh).
+  - Verify: served app.js/style.css me class + animation, `/api/info` 200, DB v1.14.0.
+  - Rule **Section 15.60** update.
+  - Cache-busted `style.css?v=222` / `app.js?v=222`.
+  - Bumped version to `v1.14.0`.
 ### [2026-12-05 09:10:03 IST] - v1.13.0
 - **Session:** Share button sirf Completed Trips + badge share count.
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +358,7 @@ Packing Orbit/
   - `shareOutwardMergedBadge()` share se pehle count API call karti hai aur table refresh karti hai.
   - Verify: record 17 do baar share → count 2, last by "Firm Owner (Main Admin)"; employee share attempt → 403; cleanup kiya.
   - Rule **Section 15.60** update.
-  - Cache-busted `style.css?v=221` / `app.js?v=221`; DB version `v1.13.0`.
+  - Cache-busted `style.css?v=222` / `app.js?v=222`; DB version `v1.14.0`.
   - Bumped version to `v1.13.0`.
 ### [2026-12-05 08:57:23 IST] - v1.12.0
 - **Session:** Zero bales wale records table se clear (DB se nahi).
@@ -3640,7 +3651,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.13.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.14.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4232,6 +4243,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Badge me "Trip-wise Bales (same badge)" section hota hai: har trip ki apni **date & time** + Outward No line, aur us trip ki bales bold boxes me.
 - QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai.
 - Share Badge button ab **sirf Completed Trips** table me hota hai (active Packed Records table se hata diya gaya).
-- Har badge share ka count DB me `inward_entries.badge_share_count` me save hota hai — Completed Trips table me "x baar" aur last shared (by/at) dikhta hai. Sirf Admin share kar sakta hai (`POST /api/outward/badge-share`).
+- Har badge share ka count DB me `inward_entries.badge_share_count` me save hota hai — Completed Trips table me "x baar" aur last shared (by/at) dikhta hai. Sirf Admin share kar sakta hai (`POST /api/outward/badge-share`). Jin badges ka `share_count = 0` hai unke saath **red filled circle blink** karta hai; share hote hi dot hat jata hai.
 - Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).
 - Jin records ki `packed_count = 0` ho gayi ho (sab bales trip me chali gayi), woh **Packed Records table se clear** ho jati hain — DB se kabhi delete nahi; unhe **Completed Trips — Badge** table me badge ke liye rakha jata hai.
