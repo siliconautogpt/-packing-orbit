@@ -1612,26 +1612,27 @@ const server = http.createServer(async (req, res) => {
       ORDER BY i.id DESC LIMIT 200
     `).all();
     const baleStmt = db.prepare(`
-      SELECT b.id, b.bale_number, b.packed, b.packed_by
+      SELECT b.id, b.bale_number, b.packed_by,
+        EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
+                WHERE ob.bale_number = b.bale_number AND o.customer_id = ?) AS locked
       FROM inward_bales b
       WHERE b.inward_id = ? AND b.packed = 1
-        AND NOT EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
-                        WHERE ob.bale_number = b.bale_number AND o.customer_id = ?)
       ORDER BY b.id
     `);
     const allStmt = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? ORDER BY id');
     const data = rows.map((r) => {
-      const packedBales = baleStmt.all(r.id, r.customer_id).map((b) => ({
-        id: b.id, number: String(b.bale_number || ''), packed_by: b.packed_by || null
+      const packedBales = baleStmt.all(r.customer_id, r.id).map((b) => ({
+        id: b.id, number: String(b.bale_number || ''), packed_by: b.packed_by || null, locked: !!b.locked
       }));
+      const available = packedBales.filter((b) => !b.locked);
       const total = allStmt.all(r.id).length;
       return {
         id: r.id, inward_no: r.inward_no, inward_at: r.inward_at,
         customer_id: r.customer_id, customer_name: r.customer_name || null, mobile_number: r.mobile_number || null,
         customer_code: r.customer_code || null, customer_token: r.customer_token || null,
         quality: r.quality || null, total_takha: r.total_takha, total_bales: r.total_bales,
-        bales: packedBales, packed_count: packedBales.length, total_count: total,
-        all_packed: total > 0 && packedBales.length >= total
+        bales: packedBales, packed_count: available.length, locked_count: packedBales.length - available.length,
+        total_count: total, all_packed: total > 0 && packedBales.length >= total
       };
     }).filter((r) => r.packed_count > 0);
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1720,8 +1721,12 @@ const server = http.createServer(async (req, res) => {
         customerToken = String(src.customer_token || '');
         quality = String(src.quality || '');
         totalTakha = parseInt(src.total_takha, 10);
-        const validBales = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? AND packed = 1').all(sourceInwardId)
-          .map((b) => String(b.bale_number).trim());
+        const validBales = db.prepare(`
+          SELECT b.bale_number FROM inward_bales b
+          WHERE b.inward_id = ? AND b.packed = 1
+            AND NOT EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
+                            WHERE ob.bale_number = b.bale_number AND o.customer_id = ?)
+        `).all(sourceInwardId, customerId).map((b) => String(b.bale_number).trim());
         if (!baleList.length || baleList.some((b) => !validBales.includes(b))) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ success: false, message: 'Sirf packed bales hi outward me bheji ja sakti hain.' }));

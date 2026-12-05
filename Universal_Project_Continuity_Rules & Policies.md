@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.9.0` (Outward from Packed Records)
+- **Current Version:** `v1.10.0` (Outward trip-wise bales)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 08:20:58 IST] - v1.10.0
+- **Session:** Outward trip-wise bale selection (employee packing jaisa).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: transport 2-3 trips me bales le jata hai, random bale numbers ke saath — admin ko bhi wahi bold bale boxes + red lock logic chahiye.
+  - `GET /api/outward/packed-orders` ab har bale ke saath `locked` flag bhi deta hai (already outward/delivered bales ke liye).
+  - Packed record select karne par ab **sab bales auto-select nahi** — sab bold boxes dikhte hain; admin jis trip ke liye jitni bales chaahe tap karke select karta hai (random bales bhi).
+  - `POST /api/outward/add` validation: sirf packed **aur abhi-tak-na-bheji-gayi** bales allow; already delivered bale dobara bhejne par 400.
+  - UI: bold bale boxes, selected = blue, saved = full red + 🔒 lock; Total Bales/Total Takha tap ke saath auto update.
+  - Verify: 5 packed bales → trip 1 me 006,007 (2) → baqi 3 available, 006/007 locked; locked bale 006 dobara bhejne par error; trip 2 me 008,009,010 → inward status Delivered to Transport. Test records cleanup.
+  - Rule **Section 15.59** me mandatory record.
+  - Cache-busted `style.css?v=218` / `app.js?v=218`; DB version `v1.10.0`.
+  - Bumped version to `v1.10.0`.
 ### [2026-12-05 08:05:27 IST] - v1.9.0
 - **Session:** Outward ko Inward se hata kar Packing Orders (packed records) se integrate karna.
 - **Agent:** OpenCode AI Assistant
@@ -347,7 +360,7 @@ Packing Orbit/
   - `outward_entries.source_inward_id` column; outward list me `source_inward_no` bhi dikhta hai.
   - Verify: record 19 confirm + 5/5 bales pack → outward packed-orders me mila → outward add (sirf sourceInwardId + transport details) → customer RS-SSG/NOORI SUPER, 5 bales, source_inward_id=19, inward status = Delivered to Transport. Test cleanup kiya.
   - Rule **Section 15.58** me mandatory record.
-  - Cache-busted `style.css?v=217` / `app.js?v=217`; DB version `v1.9.0`.
+  - Cache-busted `style.css?v=218` / `app.js?v=218`; DB version `v1.10.0`.
   - Bumped version to `v1.9.0`.
 ### [2026-12-05 07:39:31 IST] - v1.8.0
 - **Session:** Packing Order — bale select, pack aur red lock.
@@ -3589,7 +3602,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.9.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.10.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4167,3 +4180,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - API: `GET /api/outward/packed-orders`; `POST /api/outward/add` me `sourceInwardId` + `baleNumbers` (sirf packed bales) + transport details bheje jate hain. Server top fields khud derive karta hai.
 - `outward_entries.source_inward_id` se outward ↔ inward link save hota hai; outward list me source Inward No dikhta hai.
 - Outward save ke baad inward status auto `Delivered to Transport` ho jata hai.
+
+### 15.59 MANDATORY — Outward trip-wise bale selection (v1.10.0)
+- Transport 2 ya 3 trips me bales le sakta hai — admin ko bhi employee packing wala **bold bale box** UI dikhta hai.
+- Packed record select karne par sab bales boxes me dikhti hain; admin **apni pasand ki / random bales** tap karke current trip ke liye select karta hai.
+- Total Bales aur Total Takha selected bales ke hisaab se auto update.
+- Save ke baad jo bales outward me gayi, un boxes ko **full red + 🔒 lock** dikhaya jata hai (agale trip me select nahi ho sakti).
+- Server sirf packed **aur pehle se na-bheji-gayi** bales allow karta hai — dobara bhejne par error.
+- `GET /api/outward/packed-orders` me `locked` flag isi kaam ke liye hai.

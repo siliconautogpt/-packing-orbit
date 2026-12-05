@@ -3624,3 +3624,14 @@ select.form-input-plain {
 }
 .packing-order-row { cursor: pointer; }
 .packing-order-row.selected { background: #e0f2fe; }
+.outward-bale-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+}
+.outward-bale-grid .packing-bale-box.selected {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e3a8a;
+}

@@ -2085,23 +2085,47 @@ function setEditOutwardBaleOptions(values) {
   });
 }
 
+let outwardBaleCache = [];
+
 function setOutwardBaleOptions(values) {
-  const list = document.getElementById('outwardBalesList');
-  if (!list) return;
-  list.innerHTML = '';
-  const toOpts = (arr) => arr.map((v) => ({ value: v, label: v }));
-  const opts = toOpts(values || []);
-  if (!opts.length) {
-    list.innerHTML = '<div class="field-option-empty">Koi Inward bale number nahi</div>';
+  const grid = document.getElementById('outwardBaleGrid');
+  outwardBaleCache = (values || []).map((v) => (typeof v === 'object'
+    ? { number: String(v.number || ''), locked: !!v.locked }
+    : { number: String(v), locked: false }));
+  if (!grid) return;
+  grid.innerHTML = '';
+  if (!outwardBaleCache.length) {
+    const empty = document.createElement('span');
+    empty.className = 'form-hint';
+    empty.textContent = 'Pehle koi packed record select karein.';
+    grid.appendChild(empty);
     return;
   }
-  opts.forEach((o) => {
-    const el = document.createElement('div');
-    el.className = 'field-option' + (outwardSelectedBales.includes(o.value) ? ' selected' : '');
-    el.setAttribute('data-value', String(o.value));
-    el.textContent = o.label;
-    list.appendChild(el);
+  outwardBaleCache.forEach((b) => {
+    const box = document.createElement('button');
+    box.type = 'button';
+    const selected = outwardSelectedBales.includes(b.number);
+    box.className = 'packing-bale-box' + (b.locked ? ' packed' : (selected ? ' selected' : ''));
+    box.textContent = b.number;
+    if (b.locked) {
+      box.disabled = true;
+      box.title = 'Already outward / delivered — lock';
+    } else {
+      box.title = selected ? 'Deselect karne ke liye tap' : 'Is trip me lene ke liye tap';
+      box.addEventListener('click', () => toggleOutwardBale(b.number));
+    }
+    grid.appendChild(box);
   });
+}
+
+function toggleOutwardBale(number) {
+  const idx = outwardSelectedBales.indexOf(number);
+  if (idx >= 0) outwardSelectedBales.splice(idx, 1);
+  else outwardSelectedBales.push(number);
+  const input = document.getElementById('outwardBalesInput');
+  if (input) input.value = outwardSelectedBales.join(', ');
+  refreshOutwardBaleCount();
+  setOutwardBaleOptions(outwardBaleCache);
 }
 
 function resetOutwardBaleSelection() {
@@ -2216,11 +2240,11 @@ function selectOutwardPackedOrder(idx) {
   setOne('outwardQuality', r.quality || '', r.quality || '');
   const takhaEl = document.getElementById('outwardTotalTakha');
   if (takhaEl) takhaEl.value = String(r.total_takha == null ? 0 : r.total_takha);
-  const baleNumbers = (r.bales || []).map((b) => String(b.number));
-  outwardSelectedBales = baleNumbers.slice();
+  // Employee packing jaisa: bales bold boxes; admin is trip ke liye jitni chaahe tap kare
+  outwardSelectedBales = [];
   const input = document.getElementById('outwardBalesInput');
-  if (input) input.value = baleNumbers.join(', ');
-  setOutwardBaleOptions(baleNumbers);
+  if (input) input.value = '';
+  setOutwardBaleOptions(r.bales || []);
   const sourceEl = document.getElementById('outwardSourceInwardId');
   if (sourceEl) sourceEl.value = String(r.id);
   refreshOutwardBaleCount();
