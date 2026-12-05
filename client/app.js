@@ -1707,7 +1707,7 @@ async function packBale(baleId) {
   }
 }
 
-async function loadDashboardInward() {
+async function loadDashboardInward(resetToggle) {
   const card = document.getElementById('dashboardInwardCard');
   if (!card) return;
   if (!(currentUser && currentUser.role === 'admin')) {
@@ -1717,32 +1717,36 @@ async function loadDashboardInward() {
   card.style.display = '';
   const toggle = document.getElementById('dashboardInwardToggle');
   const wrap = document.getElementById('dashboardInwardTableWrap');
-  if (toggle) toggle.checked = false;
-  if (wrap) wrap.style.display = 'none';
+  if (resetToggle) {
+    if (toggle) toggle.checked = false;
+    if (wrap) wrap.style.display = 'none';
+  }
   try {
     const res = await fetch('/api/inward/list', {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
-    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    const all = (data.success && Array.isArray(data.data)) ? data.data : [];
+    // Sirf confirmation ke liye pending records — poori inward list nahi
+    const pendingRows = all.filter((r) => !r.godown_confirmed);
     const tbody = document.getElementById('dashboardInwardBody');
     if (tbody) {
       tbody.innerHTML = '';
-      if (!rows.length) {
+      if (!pendingRows.length) {
+        // Confirmation ke baad table sirf clear — DB se kuch delete nahi
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 6;
         td.style.textAlign = 'center';
         td.style.color = '#9ca3af';
-        td.textContent = 'Koi inward entry nahi.';
+        td.textContent = 'Sab confirmed — nayi inward ka intezaar hai.';
         tr.appendChild(td);
         tbody.appendChild(tr);
       } else {
-        rows.slice(0, 12).forEach((r) => {
+        pendingRows.slice(0, 12).forEach((r) => {
           const tr = document.createElement('tr');
           const vals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
-            r.total_bales, r.status || 'In Stock',
-            r.godown_confirmed ? 'Confirmed' : 'Pending'];
+            r.total_bales, r.status || 'In Stock', 'Pending'];
           vals.forEach((v) => {
             const td = document.createElement('td');
             td.textContent = String(v == null || v === '' ? '—' : v);
@@ -1752,12 +1756,16 @@ async function loadDashboardInward() {
         });
       }
     }
-    const pending = rows.filter((r) => !r.godown_confirmed).length;
     const btn = document.getElementById('dashboardConfirmBlinkBtn');
     if (btn) {
-      btn.style.display = pending > 0 ? 'inline-block' : 'none';
-      btn.textContent = 'Confirm Godown (' + pending + ' pending)';
-      btn.classList.toggle('blink', pending > 0);
+      btn.style.display = 'inline-block';
+      if (pendingRows.length) {
+        btn.textContent = 'Confirm Inward (' + pendingRows.length + ' pending)';
+        btn.classList.add('blink');
+      } else {
+        btn.textContent = 'Waiting...';
+        btn.classList.remove('blink');
+      }
     }
   } catch (err) {
     console.error('Dashboard inward load error:', err);
@@ -3201,6 +3209,10 @@ function initAppUI() {
   });
   const dashConfirmBtn = document.getElementById('dashboardConfirmBlinkBtn');
   if (dashConfirmBtn) dashConfirmBtn.addEventListener('click', () => switchTab('inward'));
+  setInterval(() => {
+    const dash = document.getElementById('protectedDashboard');
+    if (dash && dash.style.display !== 'none') loadDashboardInward();
+  }, 10000);
 }
 
 let serverBooting = false;
@@ -5137,7 +5149,7 @@ function renderAppUI(user) {
       if (labourControlSection) labourControlSection.style.display = 'none';
       loadAdminLoginLogs();
       loadAdminFirmList();
-      loadDashboardInward();
+      loadDashboardInward(true);
     } else if (user.role === 'employee') {
       if (labourControlSection) labourControlSection.style.display = 'block';
       loadPackingOrders();

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.17.1` (Dashboard Inward quick card — rebuild)
+- **Current Version:** `v1.17.2` (Dashboard pending-only card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 19:19:57 IST] - v1.17.2
+- **Session:** Dashboard Inward card — pending-only filter + Waiting state.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: button "Confirm Godown (N pending)" → "Confirm Inward (N pending)"; sirf pending records dikhein; confirm hone par table clear + button "Waiting..."; nayi inward aate hi wapas "Confirm Inward (N pending)".
+  - `loadDashboardInward()` ab sirf `!godown_confirmed` records table me bharti hai.
+  - Pending > 0 → button text + blink; pending 0 → button "Waiting...", blink off, table clear ("Sab confirmed — nayi inward ka intezaar hai.").
+  - 10s poll (dashboard visible par) taaki nayi inward aate hi button turant badle; toggle state poll me preserve, sirf login par reset.
+  - Verify: served app.js me dono strings, pending 2, `/api/info` 200, DB v1.17.2.
+  - Rule **Section 15.65** update.
+  - Cache-busted `style.css?v=233` / `app.js?v=233`.
+  - Bumped version to `v1.17.2`.
 ### [2026-12-05 19:05 IST] - v1.17.1
 - Session: v1.17.0 GitHub Actions build failure ke baad fresh rebuild.
 - Code same (Dashboard Inward quick card); version/cache bump for new tag.
@@ -4371,9 +4383,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Outward page ki Packed Records table me koi bhi record select karte hi page **smooth auto-scroll** karke bale numbers selection grid par ruk jata hai.
 - User ko manually niche scroll karne ki zarurat nahi — turant bale boxes tap kar sakta hai.
 
-### 15.65 MANDATORY — Dashboard Inward quick card (v1.17.0)
+### 15.65 MANDATORY — Dashboard Inward quick card (v1.17.2)
 - Dashboard par sabse pehle **Inward** quick-access card hota hai (admin-only).
 - Card ka toggle **default OFF** hota hai; user tap kare to hi inward table dikhti hai.
-- Card par **Confirm Godown** button tab **blink** karta hai jab koi inward record godown-confirmed na ho (pending > 0); pending 0 ho to button chhupa rahta hai aur blink nahi hota.
+- Card par **Confirm Inward (N pending)** button tab **blink** karta hai jab koi inward record godown-confirmed na ho; table me bhi **sirf pending records** dikhte hain.
+- Sab confirm hone par table **clear** ho jati hai (DB se delete nahi) aur button **"Waiting..."** ho jata hai (blink band). Nayi inward aate hi 10s poll se wapas "Confirm Inward (N pending)" + blink.
 - Button tap karne par Inward page khulti hai jahan admin confirm karta hai.
 - Confirm/list refresh ke baad card khud update hota hai.
