@@ -2218,6 +2218,14 @@ async function loadOutwardPackedOrders() {
         td.textContent = String(v == null || v === '' ? '—' : v);
         tr.appendChild(td);
       });
+      const actionTd = document.createElement('td');
+      const badgeBtn = document.createElement('button');
+      badgeBtn.type = 'button';
+      badgeBtn.className = 'btn-action-reinstate';
+      badgeBtn.textContent = 'Share Badge';
+      badgeBtn.addEventListener('click', (e) => { e.stopPropagation(); shareOutwardMergedBadge(idx); });
+      actionTd.appendChild(badgeBtn);
+      tr.appendChild(actionTd);
       tr.addEventListener('click', () => selectOutwardPackedOrder(idx));
       tbody.appendChild(tr);
     });
@@ -2315,14 +2323,8 @@ async function loadOutwardList() {
       deleteBtn.className = 'btn-action-remove';
       deleteBtn.textContent = 'Delete';
       deleteBtn.addEventListener('click', () => deleteOutward(e));
-      const shareBtn = document.createElement('button');
-      shareBtn.type = 'button';
-      shareBtn.className = 'btn-action-reinstate';
-      shareBtn.textContent = 'Share Badge';
-      shareBtn.addEventListener('click', () => shareOutwardOnWhatsApp(e.id));
       actionTd.appendChild(editBtn);
       actionTd.appendChild(deleteBtn);
-      actionTd.appendChild(shareBtn);
       tr.appendChild(actionTd);
 
       const detailTr = document.createElement('tr');
@@ -4448,6 +4450,7 @@ function buildOutwardBadgeCanvas(e) {
     token: e.token || e.customer_token || '-',
     bales: badgeBales(e)
   });
+  const trips = Array.isArray(e.trips) && e.trips.length ? e.trips : null;
   const canvas = document.createElement('canvas');
   canvas.width = 638;
   canvas.height = 1011;
@@ -4502,7 +4505,8 @@ function buildOutwardBadgeCanvas(e) {
         `Quality: ${e.quality || '-'}`,
         `Bales: ${e.bales.join(', ')}`,
         `Total Takha: ${e.total_takha != null ? e.total_takha : '-'}`,
-        `Transport: ${e.transport || '-'} | Tempo: ${e.tempo_number || '-'} | Hammal: ${e.transport_hammal || '-'}`
+        `Transport: ${e.transport || '-'} | Tempo: ${e.tempo_number || '-'} | Hammal: ${e.transport_hammal || '-'}`,
+        ...(trips ? trips.map((t, i) => `Trip ${i + 1}: ${t.outward_at || '-'} → ${t.bale_numbers || '-'}`) : [])
       ].join('\n');
       const qr = qrcode(0, 'M');
       qr.addData(qrData);
@@ -4534,7 +4538,15 @@ function buildOutwardBadgeCanvas(e) {
   ctx.lineWidth = 2;
   ctx.strokeRect(24, 330, 590, 600);
 
-  const compactRows = [
+  const compactRows = trips ? [
+    ['Outward No', (trips[0] || {}).outward_no || e.outward_no],
+    ['Date & Time', (trips[0] || {}).outward_at || e.outward_at],
+    ['Customer', e.party_name],
+    ['Mobile', e.mobile],
+    ['Customer Code', e.customer_code],
+    ['Token', e.token],
+    ['Quality', e.quality]
+  ] : [
     ['Outward No', e.outward_no],
     ['Date & Time', e.outward_at],
     ['Customer', e.party_name],
@@ -4546,15 +4558,84 @@ function buildOutwardBadgeCanvas(e) {
     ['Tempo Numbers', e.tempo_number],
     ['Transport Hammal', e.transport_hammal]
   ];
-  let y = 355;
+  let y = 350;
   compactRows.forEach(([label, value]) => {
-    put(label, 44, y, '17px Arial', '#4b5563');
-    put(value, 240, y, 'bold 19px Arial', '#111827', 360);
-    y += 25;
+    put(label, 44, y, trips ? '16px Arial' : '17px Arial', '#4b5563');
+    put(value, 240, y, trips ? 'bold 18px Arial' : 'bold 19px Arial', '#111827', 360);
+    y += trips ? 26 : 25;
   });
 
-  put('Bale Numbers', 44, 610, '19px Arial', '#4b5563');
   const bales = e.bales.map(String);
+  if (trips) {
+    // Trip-wise merged — ek hi badge, har trip ki apni date/time ke saath
+    put('Trip-wise Bales (same badge)', 44, 528, '18px Arial', '#4b5563');
+    let ty = 546;
+    trips.forEach((trip, ti) => {
+      const nums = String(trip.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+      put('Trip ' + (ti + 1) + ' · ' + (trip.outward_at || '-') + ' · ' + (trip.outward_no || '-'),
+        44, ty, '10px Arial', '#6b7280', 540);
+      ty += 14;
+      const bw = 40, bh = 26, bgap = 6, cols = 7;
+      nums.forEach((num, i) => {
+        const line = Math.floor(i / cols);
+        const col = i % cols;
+        const x = 240 + col * (bw + bgap);
+        const yc = ty + 12 + line * 30;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, yc - bh / 2, bw, bh);
+        ctx.textAlign = 'center';
+        put(num, x + bw / 2, yc + 5, 'bold 15px Arial', '#111827', bw - 4);
+        ctx.textAlign = 'left';
+      });
+      ty += 14 + Math.max(1, Math.ceil(nums.length / cols)) * 30 + 4;
+    });
+    const balesPatchY = 700;
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(40, balesPatchY, 558, 58);
+    put('Total Bales', 44, balesPatchY + 38, '20px Arial', '#4b5563');
+    ctx.textAlign = 'right';
+    put(e.total_bales != null && e.total_bales !== '' ? e.total_bales : bales.length,
+      590, balesPatchY + 38, 'bold 30px Arial', '#a16207', 200);
+    ctx.textAlign = 'left';
+    const totalPatchY = 766;
+    ctx.fillStyle = '#fee2e2';
+    ctx.fillRect(40, totalPatchY, 558, 58);
+    put('Total Takha', 44, totalPatchY + 38, '20px Arial', '#4b5563');
+    ctx.textAlign = 'right';
+    put(e.total_takha != null ? e.total_takha : '—', 590, totalPatchY + 38, 'bold 30px Arial', '#991b1b', 200);
+    ctx.textAlign = 'left';
+    const sepY = 838;
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fillRect(24, sepY, 590, 1);
+    // signature block for trip mode
+    const rightEdgeT = 606;
+    const signHeadingYT = 918;
+    const signImgYT = signHeadingYT - 64;
+    const termsT = ['Terms & Conditions', '1. Material dispatched in good condition.',
+      '2. Report shortage within 24 hours.', '3. Quality / rate as per ledger entry.',
+      '4. Computer-generated outward record.', '5. Bales shown trip-wise with dates.',
+      '6. Goods risk ceases at our godown gate.', '7. Take delivery on verification.'];
+    ctx.textAlign = 'left';
+    termsT.forEach((line, i) => {
+      ctx.font = i === 0 ? 'bold 9px Arial' : '8px Arial';
+      ctx.fillStyle = i === 0 ? '#374151' : '#6b7280';
+      ctx.fillText(line, 44, signImgYT - 12 + i * 11, 350);
+    });
+    ctx.textAlign = 'right';
+    put(firmName + ' [Admin1]', rightEdgeT, signImgYT - 8, '12px Arial', '#4b5563');
+    ctx.textAlign = 'left';
+    if (signatureImage && signatureImage.complete && signatureImage.naturalWidth > 0) {
+      ctx.drawImage(signatureImage, rightEdgeT - 100, signImgYT, 100, 52);
+    }
+    ctx.textAlign = 'right';
+    put('Authorised Signatory', rightEdgeT, signHeadingYT, '12px Arial', '#6b7280');
+    ctx.textAlign = 'left';
+    ctx.restore();
+    return canvas;
+  }
+
+  put('Bale Numbers', 44, 610, '19px Arial', '#4b5563');
   const boxW = bales.length <= 10 ? 56 : 46;
   const boxH = 32;
   const gap = 8;
@@ -4722,6 +4803,57 @@ window.shareOutwardOnWhatsApp = async function(id) {
     }
 
     alert('Is browser me image share support nahi. Badge image directly customer chat me bhejne ke liye Packing Orbit APK use karein.');
+  }, 'image/png');
+};
+
+window.shareOutwardMergedBadge = async function(idx) {
+  const rec = outwardPackedOrdersCache[idx];
+  if (!rec) { alert('Packed record nahi mila.'); return; }
+  if (!(rec.trips || []).length) { alert('Abhi koi outward trip nahi hua — badge ke liye pehle outward save karein.'); return; }
+
+  const digits = String(rec.mobile_number || '').replace(/\D/g, '');
+  const phone = (digits.length === 12 && digits.startsWith('91')) ? digits
+    : (digits.length === 10 ? `91${digits}` : digits);
+
+  const badgeRecord = Object.assign({}, rec, {
+    outward_no: (rec.trips[0] || {}).outward_no || '',
+    outward_at: (rec.trips[0] || {}).outward_at || '',
+    transport: (rec.trips[0] || {}).transport || '',
+    tempo_number: (rec.trips[0] || {}).tempo_number || '',
+    transport_hammal: (rec.trips[0] || {}).transport_hammal || '',
+    trips: rec.trips,
+    bales: rec.bales.filter((b) => b.locked).map((b) => b.number)
+  });
+  const canvas = buildOutwardBadgeCanvas(badgeRecord);
+  const fileName = `outward-${rec.inward_no || 'entry'}-merged-badge.png`;
+  const waText = '';
+
+  canvas.toBlob(async (rawBlob) => {
+    if (!rawBlob) { alert('Image ban nahi payi.'); return; }
+    const blob = await pngWithDpi(rawBlob, 300);
+    if (window.PackingOrbitNative && typeof window.PackingOrbitNative.shareImageToWhatsApp === 'function') {
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        if (window.PackingOrbitNative.shareImageToWhatsApp(dataUrl, phone, waText)) return;
+      } catch (err) {
+        console.warn('Native WhatsApp share failed:', err);
+      }
+    }
+    const imageFile = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+      try {
+        await navigator.share({ title: 'Outward Badge', text: waText, files: [imageFile] });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    alert('Is browser me image share support nahi. Badge directly customer chat me bhejne ke liye Packing Orbit APK use karein.');
   }, 'image/png');
 };
 

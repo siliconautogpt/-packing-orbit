@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.10.0` (Outward trip-wise bales)
+- **Current Version:** `v1.11.0` (Merged trip badge)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 08:40:27 IST] - v1.11.0
+- **Session:** Outward merged trip badge (ek hi badge, alag alag trip date/time).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: 2-3 trips me bales gayi ho to alag alag badge nahi — ek hi badge me sab bales, har trip ki apni date/time ke saath merge honi chahiye.
+  - `GET /api/outward/packed-orders` ab har record ke liye `trips` array (outward_no, outward_at, bale_numbers, transport...) bhi deta hai; fully delivered records bhi badge ke liye include.
+  - `buildOutwardBadgeCanvas()` me trip mode: 7 compact rows + "Trip-wise Bales (same badge)" section — har trip ki line (date/time + outward no) aur uski bales bold boxes; Total Bales/Total Takha patches; QR me har trip ka detail.
+  - Outward page ki **Packed Records** table me **Share Badge** button — selected packed record ka merged badge banata hai (per-trip row wala Share Badge hata diya gaya).
+  - Verify: live data me IN-05122026-0003 ke 2 trips (08:25:53 AM → 3 bales, 08:26:12 AM → 5 bales) API se mile; served JS me merge function + trip badge code, server 200.
+  - Rule **Section 15.60** me mandatory record.
+  - Cache-busted `style.css?v=219` / `app.js?v=219`; DB version `v1.11.0`.
+  - Bumped version to `v1.11.0`.
 ### [2026-12-05 08:20:58 IST] - v1.10.0
 - **Session:** Outward trip-wise bale selection (employee packing jaisa).
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +358,7 @@ Packing Orbit/
   - UI: bold bale boxes, selected = blue, saved = full red + 🔒 lock; Total Bales/Total Takha tap ke saath auto update.
   - Verify: 5 packed bales → trip 1 me 006,007 (2) → baqi 3 available, 006/007 locked; locked bale 006 dobara bhejne par error; trip 2 me 008,009,010 → inward status Delivered to Transport. Test records cleanup.
   - Rule **Section 15.59** me mandatory record.
-  - Cache-busted `style.css?v=218` / `app.js?v=218`; DB version `v1.10.0`.
+  - Cache-busted `style.css?v=219` / `app.js?v=219`; DB version `v1.11.0`.
   - Bumped version to `v1.10.0`.
 ### [2026-12-05 08:05:27 IST] - v1.9.0
 - **Session:** Outward ko Inward se hata kar Packing Orders (packed records) se integrate karna.
@@ -3602,7 +3614,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.10.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.11.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4188,3 +4200,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Save ke baad jo bales outward me gayi, un boxes ko **full red + 🔒 lock** dikhaya jata hai (agale trip me select nahi ho sakti).
 - Server sirf packed **aur pehle se na-bheji-gayi** bales allow karta hai — dobara bhejne par error.
 - `GET /api/outward/packed-orders` me `locked` flag isi kaam ke liye hai.
+
+### 15.60 MANDATORY — Outward merged trip badge (v1.11.0)
+- Har trip ka alag badge **nahi** — ek packed record ka **ek hi Outward badge** banta hai.
+- Badge me "Trip-wise Bales (same badge)" section hota hai: har trip ki apni **date & time** + Outward No line, aur us trip ki bales bold boxes me.
+- QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai.
+- Share Badge button Outward page ki **Packed Records** table me hota hai — purana per-trip Share Badge hata diya gaya.
+- Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).

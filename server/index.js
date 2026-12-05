@@ -1608,7 +1608,7 @@ const server = http.createServer(async (req, res) => {
     const rows = db.prepare(`
       SELECT i.*, c.mobile_number
       FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
-      WHERE i.godown_confirmed = 1 AND i.status <> 'Delivered to Transport'
+      WHERE i.godown_confirmed = 1
       ORDER BY i.id DESC LIMIT 200
     `).all();
     const baleStmt = db.prepare(`
@@ -1620,6 +1620,11 @@ const server = http.createServer(async (req, res) => {
       ORDER BY b.id
     `);
     const allStmt = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? ORDER BY id');
+    const tripStmt = db.prepare(`
+      SELECT o.outward_no, o.outward_at, o.transport, o.tempo_number, o.transport_hammal,
+             (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
+      FROM outward_entries o WHERE o.source_inward_id = ? ORDER BY o.id
+    `);
     const data = rows.map((r) => {
       const packedBales = baleStmt.all(r.customer_id, r.id).map((b) => ({
         id: b.id, number: String(b.bale_number || ''), packed_by: b.packed_by || null, locked: !!b.locked
@@ -1632,9 +1637,10 @@ const server = http.createServer(async (req, res) => {
         customer_code: r.customer_code || null, customer_token: r.customer_token || null,
         quality: r.quality || null, total_takha: r.total_takha, total_bales: r.total_bales,
         bales: packedBales, packed_count: available.length, locked_count: packedBales.length - available.length,
-        total_count: total, all_packed: total > 0 && packedBales.length >= total
+        total_count: total, all_packed: total > 0 && packedBales.length >= total,
+        trips: tripStmt.all(r.id)
       };
-    }).filter((r) => r.packed_count > 0);
+    }).filter((r) => r.packed_count > 0 || (r.trips || []).length > 0);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data }));
     return;
