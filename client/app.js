@@ -4678,9 +4678,8 @@ function buildOutwardBadgeCanvas(e) {
     const signHeadingYT = 918;
     const signImgYT = signHeadingYT - 64;
     const termsT = ['Terms & Conditions', '1. Material dispatched in good condition.',
-      '2. Report shortage within 24 hours.', '3. Quality / rate as per ledger entry.',
-      '4. Computer-generated outward record.', '5. Bales shown trip-wise with dates.',
-      '6. Goods risk ceases at our godown gate.', '7. Take delivery on verification.'];
+      '2. Computer-generated outward record.', '3. Bales shown trip-wise with dates.',
+      '4. Goods risk ceases at our godown gate.'];
     ctx.textAlign = 'left';
     termsT.forEach((line, i) => {
       ctx.font = i === 0 ? 'bold 9px Arial' : '8px Arial';
@@ -4759,12 +4758,9 @@ function buildOutwardBadgeCanvas(e) {
   const terms = [
     'Terms & Conditions',
     '1. Material dispatched in good condition.',
-    '2. Report shortage within 24 hours.',
-    '3. Quality / rate as per ledger entry.',
-    '4. Computer-generated outward record.',
-    '5. Goods risk ceases at our godown gate.',
-    '6. Bales listed are inwarded only.',
-    '7. Take delivery on vehicle verification.'
+    '2. Computer-generated outward record.',
+    '3. Goods risk ceases at our godown gate.',
+    '4. Bales listed are inwarded only.'
   ];
   ctx.textAlign = 'left';
   terms.forEach((line, i) => {
