@@ -217,6 +217,8 @@ function installCardBackButtons() {
     top.setAttribute('data-back-btn', '1');
     card.insertBefore(top, card.firstChild);
   });
+  // Har baar naye buttons banne par turant wire karo (switchTab har baar recreate karta hai)
+  wireBackButtons();
 }
 
 // Saare back/cancel buttons ko ek hi jagah wire karo — doosri jagah listener nahi

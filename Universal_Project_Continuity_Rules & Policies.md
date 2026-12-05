@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.18.2` (Quick Access per-row Confirm)
+- **Current Version:** `v1.18.3` (Back buttons rewire fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 20:37:20 IST] - v1.18.3
+- **Session:** Top-right Cancel/Back buttons kaam na karne ka fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: har card ke top-right Cancel/Back buttons kaam nahi kar rahe.
+  - Root cause: `switchTab()` har navigation par `installCardBackButtons()` chalate hai — purane buttons hata kar naye banate hai; par `wireBackButtons()` sirf boot par ek dafa chalta tha. Naye buttons unwired reh jate the.
+  - Fix: `installCardBackButtons()` ke end me hi `wireBackButtons()` call — har recreation ke turant baad wiring.
+  - Verify: served app.js me naya call, `/api/info` 200, DB v1.18.3.
+  - Rule **Section 15.66** update.
+  - Cache-busted `style.css?v=237` / `app.js?v=237`.
+  - Bumped version to `v1.18.3`.
 ### [2026-12-05 20:30:26 IST] - v1.18.2
 - **Session:** Quick Access table me per-record Confirm button.
 - **Agent:** OpenCode AI Assistant
@@ -4429,6 +4440,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.66 MANDATORY — Card Back buttons (v1.18.0)
 - Har card par **sirf ek** centrally wired **Cancel / Back** button hota hai (top-right) — bottom/duplicate buttons nahi, overlap/placeholder nahi.
-- Saare **Cancel / Back** buttons aur card back buttons `wireBackButtons()` se centrally `goBack()` par wired hote hain — kisi bhi doosri jagah listener nahi.
+- Saare **Cancel / Back** buttons aur card back buttons `wireBackButtons()` se centrally `goBack()` par wired hote hain — kisi bhi doosri jagah listener nahi. `switchTab()` har baar buttons recreate karta hai, isliye `installCardBackButtons()` ke andar hi `wireBackButtons()` chalao — naye buttons kabhi unwired na rahein.
 - `goBack()` origin-aware history use karta hai; stale ya khud wali entry skip karke Home par fallback.
 - Wrapper cards (jinme doosra card ho) aur Pricing page par additional injected back button nahi.
