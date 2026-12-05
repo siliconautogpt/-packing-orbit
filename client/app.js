@@ -1594,30 +1594,44 @@ async function confirmGodown(id) {
 }
 
 async function loadPackingOrders() {
-  const tbody = document.getElementById('packingOrdersBody');
-  if (!tbody) return;
+  const targets = ['packingOrdersBody', 'labourPackingOrdersBody']
+    .map((id) => document.getElementById(id)).filter(Boolean);
+  if (!targets.length) return;
   try {
     const res = await fetch('/api/packing-orders', {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
     const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    targets.forEach((tbody) => { tbody.innerHTML = ''; });
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#9ca3af;">Abhi koi Packing Order nahi — Admin godown confirm karega.</td></tr>';
+      targets.forEach((tbody) => {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = tbody.id === 'labourPackingOrdersBody' ? 5 : 10;
+        td.style.textAlign = 'center';
+        td.style.color = '#9ca3af';
+        td.textContent = 'Abhi koi Packing Order nahi — Admin godown confirm karega.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
       return;
     }
-    tbody.innerHTML = '';
     rows.forEach((r) => {
-      const tr = document.createElement('tr');
-      const vals = [r.inward_at, r.inward_no, r.customer_name || r.mobile_number,
-        r.customer_code, r.customer_token, r.quality, r.pending_bales, r.pending_count,
-        r.godown_confirmed_by || 'Admin', r.status];
-      vals.forEach((v) => {
-        const td = document.createElement('td');
-        td.textContent = String(v == null || v === '' ? '—' : v);
-        tr.appendChild(td);
+      targets.forEach((tbody) => {
+        const tr = document.createElement('tr');
+        const vals = tbody.id === 'labourPackingOrdersBody'
+          ? [r.inward_no, r.customer_name || r.mobile_number, r.quality, r.pending_bales, r.pending_count]
+          : [r.inward_at, r.inward_no, r.customer_name || r.mobile_number,
+             r.customer_code, r.customer_token, r.quality, r.pending_bales, r.pending_count,
+             r.godown_confirmed_by || 'Admin', r.status];
+        vals.forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = String(v == null || v === '' ? '—' : v);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
       });
-      tbody.appendChild(tr);
     });
   } catch (err) {
     console.error('Packing orders load error:', err);
@@ -4718,6 +4732,7 @@ function renderAppUI(user) {
       loadAdminFirmList();
     } else if (user.role === 'employee') {
       if (labourControlSection) labourControlSection.style.display = 'block';
+      loadPackingOrders();
     } else {
       if (labourControlSection) labourControlSection.style.display = 'none';
     }

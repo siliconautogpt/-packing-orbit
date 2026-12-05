@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.7.0` (Godown Confirm → Packing Order)
+- **Current Version:** `v1.7.1` (Employee Packing Orders visible)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 07:26:31 IST] - v1.7.1
+- **Session:** Employee login me Packing Orders visibility fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: confirmed inward records Admin Packing Orders me dikhte hain, Employee login me nahi.
+  - Check: API `/api/packing-orders` employee token ke saath bhi 7 records return kar raha hai — problem UI visibility thi.
+  - Fix: Employee Dashboard me **Packing Orders** card (`labourControlSection` + `labourPackingOrdersBody`) add kiya; login hote hi `loadPackingOrders()` call.
+  - `loadPackingOrders()` ab dono tables (page + employee dashboard) ko bharti hai; empty state bhi dono me dikhata hai.
+  - Verify: served HTML/JS me dono IDs, `/api/info` 200, DB v1.7.1.
+  - Rule **Section 15.56** update.
+  - Cache-busted `style.css?v=215` / `app.js?v=215`.
+  - Bumped version to `v1.7.1`.
 ### [2026-12-05 07:07:02 IST] - v1.7.0
 - **Session:** Inward → Outward gap fill: Admin Godown confirm → Employee Packing Order.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +358,7 @@ Packing Orbit/
   - New page **Packing Orders** (Transactions submenu) — table: Date, Inward No, Customer, Code, Token, Quality, Bales to Pack, Total, Confirmed By, Status.
   - Verify: pehle orders 0 → admin confirm id 19 → orders 1 (IN-05122026-0005, bales 006-010, by Firm Owner); employee login se GET 200; employee confirm attempt 403; test cleanup (godown flag wapas 0).
   - Rule **Section 15.56** me mandatory record.
-  - Cache-busted `style.css?v=214` / `app.js?v=214`; DB version `v1.7.0`.
+  - Cache-busted `style.css?v=215` / `app.js?v=215`; DB version `v1.7.1`.
   - Bumped version to `v1.7.0`.
 ### [2026-12-05 06:41:17 IST] - v1.6.2
 - **Session:** Inward Edit Save bug fix.
@@ -3550,7 +3562,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.7.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.7.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4108,4 +4120,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - **Employees** ko **Transactions → Packing Orders** page par confirmed inward records ki bales "Bales to Pack" ke taur par dikhti hain.
 - Packing Order me sirf woh bales hain jo abhi tak kisi outward me delivered nahi hain; fully delivered (`Delivered to Transport`) records list me nahi aate.
 - APIs: `POST /api/inward/confirm-godown` (admin-only), `GET /api/packing-orders` (admin + employee).
+- Employee ko Packing Orders **Dashboard par bhi** dikhte hain (login ke turant baad) — Transactions menu ke alawa.
 - Ye Inward aur Outward ke beech ka workflow gap hai — goods godown me aane ki admin confirmation ke bina koi Packing Order nahi banta.
