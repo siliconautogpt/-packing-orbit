@@ -3701,3 +3701,21 @@ select.form-input-plain {
   font-size: 0.78rem;
   margin: 0.3rem 0;
 }
+
+/* ===== QUICK CARD BLINK + VERTICAL CENTER ===== */
+.btn-action-reinstate.blink,
+.quick-card .btn-action-reinstate.blink {
+  background: #dc2626;
+  color: #ffffff;
+  animation: confirmBlink 1s ease-in-out infinite;
+}
+
+.dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.8rem;
+  max-width: 760px;
+  min-height: calc(100vh - 150px);
+}

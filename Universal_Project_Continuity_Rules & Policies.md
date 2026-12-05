@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.19.1` (Dashboard placeholder removed)
+- **Current Version:** `v1.19.2` (Quick card name + blink + center)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 22:07:22 IST] - v1.19.2
+- **Session:** Quick card name, red blink, vertical center.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: doosra card "Packing Orbit" nahi "Packing Orders" hona chahiye; "Pack Now (1 pending)" green hai aur blink nahi karta; teeno cards vertically center nahi hain.
+  - Card badge/title "Packing Orders — Quick Access" kiya.
+  - Generic `.blink` CSS sab `.btn-action-reinstate` buttons par (red #dc2626 + animation) — ab Pack Now / Share Badge / Confirm Inward sab blink karte hain.
+  - Dashboard wrapper ko flex column + `justify-content:center` + `max-width:760px` + min-height diya; JS me dashboard display 'flex'.
+  - Verify: served HTML me title, CSS me blink + center, `/api/info` 200, DB v1.19.2.
+  - Rule **Section 15.67** update.
+  - Cache-busted `style.css?v=242` / `app.js?v=242`.
+  - Bumped version to `v1.19.2`.
 ### [2026-12-05 21:44:51 IST] - v1.19.1
 - **Session:** Dashboard ka 4th "Dashboard" placeholder remove.
 - **Agent:** OpenCode AI Assistant
@@ -4493,7 +4505,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.67 MANDATORY — Dashboard par teen compact Quick Access cards (v1.19.0)
 - Dashboard par **sirf teen** quick cards hote hain — 4th "Dashboard" placeholder card hataya gaya hai. Order me: **Inward — Quick Access**, **Packing Orbit — Quick Access**, **Outward — Quick Access** — sab compact.
-- Har card ka toggle default OFF; tap par hi table dikhti hai.
+- Har card ka toggle default OFF; tap par hi table dikhti hai. Sab blink buttons red hote hain. Dashboard ke teeno cards vertically center me hote hain.
 - Inward: pending confirmation par **Confirm Inward (N pending)** blink + per-row Confirm.
 - Packing Orbit: pending packing orders par **Pack Now (N pending)** blink; bale selection panel Cancel/Back se minimize.
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).

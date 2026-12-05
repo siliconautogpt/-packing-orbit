@@ -145,7 +145,7 @@ function switchTab(tab) {
       const dashboard = document.getElementById('protectedDashboard');
       if (dashboard) {
         dashboard.classList.remove('panel-open');
-        dashboard.style.display = 'block';
+        dashboard.style.display = 'flex';
         setDashboardChromeVisible(true);
       }
     } else {
@@ -5236,7 +5236,7 @@ function renderAppUI(user) {
   if (user) {
     // Hide Login Gate, Show Protected Content
     authGateContainer.style.display = 'none';
-    protectedDashboard.style.display = 'block';
+    protectedDashboard.style.display = 'flex';
 
     // Show header + tabs only after login
     if (mainHeader) mainHeader.style.display = '';
