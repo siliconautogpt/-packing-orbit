@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.18.1` (Table-only confirm + Cancel/Back)
+- **Current Version:** `v1.18.2` (Quick Access per-row Confirm)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 20:30:26 IST] - v1.18.2
+- **Session:** Quick Access table me per-record Confirm button.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Quick Access me record aa gaya par Confirm button nahi — quick access ka fayda nahi.
+  - Dashboard Inward table me naya **Action** column + har pending row ke liye **Confirm** button; tap karte hi `confirmGodown(id)` chal kar record confirm hota hai (poora Inward card khulne ki zarurat nahi).
+  - Confirm hone par list/dashboard refresh — row table se clear, button "Waiting..." ho jata hai.
+  - Verify: served app.js me button, HTML me Action column, `/api/info` 200, DB v1.18.2.
+  - Rule **Section 15.65** update.
+  - Cache-busted `style.css?v=236` / `app.js?v=236`.
+  - Bumped version to `v1.18.2`.
 ### [2026-12-05 20:20:37 IST] - v1.18.1
 - **Session:** Dashboard Confirm button table-only + top-right back replaced.
 - **Agent:** OpenCode AI Assistant
@@ -4413,7 +4424,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Card ka toggle **default OFF** hota hai; user tap kare to hi inward table dikhti hai.
 - Card par **Confirm Inward (N pending)** button tab **blink** karta hai jab koi inward record godown-confirmed na ho; table me bhi **sirf pending records** dikhte hain.
 - Sab confirm hone par table **clear** ho jati hai (DB se delete nahi) aur button **"Waiting..."** ho jata hai (blink band). Nayi inward aate hi 10s poll se wapas "Confirm Inward (N pending)" + blink.
-- Button tap karne par **sirf saved records ki table** dikhti hai (poora Inward card nahi) — toggle on + table par scroll.
+- Button tap karne par **sirf saved records ki table** dikhti hai (poora Inward card nahi) — toggle on + table par scroll. Table me har pending row ka apna **Confirm** button hota hai — seedha wahi record confirm hota hai.
 - Confirm/list refresh ke baad card khud update hota hai.
 
 ### 15.66 MANDATORY — Card Back buttons (v1.18.0)

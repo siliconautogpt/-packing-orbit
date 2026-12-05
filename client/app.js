@@ -1746,7 +1746,7 @@ async function loadDashboardInward(resetToggle) {
         // Confirmation ke baad table sirf clear — DB se kuch delete nahi
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.style.textAlign = 'center';
         td.style.color = '#9ca3af';
         td.textContent = 'Sab confirmed — nayi inward ka intezaar hai.';
@@ -1762,6 +1762,17 @@ async function loadDashboardInward(resetToggle) {
             td.textContent = String(v == null || v === '' ? '—' : v);
             tr.appendChild(td);
           });
+          const actionTd = document.createElement('td');
+          const confirmBtn = document.createElement('button');
+          confirmBtn.type = 'button';
+          confirmBtn.className = 'btn-action-reinstate';
+          confirmBtn.textContent = 'Confirm';
+          confirmBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            confirmGodown(r.id);
+          });
+          actionTd.appendChild(confirmBtn);
+          tr.appendChild(actionTd);
           tbody.appendChild(tr);
         });
       }
