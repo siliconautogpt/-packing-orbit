@@ -184,6 +184,11 @@ function setDashboardChromeVisible(visible) {
 }
 
 function goBack() {
+  // Agar bale panel khula hai to pehle usse minimize karo (top-right Cancel/Back bhi yahi karega)
+  if (typeof selectedPackingOrderIndex !== 'undefined' && selectedPackingOrderIndex >= 0) {
+    clearPackingSelection();
+    return;
+  }
   let prev = null;
   while (viewHistory.length) {
     const candidate = viewHistory.pop();

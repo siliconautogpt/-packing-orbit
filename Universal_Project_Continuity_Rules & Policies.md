@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.18.4` (Packing panel minimize)
+- **Current Version:** `v1.18.5` (Cancel/Back closes panel)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 21:04:13 IST] - v1.18.5
+- **Session:** Packing panel Cancel/Back sahi tarah se minimize.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Dashboard Packing Order me row tap se bale panel khula; top-right Cancel/Back page navigate kar deta hai, panel band nahi hota; single record par bhi kaam nahi kar raha.
+  - Root cause: top-right Cancel/Back `goBack()` se page change karta hai — panel close ka koi logic nahi tha.
+  - Fix: `goBack()` me sabse pehle check — agar `selectedPackingOrderIndex >= 0` to `clearPackingSelection()` karke panel minimize karo, page navigate mat karo. Panel ka apna Cancel/Back bhi ab grid se **upar** hai (visible).
+  - Ab pehla Cancel/Back = panel band, doosra = previous page — single record par bhi kaam karta hai.
+  - Verify: served JS/HTML me check + button, `/api/info` 200, DB v1.18.5.
+  - Rule **Section 15.56 / 15.66** update.
+  - Cache-busted `style.css?v=239` / `app.js?v=239`.
+  - Bumped version to `v1.18.5`.
 ### [2026-12-05 20:49:01 IST] - v1.18.4
 - **Session:** Packing Order panel minimize + navigation reset.
 - **Agent:** OpenCode AI Assistant
