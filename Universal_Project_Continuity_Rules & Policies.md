@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.16.1` (Auto-scroll to bales)
+- **Current Version:** `v1.16.2` (Zero-pending Packing Orders cleared)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 11:13:46 IST] - v1.16.2
+- **Session:** Employee Packing Orders — zero pending bales rows clear (DB safe).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Packing Orders me jin records ke Total Bales 0 (sab packed) hain woh table se clear hon — DB se delete nahi.
+  - Root cause: `/api/packing-orders` filter `r.bales.length > 0` tha — bales array me packed bales bhi rehte the, isliye zero-pending records bhi aa rahe the.
+  - Fix: server filter `r.pending_count > 0`; client `loadPackingOrders()` me bhi defensive filter.
+  - Verify: pehle 8 records (7 me pending 0) → ab sirf 1 record (IN-05122026-0006, pending 5); DB me 9 inward / 58 bales safe.
+  - Rule **Section 15.56** update.
+  - Cache-busted `style.css?v=228` / `app.js?v=228`; DB version `v1.16.2`.
+  - Bumped version to `v1.16.2`.
 ### [2026-12-05 11:01:55 IST] - v1.16.1
 - **Session:** Packed record select par bale selection tak auto-scroll.
 - **Agent:** OpenCode AI Assistant
@@ -355,7 +366,7 @@ Packing Orbit/
   - Rule: Outward delete **permanent nahi** — bales unlock ho kar Packing Orders me wapas aati hain; Inward delete permanent hota hai (user approved).
   - Verify: temp outward se 2 bales bheji → available 3/locked 2; delete → available 5/locked 0, status In Stock, trips 0.
   - Rule **Section 15.62** me record.
-  - Cache-busted `style.css?v=227` / `app.js?v=227`; DB version `v1.16.1`.
+  - Cache-busted `style.css?v=228` / `app.js?v=228`; DB version `v1.16.2`.
   - Bumped version to `v1.16.0`.
 ### [2026-12-05 10:24:21 IST] - v1.15.0
 - **Session:** Badge trip bugs — duplicate bales aur galat customer.
@@ -3710,7 +3721,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.

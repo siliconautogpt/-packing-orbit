@@ -1446,7 +1446,7 @@ const server = http.createServer(async (req, res) => {
         total_count: bales.length,
         all_packed: bales.length > 0 && pending.length === 0
       };
-    }).filter((r) => r.bales.length > 0);
+    }).filter((r) => r.pending_count > 0);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data }));
     return;

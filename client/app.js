@@ -1605,7 +1605,9 @@ async function loadPackingOrders() {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
-    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    const allRows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    // Zero bales (sab packed) wale records sirf table se clear — DB Safe
+    const rows = allRows.filter((r) => Number(r.pending_count || 0) > 0);
     packingOrdersCache = rows;
     if (selectedPackingOrderIndex >= rows.length) selectedPackingOrderIndex = -1;
     targets.forEach((tbody) => { tbody.innerHTML = ''; });
