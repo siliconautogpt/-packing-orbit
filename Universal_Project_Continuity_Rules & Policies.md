@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.17.0` (Dashboard Inward quick card)
+- **Current Version:** `v1.17.1` (Dashboard Inward quick card — rebuild)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,9 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 19:05 IST] - v1.17.1
+- Session: v1.17.0 GitHub Actions build failure ke baad fresh rebuild.
+- Code same (Dashboard Inward quick card); version/cache bump for new tag.
 ### [2026-12-05 18:59:19 IST] - v1.17.0
 - **Session:** Dashboard me Inward quick-access toggle card.
 - **Agent:** OpenCode AI Assistant
@@ -378,7 +381,7 @@ Packing Orbit/
   - Fix: server filter `r.pending_count > 0`; client `loadPackingOrders()` me bhi defensive filter.
   - Verify: pehle 8 records (7 me pending 0) → ab sirf 1 record (IN-05122026-0006, pending 5); DB me 9 inward / 58 bales safe.
   - Rule **Section 15.56** update.
-  - Cache-busted `style.css?v=231` / `app.js?v=231`; DB version `v1.17.0`.
+  - Cache-busted `style.css?v=232` / `app.js?v=232`; DB version `v1.17.1`.
   - Bumped version to `v1.16.2`.
 ### [2026-12-05 11:01:55 IST] - v1.16.1
 - **Session:** Packed record select par bale selection tak auto-scroll.
