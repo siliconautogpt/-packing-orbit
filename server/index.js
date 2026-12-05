@@ -1419,21 +1419,69 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT i.*, c.mobile_number,
-             (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b
-              WHERE b.inward_id = i.id
-                AND NOT EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
-                                WHERE ob.bale_number = b.bale_number AND o.customer_id = i.customer_id)) AS pending_bales
+      SELECT i.*, c.mobile_number
       FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
       WHERE i.godown_confirmed = 1 AND i.status <> 'Delivered to Transport'
       ORDER BY i.id DESC LIMIT 200
     `).all();
+    const baleStmt = db.prepare(`
+      SELECT b.id, b.bale_number, b.packed, b.packed_at, b.packed_by
+      FROM inward_bales b
+      WHERE b.inward_id = ?
+        AND NOT EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
+                        WHERE ob.bale_number = b.bale_number AND o.customer_id = ?)
+      ORDER BY b.id
+    `);
     const data = rows.map((r) => {
-      const bales = String(r.pending_bales || '').split(',').map((s) => s.trim()).filter(Boolean);
-      return { ...r, pending_bales: bales.join(', '), pending_count: bales.length };
-    }).filter((r) => r.pending_count > 0);
+      const bales = baleStmt.all(r.id, r.customer_id).map((b) => ({
+        id: b.id, number: String(b.bale_number || ''), packed: !!b.packed,
+        packed_at: b.packed_at || null, packed_by: b.packed_by || null
+      }));
+      const pending = bales.filter((b) => !b.packed);
+      return {
+        ...r,
+        bales,
+        pending_bales: pending.map((b) => b.number).join(', '),
+        pending_count: pending.length,
+        total_count: bales.length,
+        all_packed: bales.length > 0 && pending.length === 0
+      };
+    }).filter((r) => r.bales.length > 0);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data }));
+    return;
+  }
+
+  // --- API: ADMIN/EMPLOYEE — mark one bale packed (red + lock) ---
+  if (pathname === '/api/packing-orders/pack' && req.method === 'POST') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const id = parseInt(body.id, 10);
+    const bale = db.prepare(`
+      SELECT b.id, b.inward_id, b.bale_number, b.packed, i.godown_confirmed
+      FROM inward_bales b JOIN inward_entries i ON i.id = b.inward_id
+      WHERE b.id = ?
+    `).get(id);
+    if (!bale || !bale.godown_confirmed) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Bale nahi mila ya godown confirm nahi hua.' }));
+      return;
+    }
+    if (bale.packed) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, already: true, message: 'Bale pehle se packed hai.' }));
+      return;
+    }
+    const by = authUser.full_name || authUser.identifier || 'Employee';
+    db.prepare('UPDATE inward_bales SET packed = 1, packed_at = ?, packed_by = ? WHERE id = ?')
+      .run(getISTInwardDateTime(), by, id);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, message: `Bale ${bale.bale_number} packed aur lock ho gaya.` }));
     return;
   }
 

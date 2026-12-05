@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.7.1` (Employee Packing Orders visible)
+- **Current Version:** `v1.8.0` (Bale pack / red lock)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 07:39:31 IST] - v1.8.0
+- **Session:** Packing Order — bale select, pack aur red lock.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Employee ek record select kare, uski bales table ke upar bold/bade boxes me dikhein; bale pack karte hi us number ka box full red ho kar lock ho jaye, agle bales bhi waise hi.
+  - DB: `inward_bales` me `packed`, `packed_at`, `packed_by` columns (migration + fresh schema).
+  - `GET /api/packing-orders` ab har record ke liye `bales: [{id, number, packed, packed_by}]`, `pending_count`, `all_packed` deta hai.
+  - `POST /api/packing-orders/pack` {id} — admin/employee; bale ko packed=1 karta hai, already packed ho to ignore.
+  - UI: Employee dashboard aur Packing Orders page dono par **Selected Record** panel + bade bold bale boxes; row click se record select; tap par bale full red + 🔒 lock; progress `Packed x / y`.
+  - Verify: IN-05122026-0005 ke 5 bales; bale 006 pack → packed=true, packed_by save, pending 5→4; cleanup kiya.
+  - Rule **Section 15.57** me mandatory record.
+  - Cache-busted `style.css?v=216` / `app.js?v=216`; DB version `v1.8.0`.
+  - Bumped version to `v1.8.0`.
 ### [2026-12-05 07:26:31 IST] - v1.7.1
 - **Session:** Employee login me Packing Orders visibility fix.
 - **Agent:** OpenCode AI Assistant
@@ -358,7 +371,7 @@ Packing Orbit/
   - New page **Packing Orders** (Transactions submenu) — table: Date, Inward No, Customer, Code, Token, Quality, Bales to Pack, Total, Confirmed By, Status.
   - Verify: pehle orders 0 → admin confirm id 19 → orders 1 (IN-05122026-0005, bales 006-010, by Firm Owner); employee login se GET 200; employee confirm attempt 403; test cleanup (godown flag wapas 0).
   - Rule **Section 15.56** me mandatory record.
-  - Cache-busted `style.css?v=215` / `app.js?v=215`; DB version `v1.7.1`.
+  - Cache-busted `style.css?v=216` / `app.js?v=216`; DB version `v1.8.0`.
   - Bumped version to `v1.7.0`.
 ### [2026-12-05 06:41:17 IST] - v1.6.2
 - **Session:** Inward Edit Save bug fix.
@@ -3562,7 +3575,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.7.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.8.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4122,3 +4135,12 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - APIs: `POST /api/inward/confirm-godown` (admin-only), `GET /api/packing-orders` (admin + employee).
 - Employee ko Packing Orders **Dashboard par bhi** dikhte hain (login ke turant baad) — Transactions menu ke alawa.
 - Ye Inward aur Outward ke beech ka workflow gap hai — goods godown me aane ki admin confirmation ke bina koi Packing Order nahi banta.
+
+### 15.57 MANDATORY — Packing Order bale pack / red lock (v1.8.0)
+- Employee Packing Orders me kisi bhi record ki row tap karke us record ko select karta hai.
+- Selected record ki **saari bales table ke upar** bade, bold boxes me dikhti hain.
+- Jab employee ek bale pack kare: us bale ka box tap karta hai → box **full red** ho jata hai aur **🔒 lock** ho jata hai (dobara tap se unlock nahi hota).
+- Ye state DB me `inward_bales.packed / packed_at / packed_by` me save hoti hai — app reload ke baad bhi locked rehti hai.
+- Progress `Packed x / y` dikhta hai; sab pack hone par `Sab bales pack ho gayin ✅`.
+- APIs: `GET /api/packing-orders` (bales + packed state), `POST /api/packing-orders/pack` {id} (admin + employee).
+- Sirf godown-confirmed records dikhte hain; delivered bales list me nahi.

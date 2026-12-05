@@ -1593,6 +1593,9 @@ async function confirmGodown(id) {
   }
 }
 
+let packingOrdersCache = [];
+let selectedPackingOrderIndex = -1;
+
 async function loadPackingOrders() {
   const targets = ['packingOrdersBody', 'labourPackingOrdersBody']
     .map((id) => document.getElementById(id)).filter(Boolean);
@@ -1603,6 +1606,8 @@ async function loadPackingOrders() {
     });
     const data = await res.json();
     const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    packingOrdersCache = rows;
+    if (selectedPackingOrderIndex >= rows.length) selectedPackingOrderIndex = -1;
     targets.forEach((tbody) => { tbody.innerHTML = ''; });
     if (!rows.length) {
       targets.forEach((tbody) => {
@@ -1615,11 +1620,14 @@ async function loadPackingOrders() {
         tr.appendChild(td);
         tbody.appendChild(tr);
       });
+      renderPackingBalePanel();
       return;
     }
-    rows.forEach((r) => {
+    rows.forEach((r, idx) => {
       targets.forEach((tbody) => {
         const tr = document.createElement('tr');
+        tr.className = 'packing-order-row' + (idx === selectedPackingOrderIndex ? ' selected' : '');
+        tr.setAttribute('data-packing-index', String(idx));
         const vals = tbody.id === 'labourPackingOrdersBody'
           ? [r.inward_no, r.customer_name || r.mobile_number, r.quality, r.pending_bales, r.pending_count]
           : [r.inward_at, r.inward_no, r.customer_name || r.mobile_number,
@@ -1630,11 +1638,70 @@ async function loadPackingOrders() {
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
         });
+        tr.addEventListener('click', () => selectPackingOrder(idx));
         tbody.appendChild(tr);
       });
     });
+    renderPackingBalePanel();
   } catch (err) {
     console.error('Packing orders load error:', err);
+  }
+}
+
+function selectPackingOrder(idx) {
+  selectedPackingOrderIndex = idx;
+  document.querySelectorAll('.packing-order-row').forEach((tr) => {
+    tr.classList.toggle('selected', Number(tr.getAttribute('data-packing-index')) === idx);
+  });
+  renderPackingBalePanel();
+}
+
+function renderPackingBalePanel() {
+  const rec = packingOrdersCache[selectedPackingOrderIndex];
+  document.querySelectorAll('.packing-bale-panel').forEach((panel) => {
+    if (!rec) { panel.style.display = 'none'; return; }
+    panel.style.display = '';
+    const info = panel.querySelector('.packing-selected-info');
+    if (info) info.textContent = rec.inward_no + ' · ' + (rec.customer_name || '-') + ' · ' + (rec.quality || '-');
+    const grid = panel.querySelector('.packing-bale-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      (rec.bales || []).forEach((b) => {
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.className = 'packing-bale-box' + (b.packed ? ' packed' : '');
+        box.textContent = String(b.number);
+        if (b.packed) {
+          box.disabled = true;
+          box.title = 'Packed & locked' + (b.packed_by ? ' · ' + b.packed_by : '');
+        } else {
+          box.title = 'Tap karein jab bale pack ho jaye';
+          box.addEventListener('click', () => packBale(b.id));
+        }
+        grid.appendChild(box);
+      });
+    }
+    const progress = panel.querySelector('.packing-bale-progress');
+    if (progress) {
+      const done = (rec.bales || []).filter((b) => b.packed).length;
+      progress.textContent = 'Packed ' + done + ' / ' + (rec.bales || []).length
+        + (rec.all_packed ? ' — Sab bales pack ho gayin ✅' : '');
+    }
+  });
+}
+
+async function packBale(baleId) {
+  try {
+    const res = await fetch('/api/packing-orders/pack', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+      body: JSON.stringify({ id: Number(baleId) })
+    });
+    const data = await res.json();
+    if (!data.success) { alert(data.message || 'Pack nahi ho paya.'); return; }
+    await loadPackingOrders();
+  } catch (err) {
+    alert('Server error: ' + err.message);
   }
 }
 

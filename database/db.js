@@ -164,6 +164,9 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     inward_id INTEGER NOT NULL,
     bale_number TEXT NOT NULL,
+    packed INTEGER DEFAULT 0,
+    packed_at TEXT DEFAULT NULL,
+    packed_by TEXT DEFAULT NULL,
     FOREIGN KEY(inward_id) REFERENCES inward_entries(id) ON DELETE CASCADE
   );
 
@@ -222,6 +225,9 @@ ensureColumn('inward_entries', 'status', "TEXT DEFAULT 'In Stock'");
 ensureColumn('inward_entries', 'godown_confirmed', 'INTEGER DEFAULT 0');
 ensureColumn('inward_entries', 'godown_confirmed_at', 'TEXT DEFAULT NULL');
 ensureColumn('inward_entries', 'godown_confirmed_by', 'TEXT DEFAULT NULL');
+ensureColumn('inward_bales', 'packed', 'INTEGER DEFAULT 0');
+ensureColumn('inward_bales', 'packed_at', 'TEXT DEFAULT NULL');
+ensureColumn('inward_bales', 'packed_by', 'TEXT DEFAULT NULL');
 
 // Existing inward dates: DDMMYYYY → DD-MM-YYYY (idempotent migration)
 db.exec(`
