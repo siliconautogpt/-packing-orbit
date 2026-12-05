@@ -107,6 +107,9 @@ function switchTab(tab) {
     tab = 'home';
   }
 
+  // Kisi bhi page par jate hi selected bale panel minimize — wapas aane par purana record open na rahe
+  if (tab !== currentViewKey) clearPackingSelection();
+
   // Track where this page was opened from (origin-aware Back)
   if (!navigatingBack && tab !== currentViewKey) {
     viewHistory.push(currentViewKey);
@@ -225,6 +228,7 @@ function installCardBackButtons() {
 function wireBackButtons() {
   document.querySelectorAll('button').forEach((btn) => {
     if (btn.getAttribute('data-back-wired') === '1') return;
+    if (btn.getAttribute('data-no-central-back') === '1') return;
     const txt = String(btn.textContent || '').trim();
     const isBack = btn.getAttribute('data-back-btn') === '1'
       || txt === 'Cancel / Back'
@@ -1667,6 +1671,12 @@ function selectPackingOrder(idx) {
   document.querySelectorAll('.packing-order-row').forEach((tr) => {
     tr.classList.toggle('selected', Number(tr.getAttribute('data-packing-index')) === idx);
   });
+  renderPackingBalePanel();
+}
+
+function clearPackingSelection() {
+  selectedPackingOrderIndex = -1;
+  document.querySelectorAll('.packing-order-row').forEach((tr) => tr.classList.remove('selected'));
   renderPackingBalePanel();
 }
 
@@ -3244,6 +3254,11 @@ function initAppUI() {
         catch (err) { wrap.scrollIntoView(); }
       }
     }
+  });
+  document.querySelectorAll('.packing-panel-close').forEach((btn) => {
+    if (btn.getAttribute('data-close-wired') === '1') return;
+    btn.setAttribute('data-close-wired', '1');
+    btn.addEventListener('click', (e) => { e.stopPropagation(); clearPackingSelection(); });
   });
   setInterval(() => {
     const dash = document.getElementById('protectedDashboard');

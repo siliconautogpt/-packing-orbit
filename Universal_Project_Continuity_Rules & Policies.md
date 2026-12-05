@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.18.3` (Back buttons rewire fix)
+- **Current Version:** `v1.18.4` (Packing panel minimize)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 20:49:01 IST] - v1.18.4
+- **Session:** Packing Order panel minimize + navigation reset.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Dashboard Packing Order me row tap karke bale panel khul gaya; Cancel/Back dabane par record refresh ho kar open hi rehta hai; doosra record dekhna mushkil; app me kahin ja kar wapas aane par bhi purana record open rehta hai.
+  - Panel me ab apna **Cancel / Back** (`packing-panel-close`, `data-no-central-back`) button — tap karte hi `clearPackingSelection()` se panel minimize, table wapas.
+  - `switchTab()` par page change hote hi selection clear — kahin ja kar wapas aane par purana record open nahi.
+  - Doosra record tap karne par turant naya panel bharti hai.
+  - Verify: served JS/HTML me close button + clear function, `/api/info` 200, DB v1.18.4.
+  - Rule **Section 15.56 / 15.66** update.
+  - Cache-busted `style.css?v=238` / `app.js?v=238`.
+  - Bumped version to `v1.18.4`.
 ### [2026-12-05 20:37:20 IST] - v1.18.3
 - **Session:** Top-right Cancel/Back buttons kaam na karne ka fix.
 - **Agent:** OpenCode AI Assistant
