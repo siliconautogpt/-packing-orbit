@@ -2307,6 +2307,13 @@ function selectOutwardPackedOrder(idx) {
   refreshOutwardBaleCount();
   const hint = document.getElementById('outwardTakhaHint');
   if (hint) hint.textContent = (r.total_takha == null ? 0 : r.total_takha) + ' (packed record)';
+
+  // Record select karte hi bale selection par auto-scroll — manually scroll nahi karna
+  const grid = document.getElementById('outwardBaleGrid');
+  if (grid && typeof grid.scrollIntoView === 'function') {
+    try { grid.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (err) { grid.scrollIntoView(); }
+  }
 }
 
 async function loadOutwardList() {

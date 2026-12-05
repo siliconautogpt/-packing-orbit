@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.16.0` (Outward delete reversible)
+- **Current Version:** `v1.16.1` (Auto-scroll to bales)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 11:01:55 IST] - v1.16.1
+- **Session:** Packed record select par bale selection tak auto-scroll.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Packed Bales table me koi record select karne par Outward page auto-scroll hokar bale numbers selection par rukna chahiye — manually scroll nahi karna.
+  - `selectOutwardPackedOrder()` ke end me `#outwardBaleGrid` par `scrollIntoView({behavior:'smooth', block:'center'})` add kiya (fallback ke saath).
+  - Verify: served app.js me auto-scroll code, `/api/info` 200, DB v1.16.1.
+  - Rule **Section 15.64** me record.
+  - Cache-busted `style.css?v=227` / `app.js?v=227`.
+  - Bumped version to `v1.16.1`.
 ### [2026-12-05 10:51:58 IST] - v1.16.0
 - **Session:** Outward delete = reversible (bales wapas), permanent nahi.
 - **Agent:** OpenCode AI Assistant
@@ -345,7 +355,7 @@ Packing Orbit/
   - Rule: Outward delete **permanent nahi** — bales unlock ho kar Packing Orders me wapas aati hain; Inward delete permanent hota hai (user approved).
   - Verify: temp outward se 2 bales bheji → available 3/locked 2; delete → available 5/locked 0, status In Stock, trips 0.
   - Rule **Section 15.62** me record.
-  - Cache-busted `style.css?v=226` / `app.js?v=226`; DB version `v1.16.0`.
+  - Cache-busted `style.css?v=227` / `app.js?v=227`; DB version `v1.16.1`.
   - Bumped version to `v1.16.0`.
 ### [2026-12-05 10:24:21 IST] - v1.15.0
 - **Session:** Badge trip bugs — duplicate bales aur galat customer.
@@ -3700,7 +3710,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.1)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4308,3 +4318,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Delete confirmation aur success message me ye clarity dikh jati hai.
 - UI refresh: outward list + packed orders + inward list teeno reload hote hain.
 - Inward record ka delete **permanent** hota hai (apni bales ke saath) — ye alag case hai.
+
+### 15.64 MANDATORY — Record select par auto-scroll (v1.16.1)
+- Outward page ki Packed Records table me koi bhi record select karte hi page **smooth auto-scroll** karke bale numbers selection grid par ruk jata hai.
+- User ko manually niche scroll karne ki zarurat nahi — turant bale boxes tap kar sakta hai.
