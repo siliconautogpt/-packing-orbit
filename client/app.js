@@ -4696,6 +4696,16 @@ function buildOutwardBadgeCanvas(e) {
     ctx.textAlign = 'right';
     put('Authorised Signatory', rightEdgeT, signHeadingYT, '12px Arial', '#6b7280');
     ctx.textAlign = 'left';
+
+    // Brand footer — compact red patch with white text (same as normal badge)
+    const footerHT = 34;
+    const footerYT = 1011 - footerHT;
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(0, footerYT, 638, footerHT);
+    ctx.textAlign = 'center';
+    put('Original Brand - License Protected', 319, footerYT + 22, '13px Arial', '#ffffff', 620);
+    ctx.textAlign = 'left';
+
     ctx.restore();
     return canvas;
   }

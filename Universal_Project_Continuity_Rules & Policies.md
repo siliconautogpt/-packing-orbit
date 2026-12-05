@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.16.2` (Zero-pending Packing Orders cleared)
+- **Current Version:** `v1.16.3` (Badge footer restore)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 18:36:01 IST] - v1.16.3
+- **Session:** Outward trip badge footer restore.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: Outward share badge ka footer gayab ho gaya tha.
+  - Root cause: trip mode branch me signature ke baad `ctx.restore(); return canvas;` tha — footer drawing skip ho jati thi.
+  - Fix: trip mode me bhi red brand footer (`#7f1d1d`, "Original Brand - License Protected") wapas draw karta hai, return se pehle.
+  - Verify: served app.js me footer code (3 occurrences), `/api/info` 200, DB v1.16.3.
+  - Rule **Section 15.60** update.
+  - Cache-busted `style.css?v=229` / `app.js?v=229`.
+  - Bumped version to `v1.16.3`.
 ### [2026-12-05 11:13:46 IST] - v1.16.2
 - **Session:** Employee Packing Orders — zero pending bales rows clear (DB safe).
 - **Agent:** OpenCode AI Assistant
@@ -344,7 +355,7 @@ Packing Orbit/
   - Fix: server filter `r.pending_count > 0`; client `loadPackingOrders()` me bhi defensive filter.
   - Verify: pehle 8 records (7 me pending 0) → ab sirf 1 record (IN-05122026-0006, pending 5); DB me 9 inward / 58 bales safe.
   - Rule **Section 15.56** update.
-  - Cache-busted `style.css?v=228` / `app.js?v=228`; DB version `v1.16.2`.
+  - Cache-busted `style.css?v=229` / `app.js?v=229`; DB version `v1.16.3`.
   - Bumped version to `v1.16.2`.
 ### [2026-12-05 11:01:55 IST] - v1.16.1
 - **Session:** Packed record select par bale selection tak auto-scroll.
@@ -3721,7 +3732,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.3)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4311,7 +4322,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.60 MANDATORY — Outward merged trip badge (v1.11.0)
 - Har trip ka alag badge **nahi** — ek packed record ka **ek hi Outward badge** banta hai.
 - Badge me "Trip-wise Bales (same badge)" section hota hai: har trip ki apni **date & time** + Outward No line, aur us trip ki bales bold boxes me.
-- QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai. Trip 1/2/3 ke bale boxes **bade/visible** rakhe jate hain (compact nahi). Space **Total Bales + Total Takha** ko ek hi line me compact karke banaya jata hai (left amber, right red) — 3 trips ke baad bhi overlap nahi.
+- QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai. Trip 1/2/3 ke bale boxes **bade/visible** rakhe jate hain (compact nahi). Har badge (trip mode bhi) ka red brand footer "Original Brand - License Protected" hota hai. Space **Total Bales + Total Takha** ko ek hi line me compact karke banaya jata hai (left amber, right red) — 3 trips ke baad bhi overlap nahi.
 - Share Badge button ab **sirf Completed Trips** table me hota hai (active Packed Records table se hata diya gaya).
 - Har badge share ka count DB me `inward_entries.badge_share_count` me save hota hai — Completed Trips table me "x baar" aur last shared (by/at) dikhta hai. Sirf Admin share kar sakta hai (`POST /api/outward/badge-share`). Jin badges ka `share_count = 0` hai unke saath **red filled circle blink** karta hai; share hote hi dot hat jata hai.
 - Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).
