@@ -1597,6 +1597,35 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: ADMIN — Badge share count (kitni baar share kiya) ---
+  if (pathname === '/api/outward/badge-share' && req.method === 'POST') {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Admin badge share kar sakta hai.' }));
+      return;
+    }
+    const body = await parseJsonBody(req);
+    const id = parseInt(body.sourceInwardId || body.id, 10);
+    const entry = db.prepare('SELECT id, inward_no FROM inward_entries WHERE id = ?').get(id);
+    if (!entry) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Record nahi mila.' }));
+      return;
+    }
+    const by = authUser.full_name || authUser.identifier || 'Admin';
+    db.prepare(`
+      UPDATE inward_entries
+      SET badge_share_count = COALESCE(badge_share_count, 0) + 1,
+          badge_last_shared_at = ?, badge_last_shared_by = ?
+      WHERE id = ?
+    `).run(getISTInwardDateTime(), by, id);
+    const count = db.prepare('SELECT badge_share_count AS c FROM inward_entries WHERE id = ?').get(id).c;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, message: `Badge share count: ${count}`, share_count: count }));
+    return;
+  }
+
   // --- API: OUTWARD — Packed records (Packing Orders se outward banane ke liye) ---
   if (pathname === '/api/outward/packed-orders' && req.method === 'GET') {
     const authUser = getAuthUser(req);
@@ -1638,6 +1667,9 @@ const server = http.createServer(async (req, res) => {
         quality: r.quality || null, total_takha: r.total_takha, total_bales: r.total_bales,
         bales: packedBales, packed_count: available.length, locked_count: packedBales.length - available.length,
         total_count: total, all_packed: total > 0 && packedBales.length >= total,
+        share_count: r.badge_share_count || 0,
+        last_shared_at: r.badge_last_shared_at || null,
+        last_shared_by: r.badge_last_shared_by || null,
         trips: tripStmt.all(r.id)
       };
     }).filter((r) => r.packed_count > 0 || (r.trips || []).length > 0);

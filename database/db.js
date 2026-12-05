@@ -155,6 +155,9 @@ db.exec(`
     godown_confirmed INTEGER DEFAULT 0,
     godown_confirmed_at TEXT DEFAULT NULL,
     godown_confirmed_by TEXT DEFAULT NULL,
+    badge_share_count INTEGER DEFAULT 0,
+    badge_last_shared_at TEXT DEFAULT NULL,
+    badge_last_shared_by TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(customer_id) REFERENCES customers(id)
   );
@@ -230,6 +233,9 @@ ensureColumn('inward_bales', 'packed', 'INTEGER DEFAULT 0');
 ensureColumn('inward_bales', 'packed_at', 'TEXT DEFAULT NULL');
 ensureColumn('inward_bales', 'packed_by', 'TEXT DEFAULT NULL');
 ensureColumn('outward_entries', 'source_inward_id', 'INTEGER DEFAULT NULL');
+ensureColumn('inward_entries', 'badge_share_count', 'INTEGER DEFAULT 0');
+ensureColumn('inward_entries', 'badge_last_shared_at', 'TEXT DEFAULT NULL');
+ensureColumn('inward_entries', 'badge_last_shared_by', 'TEXT DEFAULT NULL');
 
 // Existing inward dates: DDMMYYYY → DD-MM-YYYY (idempotent migration)
 db.exec(`

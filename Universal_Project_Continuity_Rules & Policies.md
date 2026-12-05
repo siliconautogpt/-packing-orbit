@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.12.0` (Zero-bale rows cleared from table)
+- **Current Version:** `v1.13.0` (Badge share count)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 09:10:03 IST] - v1.13.0
+- **Session:** Share button sirf Completed Trips + badge share count.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Packed Bales (Packing Orders) active table se Share Badge hatao; sirf Completed Trips table me rakho. Aur admin jis badge ko kitni baar share kare uska count chahiye.
+  - Active Packed Records table se Share Badge button remove; Action column bhi hata diya.
+  - DB: `inward_entries.badge_share_count`, `badge_last_shared_at`, `badge_last_shared_by`.
+  - API `POST /api/outward/badge-share` {sourceInwardId} — sirf admin; har share par count +1, last shared info save.
+  - Completed Trips table me **Share Count** ("x baar") aur Last Shared columns; button sirf admin ko.
+  - `shareOutwardMergedBadge()` share se pehle count API call karti hai aur table refresh karti hai.
+  - Verify: record 17 do baar share → count 2, last by "Firm Owner (Main Admin)"; employee share attempt → 403; cleanup kiya.
+  - Rule **Section 15.60** update.
+  - Cache-busted `style.css?v=221` / `app.js?v=221`; DB version `v1.13.0`.
+  - Bumped version to `v1.13.0`.
 ### [2026-12-05 08:57:23 IST] - v1.12.0
 - **Session:** Zero bales wale records table se clear (DB se nahi).
 - **Agent:** OpenCode AI Assistant
@@ -357,7 +371,7 @@ Packing Orbit/
   - Outward page ki **Packed Records** table me **Share Badge** button — selected packed record ka merged badge banata hai (per-trip row wala Share Badge hata diya gaya).
   - Verify: live data me IN-05122026-0003 ke 2 trips (08:25:53 AM → 3 bales, 08:26:12 AM → 5 bales) API se mile; served JS me merge function + trip badge code, server 200.
   - Rule **Section 15.60** me mandatory record.
-  - Cache-busted `style.css?v=220` / `app.js?v=220`; DB version `v1.12.0`.
+  - Cache-busted `style.css?v=221` / `app.js?v=221`; DB version `v1.13.0`.
   - Bumped version to `v1.11.0`.
 ### [2026-12-05 08:20:58 IST] - v1.10.0
 - **Session:** Outward trip-wise bale selection (employee packing jaisa).
@@ -3626,7 +3640,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.12.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.13.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4217,6 +4231,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Har trip ka alag badge **nahi** — ek packed record ka **ek hi Outward badge** banta hai.
 - Badge me "Trip-wise Bales (same badge)" section hota hai: har trip ki apni **date & time** + Outward No line, aur us trip ki bales bold boxes me.
 - QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai.
-- Share Badge button Outward page ki **Packed Records** table me hota hai — purana per-trip Share Badge hata diya gaya.
+- Share Badge button ab **sirf Completed Trips** table me hota hai (active Packed Records table se hata diya gaya).
+- Har badge share ka count DB me `inward_entries.badge_share_count` me save hota hai — Completed Trips table me "x baar" aur last shared (by/at) dikhta hai. Sirf Admin share kar sakta hai (`POST /api/outward/badge-share`).
 - Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).
 - Jin records ki `packed_count = 0` ho gayi ho (sab bales trip me chali gayi), woh **Packed Records table se clear** ho jati hain — DB se kabhi delete nahi; unhe **Completed Trips — Badge** table me badge ke liye rakha jata hai.

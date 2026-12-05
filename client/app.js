@@ -2225,14 +2225,6 @@ async function loadOutwardPackedOrders() {
         td.textContent = String(v == null || v === '' ? '—' : v);
         tr.appendChild(td);
       });
-      const actionTd = document.createElement('td');
-      const badgeBtn = document.createElement('button');
-      badgeBtn.type = 'button';
-      badgeBtn.className = 'btn-action-reinstate';
-      badgeBtn.textContent = 'Share Badge';
-      badgeBtn.addEventListener('click', (e) => { e.stopPropagation(); shareOutwardMergedBadge(idx); });
-      actionTd.appendChild(badgeBtn);
-      tr.appendChild(actionTd);
       tr.addEventListener('click', () => selectOutwardPackedOrder(idx));
       tbody.appendChild(tr);
     });
@@ -2251,19 +2243,25 @@ async function loadOutwardPackedOrders() {
       completed.forEach(({ r, idx }) => {
         const tr = document.createElement('tr');
         const vals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
-          (r.trips || []).length + ' trip(s)'];
+          (r.trips || []).length + ' trip(s)',
+          String(r.share_count || 0) + ' baar',
+          (r.last_shared_at ? r.last_shared_at + (r.last_shared_by ? ' · ' + r.last_shared_by : '') : '—')];
         vals.forEach((v) => {
           const td = document.createElement('td');
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
         });
         const actionTd = document.createElement('td');
-        const badgeBtn = document.createElement('button');
-        badgeBtn.type = 'button';
-        badgeBtn.className = 'btn-action-reinstate';
-        badgeBtn.textContent = 'Share Badge';
-        badgeBtn.addEventListener('click', () => shareOutwardMergedBadge(idx));
-        actionTd.appendChild(badgeBtn);
+        if (currentUser && currentUser.role === 'admin') {
+          const badgeBtn = document.createElement('button');
+          badgeBtn.type = 'button';
+          badgeBtn.className = 'btn-action-reinstate';
+          badgeBtn.textContent = 'Share Badge';
+          badgeBtn.addEventListener('click', () => shareOutwardMergedBadge(idx));
+          actionTd.appendChild(badgeBtn);
+        } else {
+          actionTd.textContent = '—';
+        }
         tr.appendChild(actionTd);
         doneBody.appendChild(tr);
       });
@@ -4849,6 +4847,18 @@ window.shareOutwardMergedBadge = async function(idx) {
   const rec = outwardPackedOrdersCache[idx];
   if (!rec) { alert('Packed record nahi mila.'); return; }
   if (!(rec.trips || []).length) { alert('Abhi koi outward trip nahi hua — badge ke liye pehle outward save karein.'); return; }
+
+  // Har share ka count DB me save — " Admin kitni baar yeh badge share kiya"
+  try {
+    await fetch('/api/outward/badge-share', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
+      body: JSON.stringify({ sourceInwardId: Number(rec.id) })
+    });
+    loadOutwardPackedOrders();
+  } catch (err) {
+    console.warn('Badge share count error:', err);
+  }
 
   const digits = String(rec.mobile_number || '').replace(/\D/g, '');
   const phone = (digits.length === 12 && digits.startsWith('91')) ? digits
