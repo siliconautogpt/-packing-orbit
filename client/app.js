@@ -4618,49 +4618,46 @@ function buildOutwardBadgeCanvas(e) {
   if (trips) {
     // Trip-wise merged — ek hi badge, har trip ki apni date/time ke saath
     put('Trip-wise Bales (same badge)', 44, 528, '18px Arial', '#4b5563');
-    let ty = 542;
-    const shownTrips = trips.slice(0, 4);
+    let ty = 546;
+    const shownTrips = trips.slice(0, 3);
     shownTrips.forEach((trip, ti) => {
       const nums = String(trip.bale_numbers || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
       put('Trip ' + (ti + 1) + ' · ' + (trip.outward_at || '-') + ' · ' + (trip.outward_no || '-'),
-        44, ty, '9px Arial', '#6b7280', 540);
-      ty += 12;
-      const bw = 30, bh = 22, bgap = 4, cols = 10, lineH = 26;
+        44, ty, '10px Arial', '#6b7280', 540);
+      ty += 14;
+      const bw = 40, bh = 26, bgap = 6, cols = 7, lineH = 30;
       const lines = Math.max(1, Math.ceil(nums.length / cols));
       nums.forEach((num, i) => {
         const line = Math.floor(i / cols);
         const col = i % cols;
         const x = 240 + col * (bw + bgap);
-        const yc = ty + 11 + line * lineH;
+        const yc = ty + 13 + line * lineH;
         ctx.strokeStyle = '#94a3b8';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(x, yc - bh / 2, bw, bh);
         ctx.textAlign = 'center';
-        put(num, x + bw / 2, yc + 4, 'bold 13px Arial', '#111827', bw - 4);
+        put(num, x + bw / 2, yc + 6, 'bold 15px Arial', '#111827', bw - 4);
         ctx.textAlign = 'left';
       });
-      ty += 12 + lines * lineH + 2;
+      ty += 14 + lines * lineH + 4;
     });
-    if (trips.length > shownTrips.length) {
-      put('+ ' + (trips.length - shownTrips.length) + ' aur trip(s)', 44, ty + 8, '10px Arial', '#6b7280');
-    }
-    // Totals always below the last trip box — kabhi overlap nahi
-    const balesPatchY = Math.min(Math.max(ty + 6, 688), 712);
+    // Dono Total ek hi line me — amber + red, jisse trip boxes ko space mile
+    const totalsY = Math.min(Math.max(ty + 8, 690), 770);
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(40, balesPatchY, 558, 58);
-    put('Total Bales', 44, balesPatchY + 38, '20px Arial', '#4b5563');
+    ctx.fillRect(40, totalsY, 280, 44);
+    ctx.fillStyle = '#fee2e2';
+    ctx.fillRect(324, totalsY, 274, 44);
+    put('Total Bales', 44, totalsY + 28, '16px Arial', '#4b5563');
     ctx.textAlign = 'right';
     put(e.total_bales != null && e.total_bales !== '' ? e.total_bales : bales.length,
-      590, balesPatchY + 38, 'bold 30px Arial', '#a16207', 200);
+      312, totalsY + 30, 'bold 24px Arial', '#a16207', 120);
     ctx.textAlign = 'left';
-    const totalPatchY = balesPatchY + 66;
-    ctx.fillStyle = '#fee2e2';
-    ctx.fillRect(40, totalPatchY, 558, 58);
-    put('Total Takha', 44, totalPatchY + 38, '20px Arial', '#4b5563');
+    put('Total Takha', 328, totalsY + 28, '16px Arial', '#4b5563');
     ctx.textAlign = 'right';
-    put(e.total_takha != null ? e.total_takha : '—', 590, totalPatchY + 38, 'bold 30px Arial', '#991b1b', 200);
+    put(e.total_takha != null ? e.total_takha : '—',
+      590, totalsY + 30, 'bold 24px Arial', '#991b1b', 140);
     ctx.textAlign = 'left';
-    const sepY = Math.min(totalPatchY + 18, 832);
+    const sepY = Math.min(totalsY + 54, 832);
     ctx.fillStyle = '#e5e7eb';
     ctx.fillRect(24, sepY, 590, 1);
     // signature block for trip mode

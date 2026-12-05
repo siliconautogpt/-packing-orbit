@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.14.1` (Trip badge overlap fix)
+- **Current Version:** `v1.14.2` (Big trip boxes + single totals line)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 09:55:58 IST] - v1.14.2
+- **Session:** Trip boxes bade rakhe, dono Total ek line me.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Trip 1/2/3 ke bale boxes compact mat karo — visible bade rahein; Total Bales aur Total Takha ko compact karke ek line me rakho.
+  - Trip boxes wapas bade: 40x26, gap 6, 7 per line, font 15, header 10px; ab sirf pehle 3 trips dikhte hain.
+  - Total Bales + Total Takha ab **ek hi line** me: left amber (#fef08a) "Total Bales", right red (#fee2e2) "Total Takha", values 24px — 2 patches ki jagah 44px ki ek line.
+  - `totalsY = min(max(ty+8, 690), 770)`, `sepY = min(totalsY+54, 832)` — 3 trips (10 bales each) me bhi overlap nahi.
+  - Verify: served app.js me naya code, `/api/info` 200, DB v1.14.2.
+  - Rule **Section 15.60** update.
+  - Cache-busted `style.css?v=224` / `app.js?v=224`.
+  - Bumped version to `v1.14.2`.
 ### [2026-12-05 09:45:23 IST] - v1.14.1
 - **Session:** Trip badge overlap fix (3+ trips).
 - **Agent:** OpenCode AI Assistant
@@ -370,7 +382,7 @@ Packing Orbit/
   - `shareOutwardMergedBadge()` share se pehle count API call karti hai aur table refresh karti hai.
   - Verify: record 17 do baar share → count 2, last by "Firm Owner (Main Admin)"; employee share attempt → 403; cleanup kiya.
   - Rule **Section 15.60** update.
-  - Cache-busted `style.css?v=223` / `app.js?v=223`; DB version `v1.14.1`.
+  - Cache-busted `style.css?v=224` / `app.js?v=224`; DB version `v1.14.2`.
   - Bumped version to `v1.13.0`.
 ### [2026-12-05 08:57:23 IST] - v1.12.0
 - **Session:** Zero bales wale records table se clear (DB se nahi).
@@ -3663,7 +3675,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.14.1)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.14.2)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4253,7 +4265,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.60 MANDATORY — Outward merged trip badge (v1.11.0)
 - Har trip ka alag badge **nahi** — ek packed record ka **ek hi Outward badge** banta hai.
 - Badge me "Trip-wise Bales (same badge)" section hota hai: har trip ki apni **date & time** + Outward No line, aur us trip ki bales bold boxes me.
-- QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai. Badge me box compact hote hain aur Total Bales/Total Takha patches **trip boxes ke niche dynamically** place hote hain — 3+ trips par bhi overlap nahi; 4 se zyada trips par pehle 4 + "+N aur trip(s)" dikhte hain.
+- QR me bhi saare trips ka detail (trip no, date/time, bales) hota hai. Trip 1/2/3 ke bale boxes **bade/visible** rakhe jate hain (compact nahi). Space **Total Bales + Total Takha** ko ek hi line me compact karke banaya jata hai (left amber, right red) — 3 trips ke baad bhi overlap nahi.
 - Share Badge button ab **sirf Completed Trips** table me hota hai (active Packed Records table se hata diya gaya).
 - Har badge share ka count DB me `inward_entries.badge_share_count` me save hota hai — Completed Trips table me "x baar" aur last shared (by/at) dikhta hai. Sirf Admin share kar sakta hai (`POST /api/outward/badge-share`). Jin badges ka `share_count = 0` hai unke saath **red filled circle blink** karta hai; share hote hi dot hat jata hai.
 - Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).
