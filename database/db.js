@@ -185,6 +185,7 @@ db.exec(`
     transport TEXT DEFAULT NULL,
     tempo_number TEXT DEFAULT NULL,
     transport_hammal TEXT DEFAULT NULL,
+    source_inward_id INTEGER DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(customer_id) REFERENCES customers(id)
   );
@@ -228,6 +229,7 @@ ensureColumn('inward_entries', 'godown_confirmed_by', 'TEXT DEFAULT NULL');
 ensureColumn('inward_bales', 'packed', 'INTEGER DEFAULT 0');
 ensureColumn('inward_bales', 'packed_at', 'TEXT DEFAULT NULL');
 ensureColumn('inward_bales', 'packed_by', 'TEXT DEFAULT NULL');
+ensureColumn('outward_entries', 'source_inward_id', 'INTEGER DEFAULT NULL');
 
 // Existing inward dates: DDMMYYYY → DD-MM-YYYY (idempotent migration)
 db.exec(`

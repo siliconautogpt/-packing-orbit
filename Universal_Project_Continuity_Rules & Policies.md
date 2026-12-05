@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.8.0` (Bale pack / red lock)
+- **Current Version:** `v1.9.0` (Outward from Packed Records)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,20 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 08:05:27 IST] - v1.9.0
+- **Session:** Outward ko Inward se hata kar Packing Orders (packed records) se integrate karna.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: purana Inward integration remove karo; ab Outward packed records se bana hai.
+  - Purana integration hata diya: Outward card me Customer/Code/Token/Quality/Bale dropdowns ab inward ledgers/entries se nahi bhare jate.
+  - Naya flow: Outward page par **Packed Records (Packing Orders)** table — admin row select karta hai; Customer Name, Code, Token, Quality, Total Takha, Total Bales, Bale Numbers us packed record se **auto fill**.
+  - Sirf Transport / Tempo Numbers / Transport Hammal inline dropdowns manually select karte hain (Outward-master ledgers).
+  - APIs: `GET /api/outward/packed-orders` (godown-confirmed + packed bales), `POST /api/outward/add` ab `sourceInwardId` leta hai aur top fields DB se derive karta hai (sirf packed bales allow).
+  - `outward_entries.source_inward_id` column; outward list me `source_inward_no` bhi dikhta hai.
+  - Verify: record 19 confirm + 5/5 bales pack → outward packed-orders me mila → outward add (sirf sourceInwardId + transport details) → customer RS-SSG/NOORI SUPER, 5 bales, source_inward_id=19, inward status = Delivered to Transport. Test cleanup kiya.
+  - Rule **Section 15.58** me mandatory record.
+  - Cache-busted `style.css?v=217` / `app.js?v=217`; DB version `v1.9.0`.
+  - Bumped version to `v1.9.0`.
 ### [2026-12-05 07:39:31 IST] - v1.8.0
 - **Session:** Packing Order — bale select, pack aur red lock.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +360,7 @@ Packing Orbit/
   - UI: Employee dashboard aur Packing Orders page dono par **Selected Record** panel + bade bold bale boxes; row click se record select; tap par bale full red + 🔒 lock; progress `Packed x / y`.
   - Verify: IN-05122026-0005 ke 5 bales; bale 006 pack → packed=true, packed_by save, pending 5→4; cleanup kiya.
   - Rule **Section 15.57** me mandatory record.
-  - Cache-busted `style.css?v=216` / `app.js?v=216`; DB version `v1.8.0`.
+  - Cache-busted `style.css?v=217` / `app.js?v=217`; DB version `v1.9.0`.
   - Bumped version to `v1.8.0`.
 ### [2026-12-05 07:26:31 IST] - v1.7.1
 - **Session:** Employee login me Packing Orders visibility fix.
@@ -3575,7 +3589,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.8.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.9.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4144,3 +4158,12 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Progress `Packed x / y` dikhta hai; sab pack hone par `Sab bales pack ho gayin ✅`.
 - APIs: `GET /api/packing-orders` (bales + packed state), `POST /api/packing-orders/pack` {id} (admin + employee).
 - Sirf godown-confirmed records dikhte hain; delivered bales list me nahi.
+
+### 15.58 MANDATORY — Outward built from Packed Records (v1.9.0)
+- Outward aur purana Inward integration **hataya gaya** — abOutward card ke top fields inward dropdowns se nahi aate.
+- Outward page par **Packed Records (Packing Orders)** table dikti hai: admin transport aane par yahan dekhta hai kaunsi bales packed hain.
+- Kisi packed record ki row select karte hi ye sab **automatically fill** hote hain: Customer Name, Customer Code, Customer Token, Quality, Total Takha, Total Bales, Bale Numbers.
+- Admin sirf neeche ke **Transport / Tempo Numbers / Transport Hammal** inline dropdowns se chunata hai; phir Outward save hota hai.
+- API: `GET /api/outward/packed-orders`; `POST /api/outward/add` me `sourceInwardId` + `baleNumbers` (sirf packed bales) + transport details bheje jate hain. Server top fields khud derive karta hai.
+- `outward_entries.source_inward_id` se outward ↔ inward link save hota hai; outward list me source Inward No dikhta hai.
+- Outward save ke baad inward status auto `Delivered to Transport` ho jata hai.

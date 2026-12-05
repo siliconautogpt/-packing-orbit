@@ -1597,6 +1597,48 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: OUTWARD — Packed records (Packing Orders se outward banane ke liye) ---
+  if (pathname === '/api/outward/packed-orders' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || !['admin', 'employee'].includes(authUser.role)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Access denied.' }));
+      return;
+    }
+    const rows = db.prepare(`
+      SELECT i.*, c.mobile_number
+      FROM inward_entries i LEFT JOIN customers c ON c.id = i.customer_id
+      WHERE i.godown_confirmed = 1 AND i.status <> 'Delivered to Transport'
+      ORDER BY i.id DESC LIMIT 200
+    `).all();
+    const baleStmt = db.prepare(`
+      SELECT b.id, b.bale_number, b.packed, b.packed_by
+      FROM inward_bales b
+      WHERE b.inward_id = ? AND b.packed = 1
+        AND NOT EXISTS (SELECT 1 FROM outward_bales ob JOIN outward_entries o ON o.id = ob.outward_id
+                        WHERE ob.bale_number = b.bale_number AND o.customer_id = ?)
+      ORDER BY b.id
+    `);
+    const allStmt = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? ORDER BY id');
+    const data = rows.map((r) => {
+      const packedBales = baleStmt.all(r.id, r.customer_id).map((b) => ({
+        id: b.id, number: String(b.bale_number || ''), packed_by: b.packed_by || null
+      }));
+      const total = allStmt.all(r.id).length;
+      return {
+        id: r.id, inward_no: r.inward_no, inward_at: r.inward_at,
+        customer_id: r.customer_id, customer_name: r.customer_name || null, mobile_number: r.mobile_number || null,
+        customer_code: r.customer_code || null, customer_token: r.customer_token || null,
+        quality: r.quality || null, total_takha: r.total_takha, total_bales: r.total_bales,
+        bales: packedBales, packed_count: packedBales.length, total_count: total,
+        all_packed: total > 0 && packedBales.length >= total
+      };
+    }).filter((r) => r.packed_count > 0);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data }));
+    return;
+  }
+
   // --- API: OUTWARD meta (date/time + next outward no + customers) ---
   if (pathname === '/api/outward/meta' && req.method === 'GET') {
     const authUser = getAuthUser(req);
@@ -1656,13 +1698,36 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const body = await parseJsonBody(req);
-      const customerId = parseInt(body.customerId, 10);
-      const customerCode = String(body.customerCode || '').trim();
-      const customerToken = String(body.customerToken || '').trim();
-      const quality = String(body.quality || '').trim();
-      const totalTakha = parseInt(body.totalTakha, 10);
+      const sourceInwardId = parseInt(body.sourceInwardId, 10);
+      let customerId = parseInt(body.customerId, 10);
+      let customerCode = String(body.customerCode || '').trim();
+      let customerToken = String(body.customerToken || '').trim();
+      let quality = String(body.quality || '').trim();
+      let totalTakha = parseInt(body.totalTakha, 10);
       const baleList = Array.isArray(body.baleNumbers)
         ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean) : [];
+
+      // Naya flow: Packing Order (packed inward record) se sab top fields auto
+      if (sourceInwardId) {
+        const src = db.prepare('SELECT * FROM inward_entries WHERE id = ?').get(sourceInwardId);
+        if (!src || !src.godown_confirmed) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Packed record nahi mila ya godown confirm nahi hua.' }));
+          return;
+        }
+        customerId = src.customer_id;
+        customerCode = String(src.customer_code || '');
+        customerToken = String(src.customer_token || '');
+        quality = String(src.quality || '');
+        totalTakha = parseInt(src.total_takha, 10);
+        const validBales = db.prepare('SELECT bale_number FROM inward_bales WHERE inward_id = ? AND packed = 1').all(sourceInwardId)
+          .map((b) => String(b.bale_number).trim());
+        if (!baleList.length || baleList.some((b) => !validBales.includes(b))) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Sirf packed bales hi outward me bheji ja sakti hain.' }));
+          return;
+        }
+      }
 
       if (!customerId || !customerCode || !customerToken || !quality) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -1689,11 +1754,11 @@ const server = http.createServer(async (req, res) => {
       const result = db.prepare(`
         INSERT INTO outward_entries
           (outward_no, outward_at, customer_id, customer_name, customer_code, customer_token, quality,
-           total_takha, total_bales, transport, tempo_number, transport_hammal)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           total_takha, total_bales, transport, tempo_number, transport_hammal, source_inward_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(outwardNo, nowIST, customerId, customer.customer_name || '', customerCode, customerToken,
         quality, Number.isFinite(totalTakha) ? totalTakha : 0, baleList.length,
-        transport || null, tempoNumber || null, transportHammal || null);
+        transport || null, tempoNumber || null, transportHammal || null, sourceInwardId || null);
 
       const insertBale = db.prepare('INSERT INTO outward_bales (outward_id, bale_number) VALUES (?, ?)');
       baleList.forEach((bale) => insertBale.run(Number(result.lastInsertRowid), bale));
@@ -1807,9 +1872,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const rows = db.prepare(`
-      SELECT o.*, c.mobile_number,
+      SELECT o.*, c.mobile_number, i.inward_no AS source_inward_no,
         (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
       FROM outward_entries o LEFT JOIN customers c ON c.id = o.customer_id
+      LEFT JOIN inward_entries i ON i.id = o.source_inward_id
       ORDER BY o.id DESC LIMIT 200
     `).all();
     res.writeHead(200, { 'Content-Type': 'application/json' });

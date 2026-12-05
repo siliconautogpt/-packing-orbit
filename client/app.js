@@ -2126,75 +2126,106 @@ async function loadOutwardMeta() {
     if (at) at.value = d.nowIST || '';
     if (no) no.value = d.nextOutwardNo || '';
 
-    const customers = (d.customers || []).map((c) => ({
-      value: String(c.id),
-      label: (c.customer_name || '') + ' — ' + c.mobile_number + (c.under_group ? ' (' + c.under_group + ')' : '')
-    }));
-    setFieldDropdown('outwardCustomer', customers, '', (chosen) => {
-      clearFieldDropdown('outwardCode', 'Select Code...');
-      clearFieldDropdown('outwardToken', 'Select Token...');
-      clearFieldDropdown('outwardQuality', 'Select Quality...');
-      resetOutwardBaleSelection();
-      loadOutwardOptions(chosen.value, 'customer');
-    });
-    await loadOutwardOptions(null, 'customer');
+    // Purana Inward integration hata diya gaya — ab top fields Packed Records se auto fill hote hain
+    setFieldDropdown('outwardCustomer', [], '');
+    clearFieldDropdown('outwardCode', 'Select Code...');
+    clearFieldDropdown('outwardToken', 'Select Token...');
+    clearFieldDropdown('outwardQuality', 'Select Quality...');
+    resetOutwardBaleSelection();
+    loadOutwardOptions();
+    await loadOutwardPackedOrders();
   } catch (err) {
     console.error('Error loading outward meta:', err);
   }
 }
 
-async function loadOutwardOptions(customerId, stage, code, token, quality) {
-  stage = stage || 'customer';
+async function loadOutwardOptions() {
+  // Sirf neeche ke transport dropdowns — baaki sab fields packed record se aate hain
   try {
-    const qs = new URLSearchParams();
-    if (customerId) qs.set('customerId', customerId);
-    if (code) qs.set('code', code);
-    if (token) qs.set('token', token);
-    if (quality) qs.set('quality', quality);
-    const query = qs.toString();
-    const res = await fetch('/api/outward/options' + (query ? '?' + query : ''), {
+    const res = await fetch('/api/outward/options', {
       headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
     });
     const data = await res.json();
     if (!data.success || !data.data) return;
     const d = data.data;
     outwardOptionsCache = d;
-    outwardQualityTakha = d.qualityTakha || {};
     const toOpts = (arr) => (arr || []).map((v) => ({ value: v, label: v }));
-    const cid = () => fieldDropdownValue('outwardCustomer');
-    const cd = () => fieldDropdownValue('outwardCode');
-    const tk = () => fieldDropdownValue('outwardToken');
-
-    // Har agla dropdown sirf pichhle selected field ke Inward saved records se
-    if (stage === 'customer') {
-      setFieldDropdown('outwardCode', toOpts(d.codes), '', (chosen) => {
-        clearFieldDropdown('outwardToken', 'Select Token...');
-        clearFieldDropdown('outwardQuality', 'Select Quality...');
-        resetOutwardBaleSelection();
-        loadOutwardOptions(cid(), 'code', chosen.value);
-      });
-      setFieldDropdown('outwardTransport', toOpts(d.transports), '');
-      setFieldDropdown('outwardTempo', toOpts(d.tempos), '');
-      setFieldDropdown('outwardHammal', toOpts(d.hammals), '');
-    } else if (stage === 'code') {
-      setFieldDropdown('outwardToken', toOpts(d.tokens), '', (chosen) => {
-        clearFieldDropdown('outwardQuality', 'Select Quality...');
-        resetOutwardBaleSelection();
-        loadOutwardOptions(cid(), 'token', cd(), chosen.value);
-      });
-    } else if (stage === 'token') {
-      setFieldDropdown('outwardQuality', toOpts(d.qualities), '', (chosen) => {
-        resetOutwardBaleSelection();
-        outwardPerBalesTakha = Number((d.qualityTakha || {})[chosen.value] || 0);
-        recalcOutwardTakha();
-        loadOutwardOptions(cid(), 'quality', cd(), tk(), chosen.value);
-      });
-    } else if (stage === 'quality') {
-      setOutwardBaleOptions(d.bales);
-    }
+    setFieldDropdown('outwardTransport', toOpts(d.transports), '');
+    setFieldDropdown('outwardTempo', toOpts(d.tempos), '');
+    setFieldDropdown('outwardHammal', toOpts(d.hammals), '');
   } catch (err) {
     console.error('Error loading outward options:', err);
   }
+}
+
+let outwardPackedOrdersCache = [];
+let selectedOutwardPackedIndex = -1;
+
+async function loadOutwardPackedOrders() {
+  const tbody = document.getElementById('outwardPackedOrdersBody');
+  if (!tbody) return;
+  try {
+    const res = await fetch('/api/outward/packed-orders', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    outwardPackedOrdersCache = rows;
+    tbody.innerHTML = '';
+    if (!rows.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 8;
+      td.style.textAlign = 'center';
+      td.style.color = '#9ca3af';
+      td.textContent = 'Koi packed record nahi — pehle Labour bales pack kare.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    rows.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'packing-order-row';
+      const vals = [r.inward_no, r.customer_name || r.mobile_number, r.customer_code,
+        r.customer_token, r.quality, (r.bales || []).map((b) => b.number).join(', '),
+        r.packed_count, r.all_packed ? 'All Packed ✅' : ('Packed ' + r.packed_count + '/' + r.total_count)];
+      vals.forEach((v) => {
+        const td = document.createElement('td');
+        td.textContent = String(v == null || v === '' ? '—' : v);
+        tr.appendChild(td);
+      });
+      tr.addEventListener('click', () => selectOutwardPackedOrder(idx));
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error('Packed outward rows load error:', err);
+  }
+}
+
+function selectOutwardPackedOrder(idx) {
+  const r = outwardPackedOrdersCache[idx];
+  if (!r) return;
+  selectedOutwardPackedIndex = idx;
+  document.querySelectorAll('#outwardPackedOrdersBody tr').forEach((tr, i) => {
+    tr.classList.toggle('selected', i === idx);
+  });
+  const setOne = (key, value, label) => setFieldDropdown(key, [{ value: String(value == null ? '' : value), label: String(label == null || label === '' ? '—' : label) }], String(value == null ? '' : value));
+  setOne('outwardCustomer', r.customer_id, (r.customer_name || '-') + ' — ' + (r.mobile_number || '-'));
+  setOne('outwardCode', r.customer_code || '', r.customer_code || '');
+  setOne('outwardToken', r.customer_token || '', r.customer_token || '');
+  setOne('outwardQuality', r.quality || '', r.quality || '');
+  const takhaEl = document.getElementById('outwardTotalTakha');
+  if (takhaEl) takhaEl.value = String(r.total_takha == null ? 0 : r.total_takha);
+  const baleNumbers = (r.bales || []).map((b) => String(b.number));
+  outwardSelectedBales = baleNumbers.slice();
+  const input = document.getElementById('outwardBalesInput');
+  if (input) input.value = baleNumbers.join(', ');
+  setOutwardBaleOptions(baleNumbers);
+  const sourceEl = document.getElementById('outwardSourceInwardId');
+  if (sourceEl) sourceEl.value = String(r.id);
+  refreshOutwardBaleCount();
+  const hint = document.getElementById('outwardTakhaHint');
+  if (hint) hint.textContent = (r.total_takha == null ? 0 : r.total_takha) + ' (packed record)';
 }
 
 async function loadOutwardList() {
@@ -2398,10 +2429,12 @@ function initOutwardForm() {
       return;
     }
     try {
+      const sourceEl = document.getElementById('outwardSourceInwardId');
       const res = await fetch('/api/outward/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') },
-        body: JSON.stringify({ customerId: Number(customerId), customerCode, customerToken, quality,
+        body: JSON.stringify({ sourceInwardId: sourceEl ? Number(sourceEl.value) : 0,
+          customerId: Number(customerId), customerCode, customerToken, quality,
           totalTakha: Number(document.getElementById('outwardTotalTakha').value || 0), baleNumbers,
           transport: fieldDropdownValue('outwardTransport'),
           tempoNumber: fieldDropdownValue('outwardTempo'),
@@ -2411,6 +2444,8 @@ function initOutwardForm() {
       const data = await res.json();
       if (data.success) {
         form.reset();
+        if (sourceEl) sourceEl.value = '';
+        selectedOutwardPackedIndex = -1;
         outwardSelectedBales = [];
         const balesInput = document.getElementById('outwardBalesInput');
         if (balesInput) balesInput.value = '';
@@ -2421,7 +2456,7 @@ function initOutwardForm() {
         clearFieldDropdown('outwardTransport', 'Select Transport...');
         clearFieldDropdown('outwardTempo', 'Select Tempo...');
         clearFieldDropdown('outwardHammal', 'Select Hammal...');
-        setOutwardBaleOptions((outwardOptionsCache || {}).bales || []);
+        setOutwardBaleOptions([]);
         outwardPerBalesTakha = 0;
         refreshOutwardBaleCount();
         if (resultBox) { resultBox.textContent = data.message || ('Outward ' + data.data.outwardNo + ' save ho gaya.'); resultBox.style.display = 'block'; }
