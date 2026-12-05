@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.15.0` (Trip badge correctness)
+- **Current Version:** `v1.16.0` (Outward delete reversible)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 10:51:58 IST] - v1.16.0
+- **Session:** Outward delete = reversible (bales wapas), permanent nahi.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: Outward table se records delete karne par Packed Bales table me wapas nahi aa rahe the (UI refresh ki kami) aur poocha kya ye permanent delete hai.
+  - Verify: DB me inward records aur packed bales safe the; API ab bhi 6 records 43+ bales ke saath return karta hai. Bug sirf UI refresh ka tha.
+  - Fix: `deleteOutward()` ab `loadOutwardList()` + `loadOutwardPackedOrders()` + `loadInwardList()` sab refresh karta hai; confirm/message me clear kiya gaya ki inward record aur bales safe hain.
+  - Rule: Outward delete **permanent nahi** — bales unlock ho kar Packing Orders me wapas aati hain; Inward delete permanent hota hai (user approved).
+  - Verify: temp outward se 2 bales bheji → available 3/locked 2; delete → available 5/locked 0, status In Stock, trips 0.
+  - Rule **Section 15.62** me record.
+  - Cache-busted `style.css?v=226` / `app.js?v=226`; DB version `v1.16.0`.
+  - Bumped version to `v1.16.0`.
 ### [2026-12-05 10:24:21 IST] - v1.15.0
 - **Session:** Badge trip bugs — duplicate bales aur galat customer.
 - **Agent:** OpenCode AI Assistant
@@ -346,7 +358,7 @@ Packing Orbit/
   - Badge trip mode me top row ab **Inward No** (pehle trip ka outward_no nahi) — har trip ki apni line me outward_no/date/time rehta hai.
   - Verify: record 16 (Rajkamal) ab 2 trips, bales 801,805 + 802,803,804 = **5 unique** (pehle 8); galat customer wali trip excluded; record 18 (Rashid) 1 trip, 5 bales. Share counts/customer as-is.
   - Rule **Section 15.61** me record.
-  - Cache-busted `style.css?v=225` / `app.js?v=225`; DB version `v1.15.0`.
+  - Cache-busted `style.css?v=226` / `app.js?v=226`; DB version `v1.16.0`.
   - Bumped version to `v1.15.0`.
 ### [2026-12-05 09:55:58 IST] - v1.14.2
 - **Session:** Trip boxes bade rakhe, dono Total ek line me.
@@ -3688,7 +3700,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.15.0)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.16.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4289,3 +4301,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Ek bale number badge me **ek hi dafa** dikhta hai — cross-trip dedupe (do baar delivered dikhna bug hai).
 - Badge header me trip mode par **Inward No** dikhta hai; har trip line me us trip ka Outward No + date/time + bales.
 - Outward add me duplicate bale numbers dedupe hote hain; already-delivered bale dobara allow nahi.
+
+### 15.62 MANDATORY — Outward delete reversible (v1.16.0)
+- Outward record delete karna **permanent data loss nahi** hai — inward record, packed bales aur godown confirmation DB me safe rehte hain.
+- Delete ke turant baad bales **unlock** ho jati hain aur **Packed Records (Packing Orders)** table me wapas dikhti hain; inward status wapas `In Stock` hota hai.
+- Delete confirmation aur success message me ye clarity dikh jati hai.
+- UI refresh: outward list + packed orders + inward list teeno reload hote hain.
+- Inward record ka delete **permanent** hota hai (apni bales ke saath) — ye alag case hai.

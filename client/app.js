@@ -2459,7 +2459,7 @@ async function openEditOutward(entry) {
 }
 
 async function deleteOutward(entry) {
-  if (!confirm('Outward "' + entry.outward_no + '" ko delete karna hai?')) return;
+  if (!confirm('Outward "' + entry.outward_no + '" ko delete karna hai?\n\nInward record aur packed bales delete nahi honge — bales wapas Packing Orders me aa jayengi.')) return;
   try {
     const res = await fetch('/api/outward/delete', {
       method: 'POST',
@@ -2468,7 +2468,11 @@ async function deleteOutward(entry) {
     });
     const data = await res.json();
     alert(data.message || (data.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
-    if (data.success) loadOutwardList();
+    if (data.success) {
+      loadOutwardList();
+      loadOutwardPackedOrders();
+      loadInwardList();
+    }
   } catch (err) { alert('Server error: ' + err.message); }
 }
 

@@ -1906,7 +1906,7 @@ const server = http.createServer(async (req, res) => {
       db.prepare('DELETE FROM outward_entries WHERE id = ?').run(outwardId);
       syncInwardDeliveryStatus();
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, message: `Outward ${entry.outward_no} delete ho gaya.` }));
+      res.end(JSON.stringify({ success: true, message: `Outward ${entry.outward_no} delete ho gaya. Inward record aur bales safe hain — bales wapas Packing Orders me aa gayi.` }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, message: err.message }));
