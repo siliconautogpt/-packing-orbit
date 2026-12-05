@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.18.0` (Back buttons arranged)
+- **Current Version:** `v1.18.1` (Table-only confirm + Cancel/Back)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 20:20:37 IST] - v1.18.1
+- **Session:** Dashboard Confirm button table-only + top-right back replaced.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Dashboard "Confirm Inward (N pending)" tap par poora Inward card (saari fields) nahi — sirf saved records ki table dikhe.
+  - Dashboard confirm button ab toggle on karta hai aur `dashboardInwardTableWrap` par scroll karta hai (sirf table).
+  - Card ke top-right injected back button ko centrally wired **Cancel / Back** se replace kiya (`btn-secondary card-back-top`), `wireBackButtons()` usse pakadta hai.
+  - Purane `.card-back-btn` aur `.card-back-top` dono duplicate remove hote hain.
+  - Verify: served app.js me naya button class + table-only handler, `/api/info` 200, DB v1.18.1.
+  - Rule **Section 15.65 / 15.66** update.
+  - Cache-busted `style.css?v=235` / `app.js?v=235`.
+  - Bumped version to `v1.18.1`.
 ### [2026-12-05 20:07:05 IST] - v1.18.0
 - **Session:** Sab Card Back buttons arrange aur fix.
 - **Agent:** OpenCode AI Assistant
@@ -4401,11 +4413,11 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Card ka toggle **default OFF** hota hai; user tap kare to hi inward table dikhti hai.
 - Card par **Confirm Inward (N pending)** button tab **blink** karta hai jab koi inward record godown-confirmed na ho; table me bhi **sirf pending records** dikhte hain.
 - Sab confirm hone par table **clear** ho jati hai (DB se delete nahi) aur button **"Waiting..."** ho jata hai (blink band). Nayi inward aate hi 10s poll se wapas "Confirm Inward (N pending)" + blink.
-- Button tap karne par Inward page khulti hai jahan admin confirm karta hai.
+- Button tap karne par **sirf saved records ki table** dikhti hai (poora Inward card nahi) — toggle on + table par scroll.
 - Confirm/list refresh ke baad card khud update hota hai.
 
 ### 15.66 MANDATORY — Card Back buttons (v1.18.0)
-- Har card par **sirf ek** `← Back` button hota hai (top-right) — bottom/duplicate buttons nahi, overlap/placeholder nahi.
+- Har card par **sirf ek** centrally wired **Cancel / Back** button hota hai (top-right) — bottom/duplicate buttons nahi, overlap/placeholder nahi.
 - Saare **Cancel / Back** buttons aur card back buttons `wireBackButtons()` se centrally `goBack()` par wired hote hain — kisi bhi doosri jagah listener nahi.
 - `goBack()` origin-aware history use karta hai; stale ya khud wali entry skip karke Home par fallback.
 - Wrapper cards (jinme doosra card ho) aur Pricing page par additional injected back button nahi.

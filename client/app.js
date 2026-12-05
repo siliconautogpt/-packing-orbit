@@ -203,7 +203,7 @@ function goBack() {
 // Safe to call repeatedly — also used by newly created cards in the future.
 function installCardBackButtons() {
   // Purane injected back buttons hatao taaki duplicates/overlap na hon
-  document.querySelectorAll('.card-back-btn').forEach((el) => el.remove());
+  document.querySelectorAll('.card-back-top, .card-back-btn').forEach((el) => el.remove());
 
   // Sirf andarle cards — wrapper (jinme doosra card hai) aur pricing page skip
   const targets = Array.from(document.querySelectorAll('.info-page-card')).filter((el) => !el.querySelector('.info-page-card'));
@@ -212,8 +212,8 @@ function installCardBackButtons() {
     card.style.position = card.style.position || 'relative';
     const top = document.createElement('button');
     top.type = 'button';
-    top.className = 'card-back-btn card-back-top';
-    top.textContent = '← Back';
+    top.className = 'btn-secondary card-back-top';
+    top.textContent = 'Cancel / Back';
     top.setAttribute('data-back-btn', '1');
     card.insertBefore(top, card.firstChild);
   });
@@ -3219,7 +3219,19 @@ function initAppUI() {
     if (wrap) wrap.style.display = dashToggle.checked ? '' : 'none';
   });
   const dashConfirmBtn = document.getElementById('dashboardConfirmBlinkBtn');
-  if (dashConfirmBtn) dashConfirmBtn.addEventListener('click', () => switchTab('inward'));
+  if (dashConfirmBtn) dashConfirmBtn.addEventListener('click', () => {
+    // Poora Inward card nahi — sirf saved records ki table dikhao
+    const t = document.getElementById('dashboardInwardToggle');
+    const wrap = document.getElementById('dashboardInwardTableWrap');
+    if (t) t.checked = true;
+    if (wrap) {
+      wrap.style.display = '';
+      if (typeof wrap.scrollIntoView === 'function') {
+        try { wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        catch (err) { wrap.scrollIntoView(); }
+      }
+    }
+  });
   setInterval(() => {
     const dash = document.getElementById('protectedDashboard');
     if (dash && dash.style.display !== 'none') loadDashboardInward();
