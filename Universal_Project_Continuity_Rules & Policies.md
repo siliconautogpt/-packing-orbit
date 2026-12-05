@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.14.2` (Big trip boxes + single totals line)
+- **Current Version:** `v1.15.0` (Trip badge correctness)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 10:24:21 IST] - v1.15.0
+- **Session:** Badge trip bugs — duplicate bales aur galat customer.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: Rajkamal ke badge me 3 trips dikhti thin aur 802,803,804 do baar (5 bales ke liye 8 bales ka delivery); ek trip ka customer Mahalaxmi Transport tha; dono badges ka outward no same dikh raha tha.
+  - Root cause: trips query sirf `source_inward_id` se match karti thi — doosre customer ki outward entry bhi aa jati thi; duplicate bales dedupe nahi hote the; badge title pehli trip ka outward_no dikhata tha.
+  - Fix: `GET /api/outward/packed-orders` trips me `o.customer_id = inward.customer_id` condition + cross-trip bale dedupe (Set).
+  - Outward add me baleNumbers dedupe.
+  - Badge trip mode me top row ab **Inward No** (pehle trip ka outward_no nahi) — har trip ki apni line me outward_no/date/time rehta hai.
+  - Verify: record 16 (Rajkamal) ab 2 trips, bales 801,805 + 802,803,804 = **5 unique** (pehle 8); galat customer wali trip excluded; record 18 (Rashid) 1 trip, 5 bales. Share counts/customer as-is.
+  - Rule **Section 15.61** me record.
+  - Cache-busted `style.css?v=225` / `app.js?v=225`; DB version `v1.15.0`.
+  - Bumped version to `v1.15.0`.
 ### [2026-12-05 09:55:58 IST] - v1.14.2
 - **Session:** Trip boxes bade rakhe, dono Total ek line me.
 - **Agent:** OpenCode AI Assistant
@@ -382,7 +395,7 @@ Packing Orbit/
   - `shareOutwardMergedBadge()` share se pehle count API call karti hai aur table refresh karti hai.
   - Verify: record 17 do baar share → count 2, last by "Firm Owner (Main Admin)"; employee share attempt → 403; cleanup kiya.
   - Rule **Section 15.60** update.
-  - Cache-busted `style.css?v=224` / `app.js?v=224`; DB version `v1.14.2`.
+  - Cache-busted `style.css?v=225` / `app.js?v=225`; DB version `v1.15.0`.
   - Bumped version to `v1.13.0`.
 ### [2026-12-05 08:57:23 IST] - v1.12.0
 - **Session:** Zero bales wale records table se clear (DB se nahi).
@@ -3675,7 +3688,7 @@ Packing Orbit/
 
 ---
 
-## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.14.2)
+## 15. CANONICAL UI / FORMATTING SPECIFICATION (as of v1.15.0)
 
 > **MANDATORY: Koi bhi UI ya formatting change karne se pehle ye section poora padhein.**  
 > Ye section final reference hai — isme likhi cheezein dobara develop/think NA karein. Purane sections 13/14 historical hain; conflict ki surat mein **ye section (15)** maani jaayegi.
@@ -4270,3 +4283,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Har badge share ka count DB me `inward_entries.badge_share_count` me save hota hai — Completed Trips table me "x baar" aur last shared (by/at) dikhta hai. Sirf Admin share kar sakta hai (`POST /api/outward/badge-share`). Jin badges ka `share_count = 0` hai unke saath **red filled circle blink** karta hai; share hote hi dot hat jata hai.
 - Fully delivered records ke liye bhi merged badge available rehta hai (`/api/outward/packed-orders` me `trips` ke saath).
 - Jin records ki `packed_count = 0` ho gayi ho (sab bales trip me chali gayi), woh **Packed Records table se clear** ho jati hain — DB se kabhi delete nahi; unhe **Completed Trips — Badge** table me badge ke liye rakha jata hai.
+
+### 15.61 MANDATORY — Trip badge correctness (v1.15.0)
+- Badge ki trips sirf usi **customer** ki outward entries hoti hain jo source inward record ka customer hai (`o.customer_id = inward.customer_id`).
+- Ek bale number badge me **ek hi dafa** dikhta hai — cross-trip dedupe (do baar delivered dikhna bug hai).
+- Badge header me trip mode par **Inward No** dikhta hai; har trip line me us trip ka Outward No + date/time + bales.
+- Outward add me duplicate bale numbers dedupe hote hain; already-delivered bale dobara allow nahi.

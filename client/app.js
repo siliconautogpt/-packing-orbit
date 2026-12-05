@@ -4588,7 +4588,7 @@ function buildOutwardBadgeCanvas(e) {
   ctx.strokeRect(24, 330, 590, 600);
 
   const compactRows = trips ? [
-    ['Outward No', (trips[0] || {}).outward_no || e.outward_no],
+    ['Inward No', e.inward_no || (trips[0] || {}).outward_no || '-'],
     ['Date & Time', (trips[0] || {}).outward_at || e.outward_at],
     ['Customer', e.party_name],
     ['Mobile', e.mobile],

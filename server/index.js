@@ -1652,7 +1652,7 @@ const server = http.createServer(async (req, res) => {
     const tripStmt = db.prepare(`
       SELECT o.outward_no, o.outward_at, o.transport, o.tempo_number, o.transport_hammal,
              (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
-      FROM outward_entries o WHERE o.source_inward_id = ? ORDER BY o.id
+      FROM outward_entries o WHERE o.source_inward_id = ? AND o.customer_id = ? ORDER BY o.id
     `);
     const data = rows.map((r) => {
       const packedBales = baleStmt.all(r.customer_id, r.id).map((b) => ({
@@ -1670,7 +1670,15 @@ const server = http.createServer(async (req, res) => {
         share_count: r.badge_share_count || 0,
         last_shared_at: r.badge_last_shared_at || null,
         last_shared_by: r.badge_last_shared_by || null,
-        trips: tripStmt.all(r.id)
+        trips: (function () {
+          const seen = new Set();
+          return tripStmt.all(r.id, r.customer_id).map((t) => {
+            const bales = String(t.bale_numbers || '').split(',').map((s) => s.trim()).filter(Boolean)
+              .filter((n) => !seen.has(n));
+            bales.forEach((n) => seen.add(n));
+            return { ...t, bale_numbers: bales.join(', ') };
+          }).filter((t) => t.bale_numbers);
+        })()
       };
     }).filter((r) => r.packed_count > 0 || (r.trips || []).length > 0);
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1744,7 +1752,7 @@ const server = http.createServer(async (req, res) => {
       let quality = String(body.quality || '').trim();
       let totalTakha = parseInt(body.totalTakha, 10);
       const baleList = Array.isArray(body.baleNumbers)
-        ? body.baleNumbers.map((v) => String(v).trim()).filter(Boolean) : [];
+        ? [...new Set(body.baleNumbers.map((v) => String(v).trim()).filter(Boolean))] : [];
 
       // Naya flow: Packing Order (packed inward record) se sab top fields auto
       if (sourceInwardId) {
