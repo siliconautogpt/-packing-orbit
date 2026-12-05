@@ -1666,6 +1666,12 @@ async function loadPackingOrders() {
       });
     });
     renderPackingBalePanel();
+    const packBtn = document.getElementById('quickPackBlinkBtn');
+    if (packBtn) {
+      packBtn.style.display = rows.length ? 'inline-block' : 'none';
+      packBtn.textContent = 'Pack Now (' + rows.length + ' pending)';
+      packBtn.classList.toggle('blink', rows.length > 0);
+    }
   } catch (err) {
     console.error('Packing orders load error:', err);
   }
@@ -1731,6 +1737,59 @@ async function packBale(baleId) {
     await loadPackingOrders();
   } catch (err) {
     alert('Server error: ' + err.message);
+  }
+}
+
+async function loadQuickOutward() {
+  const card = document.getElementById('outwardQuickCard');
+  if (!card) return;
+  if (!(currentUser && ['admin', 'employee'].includes(currentUser.role))) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+  try {
+    const res = await fetch('/api/outward/packed-orders', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
+    const tbody = document.getElementById('quickOutwardBody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.style.textAlign = 'center';
+        td.style.color = '#9ca3af';
+        td.textContent = 'Koi outward record nahi.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        rows.forEach((r) => {
+          const tr = document.createElement('tr');
+          const vals = [r.inward_no, r.customer_name || '-', (r.trips || []).length,
+            (r.bales || []).map((b) => b.number).join(', '), String(r.share_count || 0)];
+          vals.forEach((v) => {
+            const td = document.createElement('td');
+            td.textContent = String(v == null || v === '' ? '—' : v);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+    }
+    const pendingShare = currentUser && currentUser.role === 'admin'
+      ? rows.filter((r) => !r.share_count && (r.trips || []).length).length : 0;
+    const btn = document.getElementById('quickOutwardBlinkBtn');
+    if (btn) {
+      btn.style.display = pendingShare ? 'inline-block' : 'none';
+      btn.textContent = 'Share Badge (' + pendingShare + ' pending)';
+      btn.classList.toggle('blink', pendingShare > 0);
+    }
+  } catch (err) {
+    console.error('Quick outward load error:', err);
   }
 }
 
@@ -3246,6 +3305,38 @@ function initAppUI() {
     const wrap = document.getElementById('dashboardInwardTableWrap');
     if (wrap) wrap.style.display = dashToggle.checked ? '' : 'none';
   });
+  const wireToggle = (toggleId, wrapId) => {
+    const tg = document.getElementById(toggleId);
+    const wrap = document.getElementById(wrapId);
+    if (!tg || !wrap) return;
+    tg.checked = false;
+    wrap.style.display = 'none';
+    tg.addEventListener('change', () => { wrap.style.display = tg.checked ? '' : 'none'; });
+  };
+  wireToggle('quickPackingToggle', 'quickPackingTableWrap');
+  wireToggle('quickOutwardToggle', 'quickOutwardTableWrap');
+
+  const wireBlinkScroll = (btnId, toggleId, wrapId) => {
+    const btn = document.getElementById(btnId);
+    if (!btn || btn.getAttribute('data-quick-wired') === '1') return;
+    btn.setAttribute('data-quick-wired', '1');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tg = document.getElementById(toggleId);
+      const wrap = document.getElementById(wrapId);
+      if (tg) tg.checked = true;
+      if (wrap) {
+        wrap.style.display = '';
+        if (typeof wrap.scrollIntoView === 'function') {
+          try { wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          catch (err) { wrap.scrollIntoView(); }
+        }
+      }
+    });
+  };
+  wireBlinkScroll('quickPackBlinkBtn', 'quickPackingToggle', 'quickPackingTableWrap');
+  wireBlinkScroll('quickOutwardBlinkBtn', 'quickOutwardToggle', 'quickOutwardTableWrap');
+
   const dashConfirmBtn = document.getElementById('dashboardConfirmBlinkBtn');
   if (dashConfirmBtn) dashConfirmBtn.addEventListener('click', () => {
     // Poora Inward card nahi — sirf saved records ki table dikhao
@@ -5202,15 +5293,21 @@ function renderAppUI(user) {
 
     // Role-based Dashboard Views
     if (user.role === 'admin') {
-      if (labourControlSection) labourControlSection.style.display = 'none';
       loadAdminLoginLogs();
       loadAdminFirmList();
       loadDashboardInward(true);
-    } else if (user.role === 'employee') {
-      if (labourControlSection) labourControlSection.style.display = 'block';
+      loadQuickOutward();
       loadPackingOrders();
-    } else {
-      if (labourControlSection) labourControlSection.style.display = 'none';
+    } else if (user.role === 'employee') {
+      loadPackingOrders();
+      loadQuickOutward();
+    }
+    if (labourControlSection) {
+      labourControlSection.style.display = (user.role === 'admin' || user.role === 'employee') ? 'block' : 'none';
+    }
+    const outwardQuick = document.getElementById('outwardQuickCard');
+    if (outwardQuick) {
+      outwardQuick.style.display = (user.role === 'admin' || user.role === 'employee') ? '' : 'none';
     }
   } else {
     // Show Mandatory Login Gate, Hide Protected Content

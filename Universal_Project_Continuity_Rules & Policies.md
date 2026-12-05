@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.18.5` (Cancel/Back closes panel)
+- **Current Version:** `v1.19.0` (Three compact quick cards)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-05 21:35:19 IST] - v1.19.0
+- **Session:** Dashboard par 3 compact Quick Access cards.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Dashboard par teen quick cards — 1) Inward Quick Access (already), 2) Packing Orbit - Quick Access, 3) Outward Quick Access — sab compact.
+  - Inward card compact class; labour/Packing Orders card ko "Packing Orbit — Quick Access" banaya with toggle + "Pack Now (N pending)" blink button.
+  - Naya **Outward — Quick Access** card: toggle + "Share Badge (N pending)" blink button (admin) + compact table (inward no, customer, trips, bales, share count).
+  - JS: `loadQuickOutward()`, packing blink update, toggles/blink-scroll wiring; renderAppUI me admin+employee dono ko packing/outward cards.
+  - CSS: `.quick-card.compact` — chhota padding/font/table cells.
+  - Verify: served HTML me 3 compact cards, JS loaders, `/api/info` 200, DB v1.19.0.
+  - Rule **Section 15.67** me record.
+  - Cache-busted `style.css?v=240` / `app.js?v=240`.
+  - Bumped version to `v1.19.0`.
 ### [2026-12-05 21:04:13 IST] - v1.18.5
 - **Session:** Packing panel Cancel/Back sahi tarah se minimize.
 - **Agent:** OpenCode AI Assistant
@@ -4467,3 +4480,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare **Cancel / Back** buttons aur card back buttons `wireBackButtons()` se centrally `goBack()` par wired hote hain — kisi bhi doosri jagah listener nahi. `switchTab()` har baar buttons recreate karta hai, isliye `installCardBackButtons()` ke andar hi `wireBackButtons()` chalao — naye buttons kabhi unwired na rahein.
 - `goBack()` origin-aware history use karta hai; stale ya khud wali entry skip karke Home par fallback.
 - Wrapper cards (jinme doosra card ho) aur Pricing page par additional injected back button nahi.
+
+### 15.67 MANDATORY — Dashboard par teen compact Quick Access cards (v1.19.0)
+- Dashboard par teen quick cards order me: **Inward — Quick Access**, **Packing Orbit — Quick Access**, **Outward — Quick Access** — sab compact.
+- Har card ka toggle default OFF; tap par hi table dikhti hai.
+- Inward: pending confirmation par **Confirm Inward (N pending)** blink + per-row Confirm.
+- Packing Orbit: pending packing orders par **Pack Now (N pending)** blink; bale selection panel Cancel/Back se minimize.
+- Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).
