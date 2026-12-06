@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.2` (Footer placeholder + left button)
+- **Current Version:** `v1.20.3` (Header + license + left button)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 10:48:46 IST] - v1.20.3
+- **Session:** Top header ke turant neeche license status, uske neeche left me Quick Access button.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne clear kiya: common top header sab jagah rahega; uske **exact neeche** blinking "Hans Packing Firm / Lifetime License" hona chahiye (footer me nahi); uske **exact neeche left** me blue Quick Access button.
+  - Dashboard se alag "Dashboard" page-title heading remove kiya — common top header hi header hai.
+  - License strip ko dashboard wrapper ke sabse upar (top header ke neeche) rakha; quick row uske turant baad, left aligned.
+  - Verify: served HTML order = license-strip (line 2), quick-row (line 9), `/api/info` 200, DB v1.20.3.
+  - Rule **Section 15.68** update.
+  - Cache-busted `style.css?v=251` / `app.js?v=251`.
+  - Bumped version to `v1.20.3`.
 ### [2026-12-06 10:34:39 IST] - v1.20.2
 - **Session:** Dashboard footer placeholders + left Quick Access button.
 - **Agent:** OpenCode AI Assistant
@@ -4592,7 +4603,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).
 
 ### 15.68 MANDATORY — Dashboard header + blue Quick Access button (v1.20.1)
-- Dashboard page sabse upar **Dashboard** heading hoti hai.
-- Upar title ke baad **left aligned blue Quick Access button** hota hai.
-- Blinking firm/license placeholder **Dashboard footer** me hota hai (page ke niche), upar nahi.
+- Common top header hi page ka header hai — Dashboard page me alag heading nahi.
+- Us common header ke **turant neeche** blinking firm/license strip hoti hai.
+- Blinking strip ke **turant neeche left aligned blue Quick Access button** hota hai.
+
 - Uske baad **left aligned solid blue "Quick Access" button** hota hai — aage is button se quick cards ek-ek karke develop honge.
