@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.19.4` (Quick cards compact clean)
+- **Current Version:** `v1.19.5` (Quick tables horizontal scroll)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 09:49:06 IST] - v1.19.5
+- **Session:** Quick access tables common left/right scroll.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Transaction cards ke tables ki tarah teeno Quick Access tables bhi left-right scroll hon — Inward aur Packing quick me aakhiri column tak scroll nahi ho raha.
+  - CSS: `.quick-card .table-responsive` me `overflow-x:auto`, `-webkit-overflow-scrolling:touch`; `.quick-card .data-table` ko `min-width:660px` — ab columns compress nahi hote, table horizontally scroll hoti hai. Common UI teeno cards par ek jaisa.
+  - Verify: served CSS me min-width + touch scroll, `/api/info` 200, DB v1.19.5.
+  - Rule **Section 15.67** update.
+  - Cache-busted `style.css?v=245` / `app.js?v=245`.
+  - Bumped version to `v1.19.5`.
 ### [2026-12-06 09:27:00 IST] - v1.19.4
 - **Session:** Quick cards overlap/scroll fix — wapas compact aur clean.
 - **Agent:** OpenCode AI Assistant
@@ -4528,7 +4538,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.67 MANDATORY — Dashboard par teen compact Quick Access cards (v1.19.0)
 - Dashboard par **sirf teen** quick cards hote hain — 4th "Dashboard" placeholder card hataya gaya hai. Order me: **Inward — Quick Access**, **Packing Orbit — Quick Access**, **Outward — Quick Access** — sab compact.
-- Dashboard quick cards par koi injected Cancel/Back button nahi (overlap nahi). Har card ka toggle default OFF; tap par hi table dikhti hai (toggle ke paas "Show" label). Blink button par scrollIntoView "nearest" — screen bahar nahi. Bale panel/table compact, quick card me 10 bales tak + "+N aur bale". Card header me color-coded badge + live summary pill (pending count / All clear) hoti hai. Sab blink buttons bade, bold aur red hote hain. Dashboard ke teeno cards vertically center me hote hain.
+- Dashboard quick cards par koi injected Cancel/Back button nahi (overlap nahi). Har card ka toggle default OFF; tap par hi table dikhti hai (toggle ke paas "Show" label). Blink button par scrollIntoView "nearest" — screen bahar nahi. Bale panel/table compact, quick card me 10 bales tak + "+N aur bale". Teeno quick tables common UI ke saath left/right scroll hoti hain (overflow-x:auto, min-width:660px) — aakhiri column tak pahunch ho jati hai. Card header me color-coded badge + live summary pill (pending count / All clear) hoti hai. Sab blink buttons bade, bold aur red hote hain. Dashboard ke teeno cards vertically center me hote hain.
 - Inward: pending confirmation par **Confirm Inward (N pending)** blink + per-row Confirm.
 - Packing Orbit: pending packing orders par **Pack Now (N pending)** blink; bale selection panel Cancel/Back se minimize.
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).

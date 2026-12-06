@@ -3775,3 +3775,20 @@ select.form-input-plain {
 .quick-card .group-table-title {
   font-size: 0.75rem;
 }
+
+/* Quick access tables — same left/right scroll as full transaction tables */
+.quick-card .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 210px;
+  -webkit-overflow-scrolling: touch;
+}
+.quick-card .data-table {
+  min-width: 660px;
+  width: 100%;
+}
+.quick-card .data-table th,
+.quick-card .data-table td {
+  white-space: nowrap;
+}
