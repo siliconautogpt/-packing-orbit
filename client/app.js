@@ -5028,6 +5028,7 @@ function renderAppUI(user) {
   const sidebarUserRoleText = document.getElementById('sidebarUserRoleText');
   const labourControlSection = document.getElementById('labourControlSection');
   const firmRunStatus = document.getElementById('firmRunStatus');
+  const headerBelowStrip = document.getElementById('headerBelowStrip');
   const mainHeader = document.getElementById('mainHeader');
   const headerTabs = document.getElementById('headerTabs');
 
@@ -5038,12 +5039,14 @@ function renderAppUI(user) {
   });
   if (protectedDashboard) protectedDashboard.classList.remove('panel-open');
   if (firmRunStatus) firmRunStatus.style.display = 'none';
+  if (headerBelowStrip) headerBelowStrip.style.display = 'none';
   setActiveTab('home');
 
   if (user) {
     // Hide Login Gate, Show Protected Content
     authGateContainer.style.display = 'none';
     protectedDashboard.style.display = 'flex';
+    if (headerBelowStrip) headerBelowStrip.style.display = '';
 
     // Show header + tabs only after login
     if (mainHeader) mainHeader.style.display = '';

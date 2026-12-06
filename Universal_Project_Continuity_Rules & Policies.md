@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.3` (Header + license + left button)
+- **Current Version:** `v1.20.4` (Below top header strip)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 11:00:14 IST] - v1.20.4
+- **Session:** Blinking license + Quick button literally top header ke neeche.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: dono cheezein ab bhi footer me dikhti hain — top header ke exact doosri line me honi chahiyein.
+  - Root cause: ye dono element dashboard wrapper ke andar the, jahan CSS unhe niche le ja sakta tha.
+  - Fix: `#headerBelowStrip` banaya aur **`</header>` ke turant baad, `.app-layout` se pehle** rakha — ab DOM order line 63 `</header>`, 66 license strip, 75 Quick button, 81 app-layout.
+  - JS: `renderAppUI` me login par strip dikhti hai, logout par chhupi.
+  - Verify: served HTML order confirmed, `/api/info` 200, DB v1.20.4.
+  - Rule **Section 15.68** update.
+  - Cache-busted `style.css?v=252` / `app.js?v=252`.
+  - Bumped version to `v1.20.4`.
 ### [2026-12-06 10:48:46 IST] - v1.20.3
 - **Session:** Top header ke turant neeche license status, uske neeche left me Quick Access button.
 - **Agent:** OpenCode AI Assistant
@@ -4603,7 +4615,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).
 
 ### 15.68 MANDATORY — Dashboard header + blue Quick Access button (v1.20.1)
-- Common top header hi page ka header hai — Dashboard page me alag heading nahi.
+- Common top header hi page ka header hai — Dashboard page me alag heading nahi. Blinking firm/license strip aur Quick Access button `#headerBelowStrip` me hote hain jo common header ke turant baad aata hai (footer me nahi).
 - Us common header ke **turant neeche** blinking firm/license strip hoti hai.
 - Blinking strip ke **turant neeche left aligned blue Quick Access button** hota hai.
 

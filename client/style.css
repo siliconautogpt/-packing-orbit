@@ -3724,3 +3724,21 @@ select.form-input-plain {
   width: 100%;
   padding-top: 1rem;
 }
+
+/* Blinking firm/license + Quick button directly below the common top header */
+.header-below-strip {
+  width: 100%;
+  padding: 0.6rem 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  background: rgba(11, 15, 25, 0.96);
+}
+.header-below-strip .dashboard-license-strip {
+  padding: 0.5rem 0.7rem;
+}
+.header-below-strip .dashboard-quick-row {
+  justify-content: flex-start;
+  align-self: flex-start;
+}
