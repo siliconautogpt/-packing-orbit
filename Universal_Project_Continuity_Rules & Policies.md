@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.7` (Quick card visible after login)
+- **Current Version:** `v1.20.8` (Quick button shows cards + green Inward header)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 11:47:59 IST] - v1.20.8
+- **Session:** Quick button se cards show + Inward card green header/On-Off toggle.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Inward card default open nahi hona chahiye — Quick Access tap par cards dikhein.
+  - `#quickAccessCards` default `display:none`; blue Quick Access button ab is container ko toggle karta hai.
+  - Common shell ka header ab `.qa-card-head` — left me title, right me **OFF/ON toggle button** (checkbox remove). `headerColor` config se green/blue/red.
+  - Inward card: green header, heading **"INWARD - Quick Access"** left aligned, right me On/Off toggle; header ke turant neeche red blinking **"1 Confirm pending"** button; uske baad table (as-is).
+  - Verify: served HTML me hidden container, JS me new header/toggle + title, `/api/info` 200, DB v1.20.8.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=256` / `app.js?v=256`.
+  - Bumped version to `v1.20.8`.
 ### [2026-12-06 11:32:37 IST] - v1.20.7
 - **Session:** Inward Quick Access card login par dikhne ka fix.
 - **Agent:** OpenCode AI Assistant

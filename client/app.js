@@ -3148,17 +3148,12 @@ function buildQuickAccessCard(cfg) {
   card.className = 'info-page-card ledger-create-card quick-card qa-shell compact';
   card.id = cfg.id;
   card.innerHTML =
-    '<div class="ledger-card-top">' +
-      '<span class="ledger-card-badge qa-badge qa-' + String(cfg.color || 'blue') + '">' + escapeHtml(cfg.label || 'Quick Access') + '</span>' +
-      '<span class="quick-summary" id="' + summaryId + '">' + escapeHtml(cfg.summary || '—') + '</span>' +
-      '<label class="dash-toggle" title="Table dikhane ke liye tap karein">' +
-        '<input type="checkbox" id="' + toggleId + '">' +
-        '<span class="dash-toggle-track"></span>' +
-      '</label><span class="dash-toggle-label">Show</span>' +
+    '<div class="qa-card-head qa-head-' + String(cfg.headerColor || 'blue') + '">' +
+      '<h3 class="qa-card-title">' + escapeHtml(cfg.title || 'Quick Access') + '</h3>' +
+      '<button type="button" id="' + toggleId + '" class="qa-toggle-btn">OFF</button>' +
     '</div>' +
-    '<h2 class="info-page-title">' + escapeHtml(cfg.title || 'Quick Access') + '</h2>' +
-    '<p class="info-page-sub">' + escapeHtml(cfg.subtitle || '') + '</p>' +
-    (showAction ? '<button type="button" id="' + actionId + '" class="btn-action-reinstate' + (cfg.pending ? ' blink' : '') + '">' + escapeHtml(cfg.actionLabel) + '</button>' : '') +
+    (showAction ? '<button type="button" id="' + actionId + '" class="btn-action-reinstate qa-action' + (cfg.pending ? ' blink' : '') + '">' + escapeHtml(cfg.actionLabel) + '</button>' : '') +
+    (cfg.subtitle ? '<p class="info-page-sub">' + escapeHtml(cfg.subtitle) + '</p>' : '') +
     '<div id="' + wrapId + '" style="display:none; margin-top:0.6rem;">' +
       '<div class="table-responsive"><table class="data-table"><thead><tr>' + cols + '</tr></thead>' +
       '<tbody id="' + bodyId + '"></tbody></table></div>' +
@@ -3169,15 +3164,20 @@ function buildQuickAccessCard(cfg) {
   const toggle = document.getElementById(toggleId);
   const wrap = document.getElementById(wrapId);
   if (toggle && wrap) {
-    toggle.checked = false;
-    toggle.addEventListener('change', () => { wrap.style.display = toggle.checked ? '' : 'none'; });
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const on = toggle.textContent.trim() === 'OFF';
+      toggle.textContent = on ? 'ON' : 'OFF';
+      toggle.classList.toggle('on', on);
+      wrap.style.display = on ? '' : 'none';
+    });
   }
   const action = document.getElementById(actionId);
   if (action) {
     action.addEventListener('click', (e) => {
       e.stopPropagation();
       if (typeof cfg.onAction === 'function') { cfg.onAction(); return; }
-      if (toggle) toggle.checked = true;
+      if (toggle && toggle.textContent.trim() === 'OFF') toggle.click();
       if (wrap) {
         wrap.style.display = '';
         if (typeof wrap.scrollIntoView === 'function') {
@@ -3250,11 +3250,11 @@ async function loadQuickInward() {
     buildQuickAccessCard({
       id: 'quickInwardCard',
       label: 'Inward',
-      color: 'green',
-      title: 'Inward — Quick Access',
-      subtitle: 'Sirf confirmation pending records. Toggle se table, row ka Confirm dabayein.',
-      summary: rows.length ? (rows.length + ' confirm pending') : 'All clear',
-      actionLabel: rows.length ? ('Confirm Inward (' + rows.length + ' pending)') : 'Waiting...',
+      headerColor: 'green',
+      title: 'INWARD - Quick Access',
+      subtitle: '',
+      summary: '',
+      actionLabel: rows.length ? (rows.length + ' Confirm pending') : 'Waiting...',
       pending: rows.length > 0,
       columns: ['Inward No.', 'Customer', 'Quality', 'Total Bales', 'Status', 'Godown'],
       rows: rows.map((r) => [r.inward_no, r.customer_name || r.mobile_number, r.quality,
@@ -3312,8 +3312,8 @@ function initAppUI() {
 
   const quickBtn = document.getElementById('dashboardQuickAccessBtn');
   if (quickBtn) quickBtn.addEventListener('click', () => {
-    const hint = document.getElementById('quickAccessHint');
-    if (hint) hint.style.display = hint.style.display === 'none' ? 'inline' : 'none';
+    const cards = document.getElementById('quickAccessCards');
+    if (cards) cards.style.display = cards.style.display === 'none' ? '' : 'none';
   });
 
 }

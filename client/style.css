@@ -3764,3 +3764,42 @@ select.form-input-plain {
 .qa-badge.qa-blue { background: #1d4ed8; color: #fff; }
 .qa-badge.qa-green { background: #065f46; color: #fff; }
 .qa-badge.qa-red { background: #991b1b; color: #fff; }
+
+/* ===== QUICK CARD GREEN HEADER + ON/OFF TOGGLE ===== */
+.qa-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+.qa-head-green { background: #065f46; color: #ffffff; }
+.qa-head-blue { background: #1d4ed8; color: #ffffff; }
+.qa-head-red { background: #991b1b; color: #ffffff; }
+.qa-card-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: left;
+}
+.qa-toggle-btn {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.qa-toggle-btn.on {
+  background: #ffffff;
+  color: #065f46;
+  border-color: #ffffff;
+}
+.qa-action {
+  display: inline-block;
+  margin: 0 0 0.45rem;
+}
