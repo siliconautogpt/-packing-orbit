@@ -3742,3 +3742,25 @@ select.form-input-plain {
   justify-content: flex-start;
   align-self: flex-start;
 }
+
+/* ===== COMMON QUICK ACCESS SHELL ===== */
+.quick-access-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.qa-shell {
+  margin: 0;
+}
+.qa-shell .info-page-title {
+  font-size: 1rem;
+  margin: 0.25rem 0;
+}
+.qa-shell .info-page-sub {
+  font-size: 0.76rem;
+  margin: 0.2rem 0 0.45rem;
+}
+.qa-badge.qa-blue { background: #1d4ed8; color: #fff; }
+.qa-badge.qa-green { background: #065f46; color: #fff; }
+.qa-badge.qa-red { background: #991b1b; color: #fff; }

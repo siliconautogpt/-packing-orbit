@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.4` (Below top header strip)
+- **Current Version:** `v1.20.5` (Common Quick Access shell)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 11:09:51 IST] - v1.20.5
+- **Session:** Quick Access ke liye common reusable shell.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne pehle common shell banane ka faisla diya (cards ek-ek karke baad me).
+  - `#headerBelowStrip` ke andar button ke neeche `#quickAccessCards` container add.
+  - `buildQuickAccessCard(cfg)` generic builder: badge+summary+toggle+Show+title+subtitle+optional blink action button+common `.table-responsive/.data-table` table+rows+empty state+row click. `setQuickCardSummary(id,text)` helper.
+  - `renderQuickAccessShell()` ek shell card banata hai (Quick Access — Common Shell / Ready) — future Inward/Packing/Outward cards isi builder se banenge.
+  - CSS: `.quick-access-cards`, `.qa-shell`, badge colors; quick-card back-button se exclude.
+  - Verify: served HTML me container, JS me builder, `/api/info` 200, DB v1.20.5.
+  - Rule **Section 15.68** update.
+  - Cache-busted `style.css?v=253` / `app.js?v=253`.
+  - Bumped version to `v1.20.5`.
 ### [2026-12-06 11:00:14 IST] - v1.20.4
 - **Session:** Blinking license + Quick button literally top header ke neeche.
 - **Agent:** OpenCode AI Assistant
@@ -4620,3 +4633,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Blinking strip ke **turant neeche left aligned blue Quick Access button** hota hai.
 
 - Uske baad **left aligned solid blue "Quick Access" button** hota hai — aage is button se quick cards ek-ek karke develop honge.
+
+### 15.69 MANDATORY — Common Quick Access shell (v1.20.5)
+- Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
+- Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
+- `setQuickCardSummary(cardId, text)` se summary live update hoti hai.
+- Future cards (Inward / Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.

@@ -3126,6 +3126,115 @@ async function loadFirmOptions() {
   }
 }
 
+// ===== COMMON QUICK ACCESS CARD SHELL =====
+// Future cards (Inward / Packing Orders / Outward) isi builder se banein — ek hi UI.
+function buildQuickAccessCard(cfg) {
+  const container = document.getElementById('quickAccessCards');
+  if (!container) return null;
+  const prev = document.getElementById(cfg.id);
+  if (prev) prev.remove();
+
+  const toggleId = cfg.id + 'Toggle';
+  const wrapId = cfg.id + 'Wrap';
+  const bodyId = cfg.id + 'Body';
+  const actionId = cfg.id + 'Action';
+  const summaryId = cfg.id + 'Summary';
+  const cols = (cfg.columns || []).map((c) => '<th>' + escapeHtml(String(c)) + '</th>').join('');
+  const showAction = !!cfg.actionLabel;
+
+  const card = document.createElement('div');
+  card.className = 'info-page-card ledger-create-card quick-card qa-shell compact';
+  card.id = cfg.id;
+  card.innerHTML =
+    '<div class="ledger-card-top">' +
+      '<span class="ledger-card-badge qa-badge qa-' + String(cfg.color || 'blue') + '">' + escapeHtml(cfg.label || 'Quick Access') + '</span>' +
+      '<span class="quick-summary" id="' + summaryId + '">' + escapeHtml(cfg.summary || '—') + '</span>' +
+      '<label class="dash-toggle" title="Table dikhane ke liye tap karein">' +
+        '<input type="checkbox" id="' + toggleId + '">' +
+        '<span class="dash-toggle-track"></span>' +
+      '</label><span class="dash-toggle-label">Show</span>' +
+    '</div>' +
+    '<h2 class="info-page-title">' + escapeHtml(cfg.title || 'Quick Access') + '</h2>' +
+    '<p class="info-page-sub">' + escapeHtml(cfg.subtitle || '') + '</p>' +
+    (showAction ? '<button type="button" id="' + actionId + '" class="btn-action-reinstate' + (cfg.pending ? ' blink' : '') + '">' + escapeHtml(cfg.actionLabel) + '</button>' : '') +
+    '<div id="' + wrapId + '" style="display:none; margin-top:0.6rem;">' +
+      '<div class="table-responsive"><table class="data-table"><thead><tr>' + cols + '</tr></thead>' +
+      '<tbody id="' + bodyId + '"></tbody></table></div>' +
+    '</div>';
+
+  container.appendChild(card);
+
+  const toggle = document.getElementById(toggleId);
+  const wrap = document.getElementById(wrapId);
+  if (toggle && wrap) {
+    toggle.checked = false;
+    toggle.addEventListener('change', () => { wrap.style.display = toggle.checked ? '' : 'none'; });
+  }
+  const action = document.getElementById(actionId);
+  if (action) {
+    action.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof cfg.onAction === 'function') { cfg.onAction(); return; }
+      if (toggle) toggle.checked = true;
+      if (wrap) {
+        wrap.style.display = '';
+        if (typeof wrap.scrollIntoView === 'function') {
+          try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          catch (err) { wrap.scrollIntoView(); }
+        }
+      }
+    });
+  }
+  const tbody = document.getElementById(bodyId);
+  const rows = Array.isArray(cfg.rows) ? cfg.rows : [];
+  if (tbody) {
+    tbody.innerHTML = '';
+    if (!rows.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = Math.max(1, (cfg.columns || []).length);
+      td.style.textAlign = 'center';
+      td.style.color = '#9ca3af';
+      td.textContent = cfg.emptyText || 'Koi record nahi.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      rows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        (row || []).forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = String(v == null || v === '' ? '—' : v);
+          tr.appendChild(td);
+        });
+        if (typeof cfg.onRowClick === 'function') {
+          tr.style.cursor = 'pointer';
+          tr.addEventListener('click', () => cfg.onRowClick(row, idx));
+        }
+        tbody.appendChild(tr);
+      });
+    }
+  }
+  return card;
+}
+
+function setQuickCardSummary(cardId, text) {
+  const el = document.getElementById(cardId + 'Summary');
+  if (el) el.textContent = String(text);
+}
+
+function renderQuickAccessShell() {
+  buildQuickAccessCard({
+    id: 'quickAccessShell',
+    label: 'Quick Access',
+    color: 'blue',
+    title: 'Quick Access — Common Shell',
+    subtitle: 'Common template taiyar hai. Ab cards ek-ek karke isi shell me banayein.',
+    summary: 'Ready',
+    columns: ['Card', 'Status'],
+    rows: [['Common shell', 'Ready']]
+  });
+}
+
 function initAppUI() {
   const safe = (fn) => { try { fn(); } catch (err) { console.error('Init error:', fn && fn.name, err); } };
 
@@ -3158,6 +3267,7 @@ function initAppUI() {
   safe(initOutwardEdit);
   safe(initInwardEdit);
   safe(initDeleteGroup);
+  safe(renderQuickAccessShell);
   safe(installCardBackButtons);
   safe(wireBackButtons);
 

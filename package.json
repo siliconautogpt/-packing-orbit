@@ -1,6 +1,6 @@
 {
   "name": "packing-orbit",
-  "version": "1.20.4",
+  "version": "1.20.5",
   "private": true,
   "description": "Packing Orbit - A Packing Automation System for Malegaon Powerloom Industry",
   "main": "server/index.js",
