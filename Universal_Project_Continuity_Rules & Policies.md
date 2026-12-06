@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.23.4` (Browser alert message)
+- **Current Version:** `v1.23.5` (Professional blink buttons)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 21:02:27 IST] - v1.23.5
+- **Session:** Quick Access blinking buttons professional size.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: blinking buttons bahut bade/awkward lag rahe hain, professional nahi.
+  - CSS override: padding 0.22rem 0.5rem, font 0.68rem/700, radius 6px, halka shadow; blink ab sirf soft opacity pulse (`qaSoftBlink`, 1.6s) — moti ring/glow hata diya.
+  - Rang header ke according hi rahe.
+  - Verify: served CSS me naya animation, `/api/info` 200, DB v1.23.5.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=277` / `app.js?v=277`.
+  - Bumped version to `v1.23.5`.
 ### [2026-12-06 20:52:20 IST] - v1.23.4
 - **Session:** Browser alert wala "Statement download Completed" — custom modal remove.
 - **Agent:** OpenCode AI Assistant
@@ -4890,5 +4901,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
 - Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table).
-- User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
+- User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. Quick Access ke blinking buttons chhote aur professional hote hain (soft opacity pulse). PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.

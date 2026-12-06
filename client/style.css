@@ -3917,3 +3917,21 @@ select.form-input-plain {
   justify-content: flex-end;
   margin: 0.3rem 0 0.7rem;
 }
+
+/* Compact professional blinking buttons in Quick Access cards */
+@keyframes qaSoftBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.quick-access-cards .qa-shell .btn-action-reinstate.blink {
+  padding: 0.22rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border-radius: 6px;
+  line-height: 1.3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  animation: qaSoftBlink 1.6s ease-in-out infinite;
+}
+.quick-access-cards .qa-shell .qa-action {
+  margin: 0 0 0.35rem;
+}
