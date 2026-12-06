@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.24.1` (Left compact blink chips)
+- **Current Version:** `v1.24.2` (Logout-size blink chips)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 23:51:09 IST] - v1.24.2
+- **Session:** Blink button = exact Logout button size.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: top-right wale Logout button jaisa size chahiye, samajh nahi aa raha.
+  - `.qa-blink-chip` ko exact logout metrics diye: padding 0.35rem 0.75rem, radius 6px, font 0.75rem/600, border 1px — dot hata diya, sirf count text.
+  - Blink ab poore chip ki soft opacity pulse (qaLogoutBlink, 1.2s).
+  - Verify: served CSS me animation, `/api/info` 200, DB v1.24.2.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=281` / `app.js?v=281`.
+  - Bumped version to `v1.24.2`.
 ### [2026-12-06 23:44:27 IST] - v1.24.1
 - **Session:** Blink chip lambai chhoti + left aligned.
 - **Agent:** OpenCode AI Assistant
@@ -4921,7 +4932,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
 - `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai. Teeno cards pehle hi `initQuickAccessCards()` se **fixed order** me bante hain aur har card ka fixed slot (235px) hota hai — isliye position/order kabhi shift nahi hote. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
-- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke pending + row action buttons ab chhote `qa-blink-chip` pills hain — chhota count-only pill (jaise `2`), poora label title me; header color background; blink sirf dot karta hai. Chip **left aligned** hoti hai — lambi line nahi. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
+- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke pending + row action buttons ab chhote `qa-blink-chip` pills hain — top-right **Logout button ke exact size** (padding 0.35rem 0.75rem, radius 6px, font 0.75rem/600) — sirf count text, poora label title me, header color background, soft opacity blink. Chip **left aligned**. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
 
 ### 15.70 MANDATORY — Reports menu (v1.22.0)
 - Left sidebar me **Transactions** aur **Admin Control Panel** ke beech **Reports** parent menu hota hai.

@@ -3188,7 +3188,7 @@ function buildQuickAccessCard(cfg) {
   }
   const action = document.getElementById(actionId);
   if (action) {
-    action.innerHTML = '<span class="qa-blink-dot"></span><span>' + escapeHtml(cfg.actionLabel || '') + '</span>';
+    action.textContent = cfg.actionLabel || '';
     action.title = cfg.actionTitle || cfg.actionLabel || '';
     action.style.display = cfg.actionLabel ? '' : 'none';
     action.classList.toggle('blink', !!cfg.pending);
@@ -3256,7 +3256,7 @@ function buildQuickAccessCard(cfg) {
           const rowBtn = document.createElement('button');
           rowBtn.type = 'button';
           rowBtn.className = 'qa-blink-chip' + (cfg.rowAction.blink ? ' blink' : '');
-          rowBtn.innerHTML = '<span class="qa-blink-dot"></span><span>' + escapeHtml(cfg.rowAction.label || 'Action') + '</span>';
+          rowBtn.textContent = cfg.rowAction.label || 'Action';
           rowBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const c = card._qaConfig || cfg;
