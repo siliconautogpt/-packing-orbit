@@ -3509,11 +3509,8 @@ async function downloadReportPdf(blob, fileName) {
   }
 }
 
-function showStatementDone(text) {
-  const modal = document.getElementById('statementDoneModal');
-  const msg = document.getElementById('statementDoneText');
-  if (msg) msg.textContent = text || 'Statement download Completed';
-  if (modal) modal.classList.add('open');
+function showStatementDone() {
+  alert('Statement download Completed');
 }
 
 async function openCompleteStatement() {
@@ -3675,12 +3672,6 @@ function initAppUI() {
   safe(loadQuickOutward);
   safe(installCardBackButtons);
   safe(wireBackButtons);
-
-  const doneOk = document.getElementById('statementDoneOkBtn');
-  if (doneOk) doneOk.addEventListener('click', () => {
-    const modal = document.getElementById('statementDoneModal');
-    if (modal) modal.classList.remove('open');
-  });
 
   const reportClose = document.getElementById('reportPdfCloseBtn');
   if (reportClose) reportClose.addEventListener('click', () => {
