@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=247">
+  <link rel="stylesheet" href="style.css?v=248">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -733,92 +733,6 @@
           <span class="firm-run-type" id="firmRunType" style="display: none;"></span>
         </h2>
 
-        <div class="info-page-card ledger-create-card quick-card compact" id="dashboardInwardCard" style="display:none;">
-          <div class="ledger-card-top">
-            <span class="ledger-card-badge badge-inward">Inward</span>
-            <span class="quick-summary" id="inwardQuickSummary">—</span>
-            <label class="dash-toggle" title="Table dikhane ke liye tap karein">
-              <input type="checkbox" id="dashboardInwardToggle">
-              <span class="dash-toggle-track"></span>
-            </label><span class="dash-toggle-label">Show</span>
-          </div>
-          <h2 class="info-page-title">Inward — Quick Access</h2>
-          <p class="info-page-sub">Toggle tap karein table dekhne ke liye. Confirm pending ho to button blink karega.</p>
-          <button type="button" id="dashboardConfirmBlinkBtn" class="btn-action-reinstate" style="display:none;">Confirm Inward</button>
-          <div id="dashboardInwardTableWrap" style="display:none; margin-top:0.8rem;">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead><tr><th>Inward No.</th><th>Customer</th><th>Quality</th><th>Total Bales</th><th>Status</th><th>Godown</th><th>Action</th></tr></thead>
-                <tbody id="dashboardInwardBody">
-                  <tr><td colspan="7" style="text-align:center; color:#9ca3af;">Loading...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        
-
-        <div class="info-page-card ledger-create-card quick-card compact" id="labourControlSection" style="display: none;">
-          <div class="ledger-card-top">
-            <span class="ledger-card-badge badge-packing">Packing Orders</span>
-            <span class="quick-summary" id="packingQuickSummary">—</span>
-            <label class="dash-toggle" title="Table dikhane ke liye tap karein">
-              <input type="checkbox" id="quickPackingToggle">
-              <span class="dash-toggle-track"></span>
-            </label><span class="dash-toggle-label">Show</span>
-          </div>
-          <h2 class="info-page-title">Packing Orders — Quick Access</h2>
-          <p class="info-page-sub">Toggle se table. Packing pending ho to button blink karega.</p>
-          <button type="button" id="quickPackBlinkBtn" class="btn-action-reinstate" style="display:none;">Pack Now</button>
-          <div id="quickPackingTableWrap" style="display:none; margin-top:0.6rem;">
-          <div class="packing-bale-panel" style="display:none;">
-            <h4 class="group-table-title">Selected Record: <span class="packing-selected-info"></span></h4>
-            <button type="button" class="btn-secondary packing-panel-close" data-no-central-back="1" style="margin-bottom:0.6rem;">Cancel / Back</button>
-            <div class="packing-bale-grid"></div>
-            <p class="packing-bale-progress"></p>
-          </div>
-          <div class="group-table-block">
-            <h4 class="group-table-title">Bales to Pack</h4>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr><th>Inward No.</th><th>Customer</th><th>Quality</th><th>Bales to Pack</th><th>Total</th></tr>
-                </thead>
-                <tbody id="labourPackingOrdersBody">
-                  <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Koi Packing Order nahi.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          </div>
-        </div>
-
-
-        <div class="info-page-card ledger-create-card quick-card compact" id="outwardQuickCard" style="display:none;">
-          <div class="ledger-card-top">
-            <span class="ledger-card-badge badge-outward">Outward</span>
-            <span class="quick-summary" id="outwardQuickSummary">—</span>
-            <label class="dash-toggle" title="Table dikhane ke liye tap karein">
-              <input type="checkbox" id="quickOutwardToggle">
-              <span class="dash-toggle-track"></span>
-            </label><span class="dash-toggle-label">Show</span>
-          </div>
-          <h2 class="info-page-title">Outward — Quick Access</h2>
-          <p class="info-page-sub">Badge share pending ho to button blink karega.</p>
-          <button type="button" id="quickOutwardBlinkBtn" class="btn-action-reinstate" style="display:none;">Share Badge</button>
-          <div id="quickOutwardTableWrap" style="display:none; margin-top:0.6rem;">
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead><tr><th>Inward No.</th><th>Customer</th><th>Trips</th><th>Bales</th><th>Share Count</th></tr></thead>
-                <tbody id="quickOutwardBody">
-                  <tr><td colspan="5" style="text-align:center; color:#9ca3af;">Koi outward record nahi.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
         <section class="admin-control-panel-page" id="adminControlPanelPage" style="display: none;">
           <div class="info-page-card ledger-create-card" id="defaultMastersCard" style="display: none;">
             <div class="ledger-card-top">
@@ -1441,6 +1355,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=247"></script>
+  <script src="app.js?v=248"></script>
 </body>
 </html>

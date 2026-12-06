@@ -107,9 +107,6 @@ function switchTab(tab) {
     tab = 'home';
   }
 
-  // Kisi bhi page par jate hi selected bale panel minimize — wapas aane par purana record open na rahe
-  if (tab !== currentViewKey) clearPackingSelection();
-
   // Track where this page was opened from (origin-aware Back)
   if (!navigatingBack && tab !== currentViewKey) {
     viewHistory.push(currentViewKey);
@@ -1666,14 +1663,6 @@ async function loadPackingOrders() {
       });
     });
     renderPackingBalePanel();
-    const pkSum = document.getElementById('packingQuickSummary');
-    if (pkSum) pkSum.textContent = rows.length ? (rows.length + ' to pack') : 'All packed';
-    const packBtn = document.getElementById('quickPackBlinkBtn');
-    if (packBtn) {
-      packBtn.style.display = rows.length ? 'inline-block' : 'none';
-      packBtn.textContent = 'Pack Now (' + rows.length + ' pending)';
-      packBtn.classList.toggle('blink', rows.length > 0);
-    }
   } catch (err) {
     console.error('Packing orders load error:', err);
   }
@@ -1703,8 +1692,7 @@ function renderPackingBalePanel() {
     const grid = panel.querySelector('.packing-bale-grid');
     if (grid) {
       grid.innerHTML = '';
-      const maxBales = panel.closest('.quick-card') ? 10 : 30;
-      (rec.bales || []).slice(0, maxBales).forEach((b) => {
+      (rec.bales || []).forEach((b) => {
         const box = document.createElement('button');
         box.type = 'button';
         box.className = 'packing-bale-box' + (b.packed ? ' packed' : '');
@@ -1718,12 +1706,6 @@ function renderPackingBalePanel() {
         }
         grid.appendChild(box);
       });
-      if ((rec.bales || []).length > maxBales) {
-        const more = document.createElement('span');
-        more.className = 'form-hint';
-        more.textContent = '+ ' + ((rec.bales || []).length - maxBales) + ' aur bale';
-        grid.appendChild(more);
-      }
     }
     const progress = panel.querySelector('.packing-bale-progress');
     if (progress) {
@@ -1749,142 +1731,8 @@ async function packBale(baleId) {
   }
 }
 
-async function loadQuickOutward() {
-  const card = document.getElementById('outwardQuickCard');
-  if (!card) return;
-  if (!(currentUser && ['admin', 'employee'].includes(currentUser.role))) {
-    card.style.display = 'none';
-    return;
-  }
-  card.style.display = '';
-  try {
-    const res = await fetch('/api/outward/packed-orders', {
-      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
-    });
-    const data = await res.json();
-    const rows = (data.success && Array.isArray(data.data)) ? data.data : [];
-    const tbody = document.getElementById('quickOutwardBody');
-    if (tbody) {
-      tbody.innerHTML = '';
-      if (!rows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 5;
-        td.style.textAlign = 'center';
-        td.style.color = '#9ca3af';
-        td.textContent = 'Koi outward record nahi.';
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-      } else {
-        rows.forEach((r) => {
-          const tr = document.createElement('tr');
-          const vals = [r.inward_no, r.customer_name || '-', (r.trips || []).length,
-            (r.bales || []).map((b) => b.number).join(', '), String(r.share_count || 0)];
-          vals.forEach((v) => {
-            const td = document.createElement('td');
-            td.textContent = String(v == null || v === '' ? '—' : v);
-            tr.appendChild(td);
-          });
-          tbody.appendChild(tr);
-        });
-      }
-    }
-    const outSum = document.getElementById('outwardQuickSummary');
-    if (outSum) outSum.textContent = rows.length ? (rows.length + ' batches') : 'No outward';
-    const pendingShare = currentUser && currentUser.role === 'admin'
-      ? rows.filter((r) => !r.share_count && (r.trips || []).length).length : 0;
-    const btn = document.getElementById('quickOutwardBlinkBtn');
-    if (btn) {
-      btn.style.display = pendingShare ? 'inline-block' : 'none';
-      btn.textContent = 'Share Badge (' + pendingShare + ' pending)';
-      btn.classList.toggle('blink', pendingShare > 0);
-    }
-  } catch (err) {
-    console.error('Quick outward load error:', err);
-  }
-}
-
-async function loadDashboardInward(resetToggle) {
-  const card = document.getElementById('dashboardInwardCard');
-  if (!card) return;
-  if (!(currentUser && currentUser.role === 'admin')) {
-    card.style.display = 'none';
-    return;
-  }
-  card.style.display = '';
-  const toggle = document.getElementById('dashboardInwardToggle');
-  const wrap = document.getElementById('dashboardInwardTableWrap');
-  if (resetToggle) {
-    if (toggle) toggle.checked = false;
-    if (wrap) wrap.style.display = 'none';
-  }
-  try {
-    const res = await fetch('/api/inward/list', {
-      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
-    });
-    const data = await res.json();
-    const all = (data.success && Array.isArray(data.data)) ? data.data : [];
-    // Sirf confirmation ke liye pending records — poori inward list nahi
-    const pendingRows = all.filter((r) => !r.godown_confirmed);
-    const tbody = document.getElementById('dashboardInwardBody');
-    if (tbody) {
-      tbody.innerHTML = '';
-      if (!pendingRows.length) {
-        // Confirmation ke baad table sirf clear — DB se kuch delete nahi
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 7;
-        td.style.textAlign = 'center';
-        td.style.color = '#9ca3af';
-        td.textContent = 'Sab confirmed — nayi inward ka intezaar hai.';
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-      } else {
-        pendingRows.slice(0, 12).forEach((r) => {
-          const tr = document.createElement('tr');
-          const vals = [r.inward_no, r.customer_name || r.mobile_number, r.quality,
-            r.total_bales, r.status || 'In Stock', 'Pending'];
-          vals.forEach((v) => {
-            const td = document.createElement('td');
-            td.textContent = String(v == null || v === '' ? '—' : v);
-            tr.appendChild(td);
-          });
-          const actionTd = document.createElement('td');
-          const confirmBtn = document.createElement('button');
-          confirmBtn.type = 'button';
-          confirmBtn.className = 'btn-action-reinstate';
-          confirmBtn.textContent = 'Confirm';
-          confirmBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            confirmGodown(r.id);
-          });
-          actionTd.appendChild(confirmBtn);
-          tr.appendChild(actionTd);
-          tbody.appendChild(tr);
-        });
-      }
-    }
-    const inSum = document.getElementById('inwardQuickSummary');
-    if (inSum) inSum.textContent = pendingRows.length ? (pendingRows.length + ' confirm pending') : 'All clear';
-    const btn = document.getElementById('dashboardConfirmBlinkBtn');
-    if (btn) {
-      btn.style.display = 'inline-block';
-      if (pendingRows.length) {
-        btn.textContent = 'Confirm Inward (' + pendingRows.length + ' pending)';
-        btn.classList.add('blink');
-      } else {
-        btn.textContent = 'Waiting...';
-        btn.classList.remove('blink');
-      }
-    }
-  } catch (err) {
-    console.error('Dashboard inward load error:', err);
-  }
-}
-
 async function loadInwardList() {
   const tbody = document.getElementById('inwardListBody');
-  loadDashboardInward();
   if (!tbody) return;
 
   try {
@@ -3313,66 +3161,6 @@ function initAppUI() {
   safe(installCardBackButtons);
   safe(wireBackButtons);
 
-  const dashToggle = document.getElementById('dashboardInwardToggle');
-  if (dashToggle) dashToggle.addEventListener('change', () => {
-    const wrap = document.getElementById('dashboardInwardTableWrap');
-    if (wrap) wrap.style.display = dashToggle.checked ? '' : 'none';
-  });
-  const wireToggle = (toggleId, wrapId) => {
-    const tg = document.getElementById(toggleId);
-    const wrap = document.getElementById(wrapId);
-    if (!tg || !wrap) return;
-    tg.checked = false;
-    wrap.style.display = 'none';
-    tg.addEventListener('change', () => { wrap.style.display = tg.checked ? '' : 'none'; });
-  };
-  wireToggle('quickPackingToggle', 'quickPackingTableWrap');
-  wireToggle('quickOutwardToggle', 'quickOutwardTableWrap');
-
-  const wireBlinkScroll = (btnId, toggleId, wrapId) => {
-    const btn = document.getElementById(btnId);
-    if (!btn || btn.getAttribute('data-quick-wired') === '1') return;
-    btn.setAttribute('data-quick-wired', '1');
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const tg = document.getElementById(toggleId);
-      const wrap = document.getElementById(wrapId);
-      if (tg) tg.checked = true;
-      if (wrap) {
-        wrap.style.display = '';
-        if (typeof wrap.scrollIntoView === 'function') {
-          try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-          catch (err) { wrap.scrollIntoView(); }
-        }
-      }
-    });
-  };
-  wireBlinkScroll('quickPackBlinkBtn', 'quickPackingToggle', 'quickPackingTableWrap');
-  wireBlinkScroll('quickOutwardBlinkBtn', 'quickOutwardToggle', 'quickOutwardTableWrap');
-
-  const dashConfirmBtn = document.getElementById('dashboardConfirmBlinkBtn');
-  if (dashConfirmBtn) dashConfirmBtn.addEventListener('click', () => {
-    // Poora Inward card nahi — sirf saved records ki table dikhao
-    const t = document.getElementById('dashboardInwardToggle');
-    const wrap = document.getElementById('dashboardInwardTableWrap');
-    if (t) t.checked = true;
-    if (wrap) {
-      wrap.style.display = '';
-      if (typeof wrap.scrollIntoView === 'function') {
-        try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-        catch (err) { wrap.scrollIntoView(); }
-      }
-    }
-  });
-  document.querySelectorAll('.packing-panel-close').forEach((btn) => {
-    if (btn.getAttribute('data-close-wired') === '1') return;
-    btn.setAttribute('data-close-wired', '1');
-    btn.addEventListener('click', (e) => { e.stopPropagation(); clearPackingSelection(); });
-  });
-  setInterval(() => {
-    const dash = document.getElementById('protectedDashboard');
-    if (dash && dash.style.display !== 'none') loadDashboardInward();
-  }, 10000);
 }
 
 let serverBooting = false;
@@ -5308,19 +5096,6 @@ function renderAppUI(user) {
     if (user.role === 'admin') {
       loadAdminLoginLogs();
       loadAdminFirmList();
-      loadDashboardInward(true);
-      loadQuickOutward();
-      loadPackingOrders();
-    } else if (user.role === 'employee') {
-      loadPackingOrders();
-      loadQuickOutward();
-    }
-    if (labourControlSection) {
-      labourControlSection.style.display = (user.role === 'admin' || user.role === 'employee') ? 'block' : 'none';
-    }
-    const outwardQuick = document.getElementById('outwardQuickCard');
-    if (outwardQuick) {
-      outwardQuick.style.display = (user.role === 'admin' || user.role === 'employee') ? '' : 'none';
     }
   } else {
     // Show Mandatory Login Gate, Hide Protected Content
