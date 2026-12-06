@@ -3161,6 +3161,12 @@ function initAppUI() {
   safe(installCardBackButtons);
   safe(wireBackButtons);
 
+  const quickBtn = document.getElementById('dashboardQuickAccessBtn');
+  if (quickBtn) quickBtn.addEventListener('click', () => {
+    const hint = document.getElementById('quickAccessHint');
+    if (hint) hint.style.display = hint.style.display === 'none' ? 'inline' : 'none';
+  });
+
 }
 
 let serverBooting = false;

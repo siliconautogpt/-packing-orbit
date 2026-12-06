@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.0` (Dashboard clean — quick removed)
+- **Current Version:** `v1.20.1` (Dashboard header + Quick button)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 10:23:57 IST] - v1.20.1
+- **Session:** Dashboard header + license strip + blue Quick Access button.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: blinking "Hans Packing Firm Lifetime License" status Dashboard header ke neeche aaye; uske baad left me solid blue "Quick Access" button.
+  - Dashboard me `<h2 class="dashboard-page-title">Dashboard</h2>` add; uske neeche `.dashboard-license-strip` card me firm-run-status (blink dot + firm name + license type).
+  - Left aligned solid blue `.quick-access-blue-btn` "Quick Access" + hint line (tap par toggle).
+  - Verify: served HTML/JS/CSS me header, strip, button; `/api/info` 200, DB v1.20.1.
+  - Rule **Section 15.68** me record.
+  - Cache-busted `style.css?v=249` / `app.js?v=249`.
+  - Bumped version to `v1.20.1`.
 ### [2026-12-06 10:12:36 IST] - v1.20.0
 - **Session:** Quick Access poora development remove — Dashboard clean.
 - **Agent:** OpenCode AI Assistant
@@ -4568,3 +4579,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Inward: pending confirmation par **Confirm Inward (N pending)** blink + per-row Confirm.
 - Packing Orbit: pending packing orders par **Pack Now (N pending)** blink; bale selection panel Cancel/Back se minimize.
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).
+
+### 15.68 MANDATORY — Dashboard header + blue Quick Access button (v1.20.1)
+- Dashboard page sabse upar **Dashboard** heading hoti hai.
+- Uske turant neeche **license strip** card me firm name + license type (blinking green dot) dikhta hai.
+- Uske baad **left aligned solid blue "Quick Access" button** hota hai — aage is button se quick cards ek-ek karke develop honge.

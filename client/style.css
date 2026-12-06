@@ -3665,3 +3665,52 @@ select.form-input-plain {
   min-height: calc(100vh - 150px);
 }
 
+
+/* ===== DASHBOARD HEADER + BLUE QUICK ACCESS BUTTON ===== */
+.dashboard-page-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main, #e5e7eb);
+}
+.dashboard-license-strip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.1));
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+}
+.dashboard-license-strip .firm-run-status {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+}
+.dashboard-quick-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: flex-start;
+}
+.quick-access-blue-btn {
+  background: #1d4ed8;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.quick-access-blue-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(29, 78, 216, 0.45);
+}
+.quick-access-blue-btn:active { transform: translateY(0); }
+.quick-access-hint {
+  font-size: 0.78rem;
+  color: #93c5fd;
+}
