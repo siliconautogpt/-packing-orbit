@@ -3803,3 +3803,10 @@ select.form-input-plain {
   display: inline-block;
   margin: 0 0 0.45rem;
 }
+
+/* Green header = full card top border (left → right), not an inner band */
+.quick-card.qa-shell .qa-card-head {
+  margin: -0.7rem -0.9rem 0.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 13px 13px 0 0;
+}

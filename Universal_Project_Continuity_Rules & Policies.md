@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.8` (Quick button shows cards + green Inward header)
+- **Current Version:** `v1.20.9` (Header flush to card borders)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 11:57:31 IST] - v1.20.9
+- **Session:** Inward card header ko card ke top border tak full-width karna.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: green header + ON/OFF toggle bahut achha hai par andar ki "band" ki tarah hai — card ke top, left aur right border tak hona chahiye. Baqi kuch touch nahi karna.
+  - Sirf CSS: `.quick-card.qa-shell .qa-card-head` ko negative margin (-0.7rem -0.9rem) de kar card ke edges tak full-width kiya; border-radius `13px 13px 0 0` se card ke top corners ke saath flush.
+  - Verify: served CSS me naya rule, `/api/info` 200, DB v1.20.9.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=257` / `app.js?v=257`.
+  - Bumped version to `v1.20.9`.
 ### [2026-12-06 11:47:59 IST] - v1.20.8
 - **Session:** Quick button se cards show + Inward card green header/On-Off toggle.
 - **Agent:** OpenCode AI Assistant
