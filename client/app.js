@@ -3212,7 +3212,7 @@ function buildQuickAccessCard(cfg) {
           const actionTd = document.createElement('td');
           const rowBtn = document.createElement('button');
           rowBtn.type = 'button';
-          rowBtn.className = 'btn-action-reinstate';
+          rowBtn.className = 'btn-action-reinstate' + (cfg.rowAction.blink ? ' blink' : '');
           rowBtn.textContent = cfg.rowAction.label || 'Action';
           rowBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -3262,6 +3262,7 @@ async function loadQuickInward() {
       rowAction: {
         header: 'Action',
         label: 'Confirm',
+        blink: rows.length > 0,
         onClick: (row) => {
           const rec = rows.find((r) => r.inward_no === row[0]);
           if (rec) confirmGodown(rec.id);

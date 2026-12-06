@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.9` (Header flush to card borders)
+- **Current Version:** `v1.21.0` (Red rich blinking confirm buttons)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 12:07:24 IST] - v1.21.0
+- **Session:** Confirm buttons fully red rich UI + blink.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: header ke neeche "1 Confirm pending" button aur table ke Action column ka Confirm button — dono fully red rich UI ke saath blink honi chahiye.
+  - CSS: `@keyframes qaConfirmBlink` + `.qa-shell .btn-action-reinstate.blink` — solid red #dc2626, white bold text, red border, glow shadow, 1s pulse blink.
+  - Builder me `cfg.rowAction.blink` support; Inward card ke Action button par bhi blink class jab pending rows ho.
+  - Verify: served CSS me animation, JS me blink flag, `/api/info` 200, DB v1.21.0.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=258` / `app.js?v=258`.
+  - Bumped version to `v1.21.0`.
 ### [2026-12-06 11:57:31 IST] - v1.20.9
 - **Session:** Inward card header ko card ke top border tak full-width karna.
 - **Agent:** OpenCode AI Assistant
