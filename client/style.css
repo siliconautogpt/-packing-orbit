@@ -3692,11 +3692,6 @@ select.form-input-plain {
   font-size: 0.72rem;
   padding: 0.3rem 0.6rem;
 }
-.quick-card.compact table.data-table th,
-.quick-card.compact table.data-table td {
-  font-size: 0.72rem;
-  padding: 0.32rem 0.45rem;
-}
 .quick-card.compact .group-table-title {
   font-size: 0.78rem;
   margin: 0.3rem 0;
@@ -3749,10 +3744,6 @@ select.form-input-plain {
 }
 
 /* ===== QUICK CARD COMPACT FIX ===== */
-.quick-card .table-responsive {
-  max-height: 210px;
-  overflow: auto;
-}
 .quick-card .packing-bale-panel {
   background: #f8fafc;
   padding: 0.5rem 0.6rem;
@@ -3776,19 +3767,3 @@ select.form-input-plain {
   font-size: 0.75rem;
 }
 
-/* Quick access tables — same left/right scroll as full transaction tables */
-.quick-card .table-responsive {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: auto;
-  max-height: 210px;
-  -webkit-overflow-scrolling: touch;
-}
-.quick-card .data-table {
-  min-width: 660px;
-  width: 100%;
-}
-.quick-card .data-table th,
-.quick-card .data-table td {
-  white-space: nowrap;
-}

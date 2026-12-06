@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.19.6` (Quick tables scroll — rebuild)
+- **Current Version:** `v1.19.7` (Quick tables = full table UI)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 10:03:42 IST] - v1.19.7
+- **Session:** Quick tables — full transaction tables jaisa exact UI.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: quick access tables ki UI buri/beqar hai; transaction cards ki tables ki tarah common UI chahiye.
+  - Quick-card specific table overrides hata diye (min-width:660px, max-height:210px, chhota th/td font, overflow-y). Ab teeno quick tables bilkul wahi base `.table-responsive` + `.data-table` use karti hain jo Inward/Outward/Packing Orders full tables use karte hain — same scroll, same font, same spacing.
+  - Card compact (padding/title) aur badges/summary/toggle waise hi rahe.
+  - Verify: served CSS me koi quick table override nahi, `/api/info` 200, DB v1.19.7.
+  - Rule **Section 15.67** update.
+  - Cache-busted `style.css?v=247` / `app.js?v=247`.
+  - Bumped version to `v1.19.7`.
 ### [2026-12-06 10:05 IST] - v1.19.6
 - Session: v1.19.5 GitHub Actions build failure ke baad fresh rebuild.
 - Code same (quick tables horizontal scroll); version/cache bump for new tag.
@@ -4541,7 +4552,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.67 MANDATORY — Dashboard par teen compact Quick Access cards (v1.19.0)
 - Dashboard par **sirf teen** quick cards hote hain — 4th "Dashboard" placeholder card hataya gaya hai. Order me: **Inward — Quick Access**, **Packing Orbit — Quick Access**, **Outward — Quick Access** — sab compact.
-- Dashboard quick cards par koi injected Cancel/Back button nahi (overlap nahi). Har card ka toggle default OFF; tap par hi table dikhti hai (toggle ke paas "Show" label). Blink button par scrollIntoView "nearest" — screen bahar nahi. Bale panel/table compact, quick card me 10 bales tak + "+N aur bale". Teeno quick tables common UI ke saath left/right scroll hoti hain (overflow-x:auto, min-width:660px) — aakhiri column tak pahunch ho jati hai. Card header me color-coded badge + live summary pill (pending count / All clear) hoti hai. Sab blink buttons bade, bold aur red hote hain. Dashboard ke teeno cards vertically center me hote hain.
+- Dashboard quick cards par koi injected Cancel/Back button nahi (overlap nahi). Har card ka toggle default OFF; tap par hi table dikhti hai (toggle ke paas "Show" label). Blink button par scrollIntoView "nearest" — screen bahar nahi. Bale panel/table compact, quick card me 10 bales tak + "+N aur bale". Teeno quick tables bilkul wahi base .table-responsive + .data-table use karti hain jo full transaction tables use karte hain — koi alag override nahi. Same scroll, same font, same spacing. Card header me color-coded badge + live summary pill (pending count / All clear) hoti hai. Sab blink buttons bade, bold aur red hote hain. Dashboard ke teeno cards vertically center me hote hain.
 - Inward: pending confirmation par **Confirm Inward (N pending)** blink + per-row Confirm.
 - Packing Orbit: pending packing orders par **Pack Now (N pending)** blink; bale selection panel Cancel/Back se minimize.
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).
