@@ -1605,7 +1605,7 @@ async function confirmGodown(id) {
     });
     const data = await res.json();
     alert(data.message || (data.success ? 'Confirm ho gaya.' : 'Confirm nahi ho paya.'));
-    if (data.success) loadInwardList();
+    if (data.success) { loadInwardList(); loadQuickInward(); }
   } catch (err) {
     alert('Server error: ' + err.message);
   }
@@ -3139,7 +3139,9 @@ function buildQuickAccessCard(cfg) {
   const bodyId = cfg.id + 'Body';
   const actionId = cfg.id + 'Action';
   const summaryId = cfg.id + 'Summary';
-  const cols = (cfg.columns || []).map((c) => '<th>' + escapeHtml(String(c)) + '</th>').join('');
+  const hasRowAction = !!cfg.rowAction;
+  const cols = (cfg.columns || []).map((c) => '<th>' + escapeHtml(String(c)) + '</th>').join('')
+    + (hasRowAction ? '<th>' + escapeHtml(cfg.rowAction.header || 'Action') + '</th>' : '');
   const showAction = !!cfg.actionLabel;
 
   const card = document.createElement('div');
@@ -3192,7 +3194,7 @@ function buildQuickAccessCard(cfg) {
     if (!rows.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = Math.max(1, (cfg.columns || []).length);
+      td.colSpan = Math.max(1, (cfg.columns || []).length) + (hasRowAction ? 1 : 0);
       td.style.textAlign = 'center';
       td.style.color = '#9ca3af';
       td.textContent = cfg.emptyText || 'Koi record nahi.';
@@ -3206,6 +3208,19 @@ function buildQuickAccessCard(cfg) {
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
         });
+        if (hasRowAction) {
+          const actionTd = document.createElement('td');
+          const rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'btn-action-reinstate';
+          rowBtn.textContent = cfg.rowAction.label || 'Action';
+          rowBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof cfg.rowAction.onClick === 'function') cfg.rowAction.onClick(row, idx);
+          });
+          actionTd.appendChild(rowBtn);
+          tr.appendChild(actionTd);
+        }
         if (typeof cfg.onRowClick === 'function') {
           tr.style.cursor = 'pointer';
           tr.addEventListener('click', () => cfg.onRowClick(row, idx));
@@ -3222,17 +3237,41 @@ function setQuickCardSummary(cardId, text) {
   if (el) el.textContent = String(text);
 }
 
-function renderQuickAccessShell() {
-  buildQuickAccessCard({
-    id: 'quickAccessShell',
-    label: 'Quick Access',
-    color: 'blue',
-    title: 'Quick Access — Common Shell',
-    subtitle: 'Common template taiyar hai. Ab cards ek-ek karke isi shell me banayein.',
-    summary: 'Ready',
-    columns: ['Card', 'Status'],
-    rows: [['Common shell', 'Ready']]
-  });
+async function loadQuickInward() {
+  if (!(currentUser && currentUser.role === 'admin')) return;
+  try {
+    const res = await fetch('/api/inward/list', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const all = (data.success && Array.isArray(data.data)) ? data.data : [];
+    // Sirf confirmation ke liye pending records — poori inward list nahi
+    const rows = all.filter((r) => !r.godown_confirmed);
+    buildQuickAccessCard({
+      id: 'quickInwardCard',
+      label: 'Inward',
+      color: 'green',
+      title: 'Inward — Quick Access',
+      subtitle: 'Sirf confirmation pending records. Toggle se table, row ka Confirm dabayein.',
+      summary: rows.length ? (rows.length + ' confirm pending') : 'All clear',
+      actionLabel: rows.length ? ('Confirm Inward (' + rows.length + ' pending)') : 'Waiting...',
+      pending: rows.length > 0,
+      columns: ['Inward No.', 'Customer', 'Quality', 'Total Bales', 'Status', 'Godown'],
+      rows: rows.map((r) => [r.inward_no, r.customer_name || r.mobile_number, r.quality,
+        r.total_bales, r.status || 'In Stock', 'Pending']),
+      rowAction: {
+        header: 'Action',
+        label: 'Confirm',
+        onClick: (row) => {
+          const rec = rows.find((r) => r.inward_no === row[0]);
+          if (rec) confirmGodown(rec.id);
+        }
+      },
+      emptyText: 'Sab confirmed — nayi inward ka intezaar hai.'
+    });
+  } catch (err) {
+    console.error('Quick inward load error:', err);
+  }
 }
 
 function initAppUI() {
@@ -3267,7 +3306,7 @@ function initAppUI() {
   safe(initOutwardEdit);
   safe(initInwardEdit);
   safe(initDeleteGroup);
-  safe(renderQuickAccessShell);
+  safe(loadQuickInward);
   safe(installCardBackButtons);
   safe(wireBackButtons);
 
