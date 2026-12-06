@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.22.0` (Reports menu)
+- **Current Version:** `v1.22.1` (Reports menu after login)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 18:35:45 IST] - v1.22.1
+- **Session:** Reports menu login ke baad dikhne ka fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: v1.22.0 me koi development nahi hua — Reports menu nahi dikh raha.
+  - Root cause: `renderNavMenus()` (boot, currentUser null) me Reports ban gaya tha, par login ke baad `renderAppUI()` me sirf syncAdmin/syncLedger/syncOps chalte the — `syncReportsNavItem()` call nahi tha.
+  - Fix: `renderAppUI()` ke end me `syncReportsNavItem()` + `syncSupportNavItem()` add — ab login/session-restore ke baad Reports menu sidebar me ban jata hai.
+  - Verify: served JS me 2 calls, `/api/info` 200, DB v1.22.1.
+  - Rule **Section 15.70** update.
+  - Cache-busted `style.css?v=270` / `app.js?v=270`.
+  - Bumped version to `v1.22.1`.
 ### [2026-12-06 18:29:14 IST] - v1.22.0
 - **Session:** Sidebar me Reports menu (Transactions aur Admin Control Panel ke beech).
 - **Agent:** OpenCode AI Assistant
@@ -4813,5 +4824,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.70 MANDATORY — Reports menu (v1.22.0)
 - Left sidebar me **Transactions** aur **Admin Control Panel** ke beech **Reports** parent menu hota hai.
 - Reports ke do sub-menu hain: **Complete Statement** aur **Customer's Statement**.
-- Dono menu admin + employee ko dikhte hain; har sub-menu apna page kholta hai.
+- Dono menu admin + employee ko dikhte hain; har sub-menu apna page kholta hai. `renderAppUI()` ke end me `syncReportsNavItem()` chalta hai — login ke turant baad menu dikhta hai.
 - Pages abhi structure/table ke saath taiyar hain — unka data aage develop hoga.

@@ -5511,6 +5511,8 @@ function renderAppUI(user) {
   syncAdminNavItem();
   syncLedgerNavItem();
   syncOpsNavItems();
+  syncReportsNavItem();
+  syncSupportNavItem();
 }
 
 // Collapsible card toggle
