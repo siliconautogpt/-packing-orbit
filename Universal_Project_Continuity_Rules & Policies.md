@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.3` (Packing Orders Quick card)
+- **Current Version:** `v1.21.4` (Packing card compact font)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 16:36:40 IST] - v1.21.4
+- **Session:** Packing Orders Quick Access font chota.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Packing Orders - Quick Access ka font chota karo, header Inward Quick Access jaisa compact rahe.
+  - CSS: `#quickPackingCard` ke liye header 0.82rem, subtitle 0.72rem, table 0.72rem (th 0.62rem, td 0.7rem), action button 0.72rem.
+  - Verify: served CSS me rule, `/api/info` 200, DB v1.21.4.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=262` / `app.js?v=262`.
+  - Bumped version to `v1.21.4`.
 ### [2026-12-06 16:26:18 IST] - v1.21.3
 - **Session:** Packing Orders — Quick Access card (Inward ke neeche).
 - **Agent:** OpenCode AI Assistant

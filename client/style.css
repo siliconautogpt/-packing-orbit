@@ -3833,3 +3833,10 @@ select.form-input-plain {
 
 .qa-head-purple { background: #4c1d95; color: #ffffff; }
 .qa-head-purple .qa-toggle-btn.on { color: #4c1d95; }
+
+#quickPackingCard .qa-card-title { font-size: 0.82rem; }
+#quickPackingCard .info-page-sub { font-size: 0.72rem; }
+#quickPackingCard .data-table { font-size: 0.72rem; }
+#quickPackingCard .data-table th { font-size: 0.62rem; }
+#quickPackingCard .data-table td { font-size: 0.7rem; padding: 0.4rem 0.45rem; }
+#quickPackingCard .btn-action-reinstate { font-size: 0.72rem; padding: 0.32rem 0.6rem; }
