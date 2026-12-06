@@ -1615,7 +1615,7 @@ async function confirmGodown(id) {
     });
     const data = await res.json();
     alert(data.message || (data.success ? 'Confirm ho gaya.' : 'Confirm nahi ho paya.'));
-    if (data.success) { loadInwardList(); loadQuickInward(); }
+    if (data.success) { loadInwardList(); loadQuickInward(); loadQuickPacking(); }
   } catch (err) {
     alert('Server error: ' + err.message);
   }
@@ -1736,6 +1736,7 @@ async function packBale(baleId) {
     const data = await res.json();
     if (!data.success) { alert(data.message || 'Pack nahi ho paya.'); return; }
     await loadPackingOrders();
+    loadQuickPacking();
   } catch (err) {
     alert('Server error: ' + err.message);
   }
@@ -3288,6 +3289,41 @@ async function loadQuickInward() {
   }
 }
 
+async function loadQuickPacking() {
+  if (!(currentUser && ['admin', 'employee'].includes(currentUser.role))) return;
+  try {
+    const res = await fetch('/api/packing-orders', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const all = (data.success && Array.isArray(data.data)) ? data.data : [];
+    // Zero bales (sab packed) wale records table se clear — DB safe
+    const rows = all.filter((r) => Number(r.pending_count || 0) > 0);
+    buildQuickAccessCard({
+      id: 'quickPackingCard',
+      label: 'Packing Orders',
+      headerColor: 'purple',
+      title: 'PACKING ORDERS - Quick Access',
+      subtitle: '',
+      summary: '',
+      actionLabel: rows.length ? ('Pack Now (' + rows.length + ' pending)') : 'Waiting...',
+      pending: rows.length > 0,
+      columns: ['Inward No.', 'Customer', 'Quality', 'Bales to Pack', 'Total'],
+      rows: rows.map((r) => [r.inward_no, r.customer_name || r.mobile_number, r.quality,
+        r.pending_bales, r.pending_count]),
+      rowAction: {
+        header: 'Action',
+        label: 'Pack',
+        blink: rows.length > 0,
+        onClick: () => switchTab('packingOrders')
+      },
+      emptyText: 'Sab packed — nayi packing order ka intezaar hai.'
+    });
+  } catch (err) {
+    console.error('Quick packing load error:', err);
+  }
+}
+
 function initAppUI() {
   const safe = (fn) => { try { fn(); } catch (err) { console.error('Init error:', fn && fn.name, err); } };
 
@@ -3321,6 +3357,7 @@ function initAppUI() {
   safe(initInwardEdit);
   safe(initDeleteGroup);
   safe(loadQuickInward);
+  safe(loadQuickPacking);
   safe(installCardBackButtons);
   safe(wireBackButtons);
 
@@ -5269,6 +5306,9 @@ function renderAppUI(user) {
       loadAdminLoginLogs();
       loadAdminFirmList();
       loadQuickInward();
+      loadQuickPacking();
+    } else if (user.role === 'employee') {
+      loadQuickPacking();
     }
   } else {
     // Show Mandatory Login Gate, Hide Protected Content

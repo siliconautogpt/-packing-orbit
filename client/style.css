@@ -3830,3 +3830,6 @@ select.form-input-plain {
 .qa-shell .btn-action-reinstate.blink:hover {
   background: #b91c1c;
 }
+
+.qa-head-purple { background: #4c1d95; color: #ffffff; }
+.qa-head-purple .qa-toggle-btn.on { color: #4c1d95; }
