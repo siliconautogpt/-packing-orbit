@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.23.1` (Statement filters + native download)
+- **Current Version:** `v1.23.2` (Generate & Download flow)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 20:33:02 IST] - v1.23.2
+- **Session:** Generate & Download — alag PDF page nahi, direct download + Ok message.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Button label "Generate Statement" → **"Generate & Download"**.
+  - Generate dabate hi PDF ban kar **seedha native download** (Downloads/Packing Orbit) — alag PDF viewer page nahi khul raha.
+  - Naya modal `#statementDoneModal`: **"Statement download Completed"** + **Ok** button; file name aur saved location bhi dikhti hai.
+  - Helpers: `downloadReportPdf(blob,name)` (native bridge, fallback anchor), `showStatementDone(text)`.
+  - Verify: served HTML me button + modal, JS me message, `/api/info` 200, DB v1.23.2.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=273` / `app.js?v=273`.
+  - Bumped version to `v1.23.2`.
 ### [2026-12-06 19:07:30 IST] - v1.23.1
 - **Session:** Statement banking-style flow + native PDF download.
 - **Agent:** OpenCode AI Assistant
@@ -4857,5 +4869,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
 - Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table).
-- User pehle **From Date / To Date** fill karta hai phir **Generate Statement** dabata hai (banking-style). PDF app ke iframe me open hoti hai aur **Download PDF** native bridge se `Downloads/Packing Orbit` me save hoti hai (WebView anchor fallback ke saath).
+- User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** Ok modal dikta hai; alag PDF page nahi khulta. PDF app ke iframe me open hoti hai aur **Download PDF** native bridge se `Downloads/Packing Orbit` me save hoti hai (WebView anchor fallback ke saath).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.

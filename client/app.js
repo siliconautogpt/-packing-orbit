@@ -3474,6 +3474,48 @@ function pdfDrawTable(doc, startY, headers, rows, widths, endY) {
   return y + 6;
 }
 
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function downloadReportPdf(blob, fileName) {
+  if (!blob) return false;
+  if (window.PackingOrbitNative && typeof window.PackingOrbitNative.savePdfToDownloads === 'function') {
+    try {
+      const dataUrl = await blobToDataUrl(blob);
+      const saved = window.PackingOrbitNative.savePdfToDownloads(dataUrl, fileName || 'statement.pdf');
+      if (saved) return true;
+    } catch (err) {
+      console.warn('Native PDF save failed:', err);
+    }
+  }
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName || 'statement.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch (err) {
+    console.warn('Browser PDF save failed:', err);
+    return false;
+  }
+}
+
+function showStatementDone(text) {
+  const modal = document.getElementById('statementDoneModal');
+  const msg = document.getElementById('statementDoneText');
+  if (msg) msg.textContent = text || 'Statement download Completed';
+  if (modal) modal.classList.add('open');
+}
+
 async function openCompleteStatement() {
   if (!(currentUser && currentUser.role === 'admin')) {
     alert('Report sirf Admin ke liye hai.');
@@ -3575,12 +3617,17 @@ async function openCompleteStatement() {
     const ds = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
     const fileName = 'complete-statement-' + ds + '.pdf';
     const blob = doc.output('blob');
-    showReportPdf(blob, fileName);
+    const saved = await downloadReportPdf(blob, fileName);
     const msg = document.getElementById('completeStatementMsg');
     if (msg) {
-      msg.textContent = 'Statement ready: ' + inward.length + ' inward, ' + outward.length + ' outward records.';
+      msg.textContent = saved
+        ? ('Statement download Completed — ' + inward.length + ' inward, ' + outward.length + ' outward records.')
+        : 'PDF save nahi ho paya — dobara try karein.';
       msg.style.display = 'block';
     }
+    showStatementDone(saved
+      ? (fileName + '\nDownloads/Packing Orbit me save ho gayi.')
+      : 'PDF save nahi ho paya. Dobara try karein.');
   } catch (err) {
     console.error('Complete statement error:', err);
     alert('Report nahi ban paya: ' + err.message);
@@ -3625,6 +3672,12 @@ function initAppUI() {
   safe(loadQuickOutward);
   safe(installCardBackButtons);
   safe(wireBackButtons);
+
+  const doneOk = document.getElementById('statementDoneOkBtn');
+  if (doneOk) doneOk.addEventListener('click', () => {
+    const modal = document.getElementById('statementDoneModal');
+    if (modal) modal.classList.remove('open');
+  });
 
   const reportClose = document.getElementById('reportPdfCloseBtn');
   if (reportClose) reportClose.addEventListener('click', () => {
