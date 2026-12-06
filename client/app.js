@@ -1997,6 +1997,7 @@ function initInwardEdit() {
           closeEditInwardModal();
           alert(data.message || 'Inward update ho gaya.');
           loadInwardList();
+          loadQuickInward();
         } else if (errBox) {
           errBox.textContent = data.message || 'Update nahi ho paya.';
           errBox.style.display = 'block';
@@ -2018,7 +2019,7 @@ async function deleteInward(entry) {
     });
     const data = await res.json();
     alert(data.message || (data.success ? 'Delete ho gaya.' : 'Delete nahi ho paya.'));
-    if (data.success) loadInwardList();
+    if (data.success) { loadInwardList(); loadQuickInward(); }
   } catch (err) {
     alert('Server error: ' + err.message);
   }
@@ -2515,6 +2516,7 @@ async function deleteOutward(entry) {
       loadOutwardList();
       loadOutwardPackedOrders();
       loadInwardList();
+      loadQuickInward();
     }
   } catch (err) { alert('Server error: ' + err.message); }
 }
@@ -2712,6 +2714,7 @@ function initInwardForm() {
         }
         loadInwardMeta();
         loadInwardList();
+        loadQuickInward();
       } else if (errBox) {
         errBox.textContent = data.message || 'Inward save nahi ho paya.';
         errBox.style.display = 'block';

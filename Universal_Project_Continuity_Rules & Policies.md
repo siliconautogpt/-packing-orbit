@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.1` (Quick shell Dashboard-only)
+- **Current Version:** `v1.21.2` (Quick card live refresh)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 12:30:36 IST] - v1.21.2
+- **Session:** Inward save/edit/delete ke baad Quick Access fauran update.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: nayi inward save ke baad Quick Access card update nahi hota — logout/login karna padta hai.
+  - `loadQuickInward()` ab Inward **add / update / delete** ke success par bhi chalao (confirm aur outward-delete ke saath already tha). Ab kull 6 jagah se refresh.
+  - Verify: served JS me 6 calls, `/api/info` 200, DB v1.21.2.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=260` / `app.js?v=260`.
+  - Bumped version to `v1.21.2`.
 ### [2026-12-06 12:17:26 IST] - v1.21.1
 - **Session:** Quick Access shell sirf Dashboard par — doosre pages par hide.
 - **Agent:** OpenCode AI Assistant
