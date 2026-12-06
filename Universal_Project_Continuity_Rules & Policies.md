@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.23.0` (Complete Statement PDF)
+- **Current Version:** `v1.23.1` (Statement filters + native download)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 19:07:30 IST] - v1.23.1
+- **Session:** Statement banking-style flow + native PDF download.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Download PDF kaam nahi kar raha; banking app ki tarah pehle options fill karke statement ready/download hona chahiye.
+  - Complete Statement page me **From Date / To Date** + **Generate Statement** button add; data us range ke hisaab se filter.
+  - Native bridge `savePdfToDownloads(base64, name)` (MainActivity) — PDF ko Downloads/Packing Orbit me save karta hai (MediaStore Q+ / legacy fallback); manifest me WRITE_EXTERNAL_STORAGE (maxSdk 28).
+  - Download button ab pehle native bridge try karta hai, fallback anchor.
+  - PDF modal me "Statement ready: N inward, N outward" message.
+  - Verify: served HTML/JS me button + bridge, `/api/info` 200, DB v1.23.1.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=272` / `app.js?v=272`.
+  - Bumped version to `v1.23.1`.
 ### [2026-12-06 18:55:57 IST] - v1.23.0
 - **Session:** Complete Statement report — A4 PDF with fixed margins.
 - **Agent:** OpenCode AI Assistant
@@ -4844,5 +4857,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
 - Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table).
-- PDF app ke andar iframe me open hoti hai aur **Download PDF** button se download bhi hoti hai.
+- User pehle **From Date / To Date** fill karta hai phir **Generate Statement** dabata hai (banking-style). PDF app ke iframe me open hoti hai aur **Download PDF** native bridge se `Downloads/Packing Orbit` me save hoti hai (WebView anchor fallback ke saath).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.

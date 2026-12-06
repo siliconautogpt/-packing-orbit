@@ -174,7 +174,6 @@ function switchTab(tab) {
   if (tab === 'inward') { loadInwardMeta(); loadInwardList(); }
   if (tab === 'outward') { loadOutwardMeta(); loadOutwardList(); }
   if (tab === 'packingOrders') loadPackingOrders();
-  if (tab === 'completeStatement') openCompleteStatement();
 
   installCardBackButtons();
 
@@ -3413,13 +3412,15 @@ async function loadQuickOutward() {
 // ===== REPORT PDF (A4, fixed margins) =====
 let activeReportUrl = '';
 let activeReportName = '';
+let activeReportBlob = null;
 
-function showReportPdf(fileName) {
+function showReportPdf(blob, fileName) {
   const modal = document.getElementById('reportPdfModal');
   const frame = document.getElementById('reportPdfFrame');
   if (!modal || !frame) return;
   activeReportName = fileName || 'report.pdf';
-  activeReportUrl = URL.createObjectURL(document._reportBlob);
+  activeReportBlob = blob;
+  activeReportUrl = URL.createObjectURL(blob);
   frame.src = activeReportUrl;
   modal.classList.add('open');
 }
@@ -3488,8 +3489,21 @@ async function openCompleteStatement() {
       fetchJson('/api/outward/list'),
       fetchJson('/api/admin/firms')
     ]);
-    const inward = (inwardData.success && inwardData.data) ? inwardData.data : [];
-    const outward = (outwardData.success && outwardData.data) ? outwardData.data : [];
+    const fromEl = document.getElementById('completeFromDate');
+    const toEl = document.getElementById('completeToDate');
+    const from = fromEl ? fromEl.value : '';
+    const to = toEl ? toEl.value : '';
+    const isoDate = (s) => {
+      const m = String(s || '').match(/^(\d{2})-(\d{2})-(\d{4})/);
+      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '';
+    };
+    const inRange = (dateStr) => {
+      const iso = isoDate(dateStr);
+      if (!iso) return true;
+      return (!from || iso >= from) && (!to || iso <= to);
+    };
+    const inward = ((inwardData.success && inwardData.data) ? inwardData.data : []).filter((r) => inRange(r.inward_at));
+    const outward = ((outwardData.success && outwardData.data) ? outwardData.data : []).filter((r) => inRange(r.outward_at));
     const firms = (firmsData.success && firmsData.data) ? firmsData.data : [];
     const firm = firms.find((f) => f.id === (currentUser.firmId || 1)) || firms[0] || {};
 
@@ -3560,8 +3574,13 @@ async function openCompleteStatement() {
     const d = new Date();
     const ds = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
     const fileName = 'complete-statement-' + ds + '.pdf';
-    document._reportBlob = doc.output('blob');
-    showReportPdf(fileName);
+    const blob = doc.output('blob');
+    showReportPdf(blob, fileName);
+    const msg = document.getElementById('completeStatementMsg');
+    if (msg) {
+      msg.textContent = 'Statement ready: ' + inward.length + ' inward, ' + outward.length + ' outward records.';
+      msg.style.display = 'block';
+    }
   } catch (err) {
     console.error('Complete statement error:', err);
     alert('Report nahi ban paya: ' + err.message);
@@ -3615,8 +3634,26 @@ function initAppUI() {
     if (modal) modal.classList.remove('open');
   });
   const reportDownload = document.getElementById('reportPdfDownloadBtn');
-  if (reportDownload) reportDownload.addEventListener('click', () => {
-    if (!activeReportUrl) return;
+  const generateStatement = document.getElementById('completeStatementGenerateBtn');
+  if (generateStatement) generateStatement.addEventListener('click', () => openCompleteStatement());
+
+  if (reportDownload) reportDownload.addEventListener('click', async () => {
+    if (!activeReportBlob || !activeReportUrl) return;
+    if (window.PackingOrbitNative && typeof window.PackingOrbitNative.savePdfToDownloads === 'function') {
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(activeReportBlob);
+        });
+        const saved = window.PackingOrbitNative.savePdfToDownloads(dataUrl, activeReportName);
+        alert(saved ? ('PDF Downloads/Packing Orbit me save ho gayi: ' + activeReportName) : 'PDF save nahi ho paya.');
+        if (saved) return;
+      } catch (err) {
+        console.warn('Native PDF save failed:', err);
+      }
+    }
     const a = document.createElement('a');
     a.href = activeReportUrl;
     a.download = activeReportName || 'report.pdf';

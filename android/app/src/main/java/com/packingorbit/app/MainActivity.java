@@ -1,8 +1,12 @@
 package com.packingorbit.app;
 
+import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
@@ -10,6 +14,7 @@ import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 public class MainActivity extends BridgeActivity {
 
@@ -106,6 +111,38 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception e) {
                 Log.w("PackingOrbit", "Termux open failed: " + e.getMessage());
             }
+        }
+
+        /** Save PDF to Downloads (banking-style) — APK me native download */
+        @JavascriptInterface
+        public String savePdfToDownloads(String base64, String name) {
+            try {
+                String clean = base64 != null && base64.contains(",") ? base64.substring(base64.indexOf(",") + 1) : base64;
+                byte[] bytes = Base64.decode(clean, Base64.DEFAULT);
+                String fileName = (name == null || name.trim().isEmpty()) ? "statement.pdf" : name.trim();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Packing Orbit");
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri != null) {
+                        OutputStream os = getContentResolver().openOutputStream(uri);
+                        if (os != null) { os.write(bytes); os.flush(); os.close(); }
+                        return uri.toString();
+                    }
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Packing Orbit");
+                    if (!dir.exists()) dir.mkdirs();
+                    File file = new File(dir, fileName);
+                    FileOutputStream out = new FileOutputStream(file);
+                    out.write(bytes); out.flush(); out.close();
+                    return file.getAbsolutePath();
+                }
+            } catch (Exception e) {
+                Log.w("PackingOrbit", "PDF save failed: " + e.getMessage());
+            }
+            return "";
         }
 
         /**
