@@ -3245,7 +3245,7 @@ function buildQuickAccessCard(cfg) {
           td.textContent = String(v == null || v === '' ? '—' : v);
           tr.appendChild(td);
         });
-        if (hasRowAction) {
+        if (hasRowAction && (!cfg.rowAction.visible || cfg.rowAction.visible(row, idx))) {
           const actionTd = document.createElement('td');
           const rowBtn = document.createElement('button');
           rowBtn.type = 'button';
@@ -3258,6 +3258,8 @@ function buildQuickAccessCard(cfg) {
           });
           actionTd.appendChild(rowBtn);
           tr.appendChild(actionTd);
+        } else if (hasRowAction) {
+          tr.appendChild(document.createElement('td'));
         }
         if (typeof cfg.onRowClick === 'function') {
           tr.style.cursor = 'pointer';
@@ -3376,9 +3378,13 @@ async function loadQuickOutward() {
         header: 'Action',
         label: 'Share',
         blink: pendingShare > 0,
-        onClick: (row, idx) => {
-          outwardPackedOrdersCache = rows;
-          shareOutwardMergedBadge(idx);
+        visible: (row) => {
+          const rec = rows.find((r) => r.inward_no === row[0]);
+          return !!(rec && (rec.trips || []).length);
+        },
+        onClick: (row) => {
+          const rec = rows.find((r) => r.inward_no === row[0]);
+          if (rec) shareOutwardRecord(rec);
         }
       },
       emptyText: 'Koi outward record nahi.'
@@ -5174,8 +5180,7 @@ window.shareOutwardOnWhatsApp = async function(id) {
   }, 'image/png');
 };
 
-window.shareOutwardMergedBadge = async function(idx) {
-  const rec = outwardPackedOrdersCache[idx];
+async function shareOutwardRecord(rec) {
   if (!rec) { alert('Packed record nahi mila.'); return; }
   if (!(rec.trips || []).length) { alert('Abhi koi outward trip nahi hua — badge ke liye pehle outward save karein.'); return; }
 
@@ -5236,6 +5241,12 @@ window.shareOutwardMergedBadge = async function(idx) {
     }
     alert('Is browser me image share support nahi. Badge directly customer chat me bhejne ke liye Packing Orbit APK use karein.');
   }, 'image/png');
+};
+
+window.shareOutwardMergedBadge = async function(idx) {
+  const rec = outwardPackedOrdersCache[idx];
+  if (!rec) { alert('Packed record nahi mila.'); return; }
+  return shareOutwardRecord(rec);
 };
 
 window.shareInwardOnWhatsApp = async function(id) {

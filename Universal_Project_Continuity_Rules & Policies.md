@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.6` (Quick cards fixed position + outward records)
+- **Current Version:** `v1.21.7` (Outward quick share fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 17:39:40 IST] - v1.21.7
+- **Session:** Outward Quick Access share button error fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Outward me trips complete hone ke baad bhi Quick Access par Share dabane par "abhi koi outward trip nahi hua" message aa raha hai.
+  - Root cause: Quick card row action global `outwardPackedOrdersCache[idx]` par depend tha — index/cache mismatch se galat (trip-less) record mil jata tha.
+  - Fix: `shareOutwardRecord(rec)` banaya jo **seedha record object** leta hai; purana `shareOutwardMergedBadge(idx)` usi ka wrapper. Quick row action ab local `rows` se record dhoondh kar seedha bhejta hai.
+  - Builder me `rowAction.visible` support — jin records ki abhi trip nahi hui unka Share button chhupa (sirf record dikhta hai).
+  - Verify: served JS me naya function, API 5 records with trips, `/api/info` 200, DB v1.21.7.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=265` / `app.js?v=265`.
+  - Bumped version to `v1.21.7`.
 ### [2026-12-06 17:24:40 IST] - v1.21.6
 - **Session:** Outward Quick Access me saare records + card position fix.
 - **Agent:** OpenCode AI Assistant
@@ -4758,5 +4770,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.69 MANDATORY — Common Quick Access shell (v1.20.5)
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
-- `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai, isliye position fix rehti hai. Outward card saare records dikhata hai; sirf pending share par blink.
+- `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai, isliye position fix rehti hai. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
 - Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card me red blinking pending button + per-row action. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
