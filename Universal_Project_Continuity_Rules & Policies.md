@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.5` (Outward Quick card)
+- **Current Version:** `v1.21.6` (Quick cards fixed position + outward records)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 17:24:40 IST] - v1.21.6
+- **Session:** Outward Quick Access me saare records + card position fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Outward Quick Access me koi record nahi dikhta — records sirf show hone chahiye. Aur Confirm/Pack dabane par card up/down shift hota hai.
+  - Fix 1: `loadQuickOutward()` ab saare outward records dikhata hai; sirf pending share (`share_count=0` + trips) par "Share Badge (N pending)" blink. Table me Share Count column add.
+  - Fix 2: `buildQuickAccessCard()` ab card ko **remove/recreate nahi karta** — maujooda card ko same jagah update karta hai (title, action, thead, rows). Toggle state bhi preserved. Isliye Confirm/Pack ke baad card apni position par fix rahta hai.
+  - Verify: API 4 records, served JS me saare-records logic, `/api/info` 200, DB v1.21.6.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=264` / `app.js?v=264`.
+  - Bumped version to `v1.21.6`.
 ### [2026-12-06 17:05:49 IST] - v1.21.5
 - **Session:** Outward — Quick Access card (dark orange).
 - **Agent:** OpenCode AI Assistant
@@ -4747,5 +4758,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.69 MANDATORY — Common Quick Access shell (v1.20.5)
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
-- `setQuickCardSummary(cardId, text)` se summary live update hoti hai.
+- `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai, isliye position fix rehti hai. Outward card saare records dikhata hai; sirf pending share par blink.
 - Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card me red blinking pending button + per-row action. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.

@@ -3145,62 +3145,85 @@ async function loadFirmOptions() {
 function buildQuickAccessCard(cfg) {
   const container = document.getElementById('quickAccessCards');
   if (!container) return null;
-  const prev = document.getElementById(cfg.id);
-  if (prev) prev.remove();
-
   const toggleId = cfg.id + 'Toggle';
   const wrapId = cfg.id + 'Wrap';
   const bodyId = cfg.id + 'Body';
   const actionId = cfg.id + 'Action';
-  const summaryId = cfg.id + 'Summary';
-  const hasRowAction = !!cfg.rowAction;
-  const cols = (cfg.columns || []).map((c) => '<th>' + escapeHtml(String(c)) + '</th>').join('')
-    + (hasRowAction ? '<th>' + escapeHtml(cfg.rowAction.header || 'Action') + '</th>' : '');
-  const showAction = !!cfg.actionLabel;
 
-  const card = document.createElement('div');
-  card.className = 'info-page-card ledger-create-card quick-card qa-shell compact';
-  card.id = cfg.id;
-  card.innerHTML =
-    '<div class="qa-card-head qa-head-' + String(cfg.headerColor || 'blue') + '">' +
-      '<h3 class="qa-card-title">' + escapeHtml(cfg.title || 'Quick Access') + '</h3>' +
-      '<button type="button" id="' + toggleId + '" class="qa-toggle-btn">OFF</button>' +
-    '</div>' +
-    (showAction ? '<button type="button" id="' + actionId + '" class="btn-action-reinstate qa-action' + (cfg.pending ? ' blink' : '') + '">' + escapeHtml(cfg.actionLabel) + '</button>' : '') +
-    (cfg.subtitle ? '<p class="info-page-sub">' + escapeHtml(cfg.subtitle) + '</p>' : '') +
-    '<div id="' + wrapId + '" style="display:none; margin-top:0.6rem;">' +
-      '<div class="table-responsive"><table class="data-table"><thead><tr>' + cols + '</tr></thead>' +
-      '<tbody id="' + bodyId + '"></tbody></table></div>' +
-    '</div>';
+  // Card ko remove mat karo — warna refresh par position shift hoti hai
+  let card = document.getElementById(cfg.id);
+  const isNew = !card;
+  if (isNew) {
+    card = document.createElement('div');
+    card.className = 'info-page-card ledger-create-card quick-card qa-shell compact';
+    card.id = cfg.id;
+    card.innerHTML =
+      '<div class="qa-card-head">' +
+        '<h3 class="qa-card-title"></h3>' +
+        '<button type="button" id="' + toggleId + '" class="qa-toggle-btn">OFF</button>' +
+      '</div>' +
+      '<button type="button" id="' + actionId + '" class="btn-action-reinstate qa-action" style="display:none;"></button>' +
+      '<p class="info-page-sub" style="display:none;"></p>' +
+      '<div id="' + wrapId + '" style="display:none; margin-top:0.6rem;">' +
+        '<div class="table-responsive"><table class="data-table"><thead><tr></tr></thead>' +
+        '<tbody id="' + bodyId + '"></tbody></table></div>' +
+      '</div>';
+    container.appendChild(card);
+  }
+  card._qaConfig = cfg;
 
-  container.appendChild(card);
-
-  const toggle = document.getElementById(toggleId);
-  const wrap = document.getElementById(wrapId);
-  if (toggle && wrap) {
-    toggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const on = toggle.textContent.trim() === 'OFF';
-      toggle.textContent = on ? 'ON' : 'OFF';
-      toggle.classList.toggle('on', on);
-      wrap.style.display = on ? '' : 'none';
-    });
+  const head = card.querySelector('.qa-card-head');
+  if (head) head.className = 'qa-card-head qa-head-' + String(cfg.headerColor || 'blue');
+  const titleEl = card.querySelector('.qa-card-title');
+  if (titleEl) titleEl.textContent = cfg.title || 'Quick Access';
+  const subEl = card.querySelector('.info-page-sub');
+  if (subEl) {
+    subEl.textContent = cfg.subtitle || '';
+    subEl.style.display = cfg.subtitle ? '' : 'none';
   }
   const action = document.getElementById(actionId);
   if (action) {
-    action.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (typeof cfg.onAction === 'function') { cfg.onAction(); return; }
-      if (toggle && toggle.textContent.trim() === 'OFF') toggle.click();
-      if (wrap) {
-        wrap.style.display = '';
-        if (typeof wrap.scrollIntoView === 'function') {
-          try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-          catch (err) { wrap.scrollIntoView(); }
-        }
-      }
-    });
+    action.textContent = cfg.actionLabel || '';
+    action.style.display = cfg.actionLabel ? '' : 'none';
+    action.classList.toggle('blink', !!cfg.pending);
   }
+
+  const hasRowAction = !!cfg.rowAction;
+  const thead = card.querySelector('thead tr');
+  if (thead) {
+    thead.innerHTML = (cfg.columns || []).map((c) => '<th>' + escapeHtml(String(c)) + '</th>').join('')
+      + (hasRowAction ? '<th>' + escapeHtml(cfg.rowAction.header || 'Action') + '</th>' : '');
+  }
+
+  const toggle = document.getElementById(toggleId);
+  const wrap = document.getElementById(wrapId);
+  if (isNew) {
+    if (toggle && wrap) {
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const on = toggle.textContent.trim() === 'OFF';
+        toggle.textContent = on ? 'ON' : 'OFF';
+        toggle.classList.toggle('on', on);
+        wrap.style.display = on ? '' : 'none';
+      });
+    }
+    if (action) {
+      action.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const c = card._qaConfig || cfg;
+        if (typeof c.onAction === 'function') { c.onAction(); return; }
+        if (toggle && toggle.textContent.trim() === 'OFF') toggle.click();
+        else if (wrap) {
+          wrap.style.display = '';
+          if (typeof wrap.scrollIntoView === 'function') {
+            try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+            catch (err) { wrap.scrollIntoView(); }
+          }
+        }
+      });
+    }
+  }
+
   const tbody = document.getElementById(bodyId);
   const rows = Array.isArray(cfg.rows) ? cfg.rows : [];
   if (tbody) {
@@ -3230,7 +3253,8 @@ function buildQuickAccessCard(cfg) {
           rowBtn.textContent = cfg.rowAction.label || 'Action';
           rowBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (typeof cfg.rowAction.onClick === 'function') cfg.rowAction.onClick(row, idx);
+            const c = card._qaConfig || cfg;
+            if (c.rowAction && typeof c.rowAction.onClick === 'function') c.rowAction.onClick(row, idx);
           });
           actionTd.appendChild(rowBtn);
           tr.appendChild(actionTd);
@@ -3332,8 +3356,9 @@ async function loadQuickOutward() {
     });
     const data = await res.json();
     const all = (data.success && Array.isArray(data.data)) ? data.data : [];
-    // Sirf woh batches jin ka badge share abhi pending hai
-    const rows = all.filter((r) => !r.share_count && (r.trips || []).length);
+    // Outward ke saare records dikhte hain (share pending ho to hi blink)
+    const rows = all;
+    const pendingShare = rows.filter((r) => !r.share_count && (r.trips || []).length).length;
     buildQuickAccessCard({
       id: 'quickOutwardCard',
       label: 'Outward',
@@ -3341,21 +3366,22 @@ async function loadQuickOutward() {
       title: 'OUTWARD - Quick Access',
       subtitle: '',
       summary: '',
-      actionLabel: rows.length ? ('Share Badge (' + rows.length + ' pending)') : 'Waiting...',
-      pending: rows.length > 0,
-      columns: ['Inward No.', 'Customer', 'Quality', 'Trips', 'Bales'],
+      actionLabel: pendingShare ? ('Share Badge (' + pendingShare + ' pending)') : 'Waiting...',
+      pending: pendingShare > 0,
+      columns: ['Inward No.', 'Customer', 'Quality', 'Trips', 'Bales', 'Share Count'],
       rows: rows.map((r) => [r.inward_no, r.customer_name || '-', r.quality,
-        (r.trips || []).length, (r.bales || []).map((b) => b.number).join(', ')]),
+        (r.trips || []).length, (r.bales || []).map((b) => b.number).join(', '),
+        String(r.share_count || 0)]),
       rowAction: {
         header: 'Action',
         label: 'Share',
-        blink: rows.length > 0,
+        blink: pendingShare > 0,
         onClick: (row, idx) => {
           outwardPackedOrdersCache = rows;
           shareOutwardMergedBadge(idx);
         }
       },
-      emptyText: 'Sab badges share ho gaye — naya outward ka intezaar hai.'
+      emptyText: 'Koi outward record nahi.'
     });
   } catch (err) {
     console.error('Quick outward load error:', err);
