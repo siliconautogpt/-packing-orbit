@@ -3658,10 +3658,9 @@ select.form-input-plain {
 .dashboard-wrapper {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: stretch;
   gap: 0.8rem;
-  max-width: 760px;
   min-height: calc(100vh - 150px);
 }
 
@@ -3713,4 +3712,15 @@ select.form-input-plain {
 .quick-access-hint {
   font-size: 0.78rem;
   color: #93c5fd;
+}
+
+/* Dashboard footer me placeholders, button left */
+.dashboard-quick-row {
+  justify-content: flex-start;
+  align-self: flex-start;
+}
+.dashboard-footer {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 1rem;
 }

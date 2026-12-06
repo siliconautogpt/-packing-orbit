@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.1` (Dashboard header + Quick button)
+- **Current Version:** `v1.20.2` (Footer placeholder + left button)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 10:34:39 IST] - v1.20.2
+- **Session:** Dashboard footer placeholders + left Quick Access button.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne bataya: placeholders footer me honi chahiye thi aur Quick Access button left me — maine ulta kiya tha.
+  - Dashboard layout reorder: upar title, turant baad **left aligned blue Quick Access button**; blinking firm/license placeholder ab `.dashboard-footer` me (margin-top:auto se page ke niche).
+  - `.dashboard-wrapper` ki center/max-width hata diya taaki button actual left par rahe.
+  - Verify: served HTML me dashboard-footer, CSS me margin-top:auto, `/api/info` 200, DB v1.20.2.
+  - Rule **Section 15.68** update.
+  - Cache-busted `style.css?v=250` / `app.js?v=250`.
+  - Bumped version to `v1.20.2`.
 ### [2026-12-06 10:23:57 IST] - v1.20.1
 - **Session:** Dashboard header + license strip + blue Quick Access button.
 - **Agent:** OpenCode AI Assistant
@@ -4582,5 +4593,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.68 MANDATORY — Dashboard header + blue Quick Access button (v1.20.1)
 - Dashboard page sabse upar **Dashboard** heading hoti hai.
-- Uske turant neeche **license strip** card me firm name + license type (blinking green dot) dikhta hai.
+- Upar title ke baad **left aligned blue Quick Access button** hota hai.
+- Blinking firm/license placeholder **Dashboard footer** me hota hai (page ke niche), upar nahi.
 - Uske baad **left aligned solid blue "Quick Access" button** hota hai — aage is button se quick cards ek-ek karke develop honge.
