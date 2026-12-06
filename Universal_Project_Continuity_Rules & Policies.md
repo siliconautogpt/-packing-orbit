@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.0` (Red rich blinking confirm buttons)
+- **Current Version:** `v1.21.1` (Quick shell Dashboard-only)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 12:17:26 IST] - v1.21.1
+- **Session:** Quick Access shell sirf Dashboard par — doosre pages par hide.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: Transactions → Inward par tap karne par bhi Quick Access shell chal raha hai — har page par aa raha hai.
+  - Root cause: `#headerBelowStrip` `.app-layout` ke bahar, common header ke neeche hai — isliye har page par visible tha.
+  - Fix: `switchTab()` me strip ko tab === 'home' aur currentUser hone par hi dikhaya; baqi pages par hidden + `#quickAccessCards` band. `showAdminPanel()` me bhi strip hide.
+  - Verify: served JS me guard, `/api/info` 200, DB v1.21.1.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=259` / `app.js?v=259`.
+  - Bumped version to `v1.21.1`.
 ### [2026-12-06 12:07:24 IST] - v1.21.0
 - **Session:** Confirm buttons fully red rich UI + blink.
 - **Agent:** OpenCode AI Assistant

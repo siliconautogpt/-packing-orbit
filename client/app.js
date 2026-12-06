@@ -107,6 +107,14 @@ function switchTab(tab) {
     tab = 'home';
   }
 
+  // Quick Access shell sirf Dashboard (home) par — doosre pages par chhupa rahe
+  const headerBelow = document.getElementById('headerBelowStrip');
+  if (headerBelow) headerBelow.style.display = (tab === 'home' && currentUser) ? '' : 'none';
+  if (tab !== 'home') {
+    const cards = document.getElementById('quickAccessCards');
+    if (cards) cards.style.display = 'none';
+  }
+
   // Track where this page was opened from (origin-aware Back)
   if (!navigatingBack && tab !== currentViewKey) {
     viewHistory.push(currentViewKey);
@@ -525,6 +533,8 @@ function showAdminPanel(viewName) {
 
   const dashboard = document.getElementById('protectedDashboard');
   const panel = document.getElementById('adminControlPanelPage');
+  const headerBelow = document.getElementById('headerBelowStrip');
+  if (headerBelow) headerBelow.style.display = 'none';
 
   // Saare doosre pages chhupayein — overlap na ho
   ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage',    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage']
