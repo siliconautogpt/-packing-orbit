@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.23.5` (Professional blink buttons)
+- **Current Version:** `v1.23.6` (Compact blink override)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,15 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 23:17:18 IST] - v1.23.6
+- **Session:** Blink buttons ko aur strong chhota override.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: professional nahi hua, waisa hi lag raha hai (shayad purana cache/APK).
+  - `!important` ke saath final compact style: padding 0.14rem 0.4rem, font 0.6rem/600, radius 5px, shadow none, soft 1.8s blink.
+  - Verify: served CSS me `!important` rule, `/api/info` 200, DB v1.23.6.
+  - Cache-busted `style.css?v=278` / `app.js?v=278`.
+  - Bumped version to `v1.23.6`.
 ### [2026-12-06 21:02:27 IST] - v1.23.5
 - **Session:** Quick Access blinking buttons professional size.
 - **Agent:** OpenCode AI Assistant

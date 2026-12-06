@@ -3935,3 +3935,17 @@ select.form-input-plain {
 .quick-access-cards .qa-shell .qa-action {
   margin: 0 0 0.35rem;
 }
+
+/* Extra-compact blink buttons — override any older cached rule */
+.quick-access-cards .qa-shell .btn-action-reinstate.blink {
+  padding: 0.14rem 0.4rem !important;
+  font-size: 0.6rem !important;
+  font-weight: 600 !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  line-height: 1.2 !important;
+  animation: qaSoftBlink 1.8s ease-in-out infinite !important;
+}
+.quick-access-cards .qa-shell .qa-action {
+  margin: 0 0 0.25rem !important;
+}
