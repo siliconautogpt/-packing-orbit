@@ -3614,8 +3614,11 @@ async function openCompleteStatement() {
     }
 
     const d = new Date();
-    const ds = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
-    const fileName = 'complete-statement-' + ds + '.pdf';
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = String(d.getFullYear());
+    const firmSlug = String(firm.firm_name || currentUser.firmName || 'hanspackingfirm')
+      .toLowerCase().replace(/[^a-z0-9]/g, '') || 'hanspackingfirm';
+    const fileName = 'e-statment-' + firmSlug + '-' + mm + yyyy + '.pdf';
     const blob = doc.output('blob');
     const saved = await downloadReportPdf(blob, fileName);
     const msg = document.getElementById('completeStatementMsg');
@@ -3626,7 +3629,7 @@ async function openCompleteStatement() {
       msg.style.display = 'block';
     }
     showStatementDone(saved
-      ? (fileName + '\nDownloads/Packing Orbit me save ho gayi.')
+      ? (fileName + '\nMobile Downloads folder me save ho gayi.')
       : 'PDF save nahi ho paya. Dobara try karein.');
   } catch (err) {
     console.error('Complete statement error:', err);
@@ -3701,7 +3704,7 @@ function initAppUI() {
           reader.readAsDataURL(activeReportBlob);
         });
         const saved = window.PackingOrbitNative.savePdfToDownloads(dataUrl, activeReportName);
-        alert(saved ? ('PDF Downloads/Packing Orbit me save ho gayi: ' + activeReportName) : 'PDF save nahi ho paya.');
+        alert(saved ? ('PDF Mobile Downloads folder me save ho gayi: ' + activeReportName) : 'PDF save nahi ho paya.');
         if (saved) return;
       } catch (err) {
         console.warn('Native PDF save failed:', err);

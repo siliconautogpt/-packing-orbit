@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.23.2` (Generate & Download flow)
+- **Current Version:** `v1.23.3` (Statement filename + Downloads folder)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 20:43:44 IST] - v1.23.3
+- **Session:** Statement file name + download location.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - File name ab `e-statment-<firmslug>-<mmyyyy>.pdf` — jaise `e-statment-hanspackingfirm-122026.pdf`.
+  - Download location ab user ke mobile ke **Downloads** folder (root) — project directory / `Downloads/Packing Orbit` subfolder nahi.
+  - MainActivity MediaStore RELATIVE_PATH aur legacy fallback dono root Downloads par; success messages update.
+  - Verify: served JS me filename pattern + message, `/api/info` 200, DB v1.23.3.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=275` / `app.js?v=275`.
+  - Bumped version to `v1.23.3`.
 ### [2026-12-06 20:33:02 IST] - v1.23.2
 - **Session:** Generate & Download — alag PDF page nahi, direct download + Ok message.
 - **Agent:** OpenCode AI Assistant
@@ -4869,5 +4880,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
 - Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table).
-- User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** Ok modal dikta hai; alag PDF page nahi khulta. PDF app ke iframe me open hoti hai aur **Download PDF** native bridge se `Downloads/Packing Orbit` me save hoti hai (WebView anchor fallback ke saath).
+- User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** Ok modal dikta hai; alag PDF page nahi khulta. PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.
