@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.19.5` (Quick tables horizontal scroll)
+- **Current Version:** `v1.19.6` (Quick tables scroll — rebuild)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,9 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 10:05 IST] - v1.19.6
+- Session: v1.19.5 GitHub Actions build failure ke baad fresh rebuild.
+- Code same (quick tables horizontal scroll); version/cache bump for new tag.
 ### [2026-12-06 09:49:06 IST] - v1.19.5
 - **Session:** Quick access tables common left/right scroll.
 - **Agent:** OpenCode AI Assistant
