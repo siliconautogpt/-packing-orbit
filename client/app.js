@@ -3171,6 +3171,9 @@ function buildQuickAccessCard(cfg) {
     container.appendChild(card);
   }
   card._qaConfig = cfg;
+  const colorClass = 'qa-color-' + String(cfg.headerColor || 'blue');
+  Array.from(card.classList).forEach((c) => { if (c.startsWith('qa-color-')) card.classList.remove(c); });
+  card.classList.add(colorClass);
 
   const head = card.querySelector('.qa-card-head');
   if (head) head.className = 'qa-card-head qa-head-' + String(cfg.headerColor || 'blue');
