@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.9` (Quick cards fixed order/position)
+- **Current Version:** `v1.22.0` (Reports menu)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 18:29:14 IST] - v1.22.0
+- **Session:** Sidebar me Reports menu (Transactions aur Admin Control Panel ke beech).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Naya sidebar parent menu **Reports** with sub-options: **Complete Statement** aur **Customer's Statement**.
+  - `syncReportsNavItem()` — admin+employee ke liye, Transactions ke baad / Admin Control Panel se pehle insert.
+  - Do page sections add: `completeStatementPage`, `customerStatementPage` (title + table structure; abhi record nahi — aage develop hoga).
+  - `switchTab` pageMap, role guard aur hide lists update.
+  - Verify: served HTML me dono pages, JS me menu, `/api/info` 200, DB v1.22.0.
+  - Rule **Section 15.70** me record.
+  - Cache-busted `style.css?v=269` / `app.js?v=269`.
+  - Bumped version to `v1.22.0`.
 ### [2026-12-06 17:55:08 IST] - v1.21.9
 - **Session:** Quick Access cards fixed order + fixed position.
 - **Agent:** OpenCode AI Assistant
@@ -4797,3 +4809,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
 - `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai. Teeno cards pehle hi `initQuickAccessCards()` se **fixed order** me bante hain aur har card ka fixed slot (235px) hota hai — isliye position/order kabhi shift nahi hote. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
 - Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke buttons (pending + row action) usi ke header color me hote hain (green / purple / orange) aur blink karte rahte hain. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
+
+### 15.70 MANDATORY — Reports menu (v1.22.0)
+- Left sidebar me **Transactions** aur **Admin Control Panel** ke beech **Reports** parent menu hota hai.
+- Reports ke do sub-menu hain: **Complete Statement** aur **Customer's Statement**.
+- Dono menu admin + employee ko dikhte hain; har sub-menu apna page kholta hai.
+- Pages abhi structure/table ke saath taiyar hain — unka data aage develop hoga.

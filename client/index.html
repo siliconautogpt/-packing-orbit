@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Packing Orbit - a packing automation</title>
-  <link rel="stylesheet" href="style.css?v=268">
+  <link rel="stylesheet" href="style.css?v=269">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -741,6 +741,25 @@
         </div>
       </section>
 
+      <!-- REPORTS PAGES -->
+      <section class="info-page" id="completeStatementPage" style="display: none;">
+        <div class="info-page-card ledger-create-card">
+          <div class="ledger-card-top"><span class="ledger-card-badge">Reports</span></div>
+          <h2 class="info-page-title">Complete Statement</h2>
+          <p class="info-page-sub">Poore business ka complete statement yahan develop hoga.</p>
+          <div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Particular</th><th>Inward</th><th>Outward</th><th>Balance</th></tr></thead><tbody id="completeStatementBody"><tr><td colspan="5" style="text-align:center; color:#9ca3af;">Abhi koi record nahi.</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="info-page" id="customerStatementPage" style="display: none;">
+        <div class="info-page-card ledger-create-card">
+          <div class="ledger-card-top"><span class="ledger-card-badge">Reports</span></div>
+          <h2 class="info-page-title">Customer's Statement</h2>
+          <p class="info-page-sub">Customer-wise statement yahan develop hoga.</p>
+          <div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Customer</th><th>Inward</th><th>Outward</th><th>Balance</th></tr></thead><tbody id="customerStatementBody"><tr><td colspan="5" style="text-align:center; color:#9ca3af;">Abhi koi record nahi.</td></tr></tbody></table></div>
+        </div>
+      </section>
+
       <!-- 6. PROTECTED DASHBOARD VIEW (ONLY VISIBLE AFTER SUCCESSFUL LOGIN) -->
       <div class="dashboard-wrapper" id="protectedDashboard" style="display: none;">
         <section class="admin-control-panel-page" id="adminControlPanelPage" style="display: none;">
@@ -1365,6 +1384,6 @@
   </div>
 
   <script src="qrcode.js?v=1"></script>
-  <script src="app.js?v=268"></script>
+  <script src="app.js?v=269"></script>
 </body>
 </html>

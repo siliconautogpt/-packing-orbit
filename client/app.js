@@ -99,7 +99,7 @@ function switchTab(tab) {
   if (tab.startsWith('ledger') && !(currentUser && currentUser.role === 'admin')) {
     tab = 'home';
   }
-  if ((tab === 'inward' || tab === 'outward' || tab === 'packingOrders') &&
+  if ((tab === 'inward' || tab === 'outward' || tab === 'packingOrders' || tab === 'completeStatement' || tab === 'customerStatement') &&
       !(currentUser && ['admin', 'employee'].includes(currentUser.role))) {
     tab = 'home';
   }
@@ -128,6 +128,8 @@ function switchTab(tab) {
     inward: 'inwardPage',
     outward: 'outwardPage',
     packingOrders: 'packingOrdersPage',
+    completeStatement: 'completeStatementPage',
+    customerStatement: 'customerStatementPage',
     create: 'universalCreatePage',
     ledgerEdit: 'ledgerEditPage',
     ledgerDelete: 'ledgerDeletePage',
@@ -136,7 +138,7 @@ function switchTab(tab) {
     contacts: 'contactsPage'
   };
 
-  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'protectedDashboard', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'completeStatementPage', 'customerStatementPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -537,7 +539,7 @@ function showAdminPanel(viewName) {
   if (headerBelow) headerBelow.style.display = 'none';
 
   // Saare doosre pages chhupayein — overlap na ho
-  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage',    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage']
+  ['authGateContainer', 'adminControlPanelPage', 'universalCreatePage', 'pricingPage', 'ledgerPage',    'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'completeStatementPage', 'customerStatementPage', 'downloadPage', 'helpPage', 'contactsPage']
     .forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
@@ -3610,7 +3612,62 @@ function renderNavMenus(menus) {
   // Admin-only Ledger placeholder
   syncLedgerNavItem();
   syncOpsNavItems();
+  syncReportsNavItem();
   syncSupportNavItem();
+}
+
+// Reports — between Transactions and Admin Control Panel
+function syncReportsNavItem() {
+  const navList = document.getElementById('navList');
+  if (!navList) return;
+  const canAccess = !!(currentUser && ['admin', 'employee'].includes(currentUser.role));
+  const existing = navList.querySelector('.nav-item[data-menu="reports"]');
+  if (!canAccess) { if (existing) existing.remove(); return; }
+  if (existing) return;
+
+  const li = document.createElement('li');
+  li.className = 'nav-item ledger-parent';
+  li.setAttribute('data-menu', 'reports');
+  li.innerHTML = `
+    <a href="#reports" class="nav-link">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+          <path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>
+        </svg>
+      </span>
+      <span class="nav-label">Reports</span>
+      <svg class="ledger-chevron" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </a>
+    <ul class="nav-sublist">
+      <li class="nav-subitem" data-sub-menu="completeStatement"><a href="#completeStatement" class="nav-link"><span class="nav-label">Complete Statement</span></a></li>
+      <li class="nav-subitem" data-sub-menu="customerStatement"><a href="#customerStatement" class="nav-link"><span class="nav-label">Customer's Statement</span></a></li>
+    </ul>
+  `;
+
+  const parentLink = li.querySelector('.nav-link');
+  if (parentLink) parentLink.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    li.classList.toggle('expanded');
+    document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+    li.classList.add('active');
+  });
+  li.querySelectorAll('.nav-subitem').forEach((sub) => {
+    sub.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      document.querySelectorAll('.nav-item, .nav-subitem').forEach((el) => el.classList.remove('active'));
+      li.classList.add('active');
+      sub.classList.add('active');
+      switchTab(sub.getAttribute('data-sub-menu'));
+    });
+  });
+
+  const adminLi = navList.querySelector('.nav-item[data-menu="admin-control"]');
+  const supportLi = navList.querySelector('.nav-item[data-menu="support"]');
+  if (adminLi) navList.insertBefore(li, adminLi);
+  else if (supportLi) navList.insertBefore(li, supportLi);
+  else navList.appendChild(li);
 }
 
 // Support & Help — directly above Admin Control Panel
@@ -5324,7 +5381,7 @@ function renderAppUI(user) {
   const headerTabs = document.getElementById('headerTabs');
 
   // Any auth state change should return to the Home tab
-  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
+  ['universalCreatePage', 'pricingPage', 'ledgerPage', 'ledgerEditPage', 'ledgerDeletePage', 'inwardPage', 'outwardPage', 'packingOrdersPage', 'completeStatementPage', 'customerStatementPage', 'downloadPage', 'helpPage', 'contactsPage', 'adminControlPanelPage'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
