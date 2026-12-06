@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.23.6` (Compact blink override)
+- **Current Version:** `v1.24.0` (Professional blink chips)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 23:37:43 IST] - v1.24.0
+- **Session:** Blink buttons ko chhote professional chips me badla (structure change).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: CSS tweaks se kuch nahi badla — purity structure chahiye.
+  - Purana `btn-action-reinstate blink` button hata kar naya `qa-blink-chip` banaya: 6px white dot + text, 999px pill, padding 0.12rem 0.42rem, font 0.6rem/600, header color background.
+  - Blink ab **sirf dot** karta hai (`qaChipDotBlink`), poora button nahi — clean/professional.
+  - Header action aur row action dono ab isi chip ko use karte hain.
+  - Verify: served JS/me chip, CSS me animation, `/api/info` 200, DB v1.24.0.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=279` / `app.js?v=279`.
+  - Bumped version to `v1.24.0`.
 ### [2026-12-06 23:17:18 IST] - v1.23.6
 - **Session:** Blink buttons ko aur strong chhota override.
 - **Agent:** OpenCode AI Assistant
@@ -4898,7 +4910,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
 - `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai. Teeno cards pehle hi `initQuickAccessCards()` se **fixed order** me bante hain aur har card ka fixed slot (235px) hota hai — isliye position/order kabhi shift nahi hote. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
-- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke buttons (pending + row action) usi ke header color me hote hain (green / purple / orange) aur blink karte rahte hain. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
+- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke pending + row action buttons ab chhote `qa-blink-chip` pills hain — 6px white dot + text, header color background; blink sirf dot karta hai, poora button nahi. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
 
 ### 15.70 MANDATORY — Reports menu (v1.22.0)
 - Left sidebar me **Transactions** aur **Admin Control Panel** ke beech **Reports** parent menu hota hai.

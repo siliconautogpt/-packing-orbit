@@ -3164,7 +3164,7 @@ function buildQuickAccessCard(cfg) {
         '<h3 class="qa-card-title"></h3>' +
         '<button type="button" id="' + toggleId + '" class="qa-toggle-btn">OFF</button>' +
       '</div>' +
-      '<button type="button" id="' + actionId + '" class="btn-action-reinstate qa-action" style="display:none;"></button>' +
+      '<button type="button" id="' + actionId + '" class="qa-blink-chip qa-action" style="display:none;"></button>' +
       '<p class="info-page-sub" style="display:none;"></p>' +
       '<div id="' + wrapId + '" style="display:none; margin-top:0.6rem;">' +
         '<div class="table-responsive"><table class="data-table"><thead><tr></tr></thead>' +
@@ -3188,7 +3188,7 @@ function buildQuickAccessCard(cfg) {
   }
   const action = document.getElementById(actionId);
   if (action) {
-    action.textContent = cfg.actionLabel || '';
+    action.innerHTML = '<span class="qa-blink-dot"></span><span>' + escapeHtml(cfg.actionLabel || '') + '</span>';
     action.style.display = cfg.actionLabel ? '' : 'none';
     action.classList.toggle('blink', !!cfg.pending);
   }
@@ -3254,8 +3254,8 @@ function buildQuickAccessCard(cfg) {
           const actionTd = document.createElement('td');
           const rowBtn = document.createElement('button');
           rowBtn.type = 'button';
-          rowBtn.className = 'btn-action-reinstate' + (cfg.rowAction.blink ? ' blink' : '');
-          rowBtn.textContent = cfg.rowAction.label || 'Action';
+          rowBtn.className = 'qa-blink-chip' + (cfg.rowAction.blink ? ' blink' : '');
+          rowBtn.innerHTML = '<span class="qa-blink-dot"></span><span>' + escapeHtml(cfg.rowAction.label || 'Action') + '</span>';
           rowBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const c = card._qaConfig || cfg;

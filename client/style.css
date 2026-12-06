@@ -3949,3 +3949,38 @@ select.form-input-plain {
 .quick-access-cards .qa-shell .qa-action {
   margin: 0 0 0.25rem !important;
 }
+
+/* ===== PROFESSIONAL COMPACT BLINK CHIPS ===== */
+.qa-blink-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.42rem;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qa-blink-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  flex: 0 0 auto;
+}
+.qa-blink-chip.blink .qa-blink-dot {
+  animation: qaChipDotBlink 1.2s ease-in-out infinite;
+}
+@keyframes qaChipDotBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.qa-color-green .qa-blink-chip { background: #065f46; }
+.qa-color-purple .qa-blink-chip { background: #4c1d95; }
+.qa-color-orange .qa-blink-chip { background: #9a3412; }
+.qa-blink-chip:hover { filter: brightness(1.12); }
