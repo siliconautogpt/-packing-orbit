@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.19.3` (Quick cards user-friendly UX)
+- **Current Version:** `v1.19.4` (Quick cards compact clean)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 09:27:00 IST] - v1.19.4
+- **Session:** Quick cards overlap/scroll fix — wapas compact aur clean.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: teeno quick cards par Cancel/Back overlap hai aur kisi par nahi; Confirm Inward / Pack Now tap par screen bahar chala jata hai; bale panel itna bada ho jata hai ki screen se bahar.
+  - `installCardBackButtons()` ab `.quick-card` ko skip karta hai — Dashboard quick cards par koi injected back button nahi, overlap/missing dono khatam.
+  - Dashboard blink buttons ka `scrollIntoView` `block:'center'` se `block:'nearest'` — card screen se bahar nahi jata.
+  - Dashboard bale panel compact: table max-height 210px (scroll), chhote bale boxes (42x34), panel padding chhota, Quick card me sirf pehle 10 bales + "+N aur bale".
+  - Verify: served JS me quick-card skip + nearest scroll, CSS me compact rules, `/api/info` 200, DB v1.19.4.
+  - Rule **Section 15.67** update.
+  - Cache-busted `style.css?v=244` / `app.js?v=244`.
+  - Bumped version to `v1.19.4`.
 ### [2026-12-06 08:57:10 IST] - v1.19.3
 - **Session:** Dashboard quick cards user-friendlyUX.
 - **Agent:** OpenCode AI Assistant
@@ -4516,7 +4528,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.67 MANDATORY — Dashboard par teen compact Quick Access cards (v1.19.0)
 - Dashboard par **sirf teen** quick cards hote hain — 4th "Dashboard" placeholder card hataya gaya hai. Order me: **Inward — Quick Access**, **Packing Orbit — Quick Access**, **Outward — Quick Access** — sab compact.
-- Har card ka toggle default OFF; tap par hi table dikhti hai (toggle ke paas "Show" label). Card header me color-coded badge + live summary pill (pending count / All clear) hoti hai. Sab blink buttons bade, bold aur red hote hain. Dashboard ke teeno cards vertically center me hote hain.
+- Dashboard quick cards par koi injected Cancel/Back button nahi (overlap nahi). Har card ka toggle default OFF; tap par hi table dikhti hai (toggle ke paas "Show" label). Blink button par scrollIntoView "nearest" — screen bahar nahi. Bale panel/table compact, quick card me 10 bales tak + "+N aur bale". Card header me color-coded badge + live summary pill (pending count / All clear) hoti hai. Sab blink buttons bade, bold aur red hote hain. Dashboard ke teeno cards vertically center me hote hain.
 - Inward: pending confirmation par **Confirm Inward (N pending)** blink + per-row Confirm.
 - Packing Orbit: pending packing orders par **Pack Now (N pending)** blink; bale selection panel Cancel/Back se minimize.
 - Outward: badge share pending (share_count=0) par **Share Badge (N pending)** blink (admin).

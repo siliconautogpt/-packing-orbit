@@ -214,7 +214,7 @@ function installCardBackButtons() {
   document.querySelectorAll('.card-back-top, .card-back-btn').forEach((el) => el.remove());
 
   // Sirf andarle cards — wrapper (jinme doosra card hai) aur pricing page skip
-  const targets = Array.from(document.querySelectorAll('.info-page-card')).filter((el) => !el.querySelector('.info-page-card'));
+  const targets = Array.from(document.querySelectorAll('.info-page-card')).filter((el) => !el.querySelector('.info-page-card') && !el.classList.contains('quick-card'));
   targets.forEach((card) => {
     if (card.querySelector('.card-back-top')) return;
     card.style.position = card.style.position || 'relative';
@@ -1703,7 +1703,8 @@ function renderPackingBalePanel() {
     const grid = panel.querySelector('.packing-bale-grid');
     if (grid) {
       grid.innerHTML = '';
-      (rec.bales || []).forEach((b) => {
+      const maxBales = panel.closest('.quick-card') ? 10 : 30;
+      (rec.bales || []).slice(0, maxBales).forEach((b) => {
         const box = document.createElement('button');
         box.type = 'button';
         box.className = 'packing-bale-box' + (b.packed ? ' packed' : '');
@@ -1717,6 +1718,12 @@ function renderPackingBalePanel() {
         }
         grid.appendChild(box);
       });
+      if ((rec.bales || []).length > maxBales) {
+        const more = document.createElement('span');
+        more.className = 'form-hint';
+        more.textContent = '+ ' + ((rec.bales || []).length - maxBales) + ' aur bale';
+        grid.appendChild(more);
+      }
     }
     const progress = panel.querySelector('.packing-bale-progress');
     if (progress) {
@@ -3334,7 +3341,7 @@ function initAppUI() {
       if (wrap) {
         wrap.style.display = '';
         if (typeof wrap.scrollIntoView === 'function') {
-          try { wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
           catch (err) { wrap.scrollIntoView(); }
         }
       }
@@ -3352,7 +3359,7 @@ function initAppUI() {
     if (wrap) {
       wrap.style.display = '';
       if (typeof wrap.scrollIntoView === 'function') {
-        try { wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
         catch (err) { wrap.scrollIntoView(); }
       }
     }

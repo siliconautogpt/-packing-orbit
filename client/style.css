@@ -3747,3 +3747,31 @@ select.form-input-plain {
   font-weight: 700;
   padding: 0.4rem 0.8rem;
 }
+
+/* ===== QUICK CARD COMPACT FIX ===== */
+.quick-card .table-responsive {
+  max-height: 210px;
+  overflow: auto;
+}
+.quick-card .packing-bale-panel {
+  background: #f8fafc;
+  padding: 0.5rem 0.6rem;
+  margin: 0.4rem 0;
+}
+.quick-card .packing-bale-grid {
+  gap: 0.35rem;
+  margin: 0.4rem 0;
+}
+.quick-card .packing-bale-grid .packing-bale-box {
+  min-width: 42px;
+  height: 34px;
+  font-size: 1rem;
+  line-height: 32px;
+}
+.quick-card .packing-bale-progress {
+  font-size: 0.7rem;
+  margin: 0;
+}
+.quick-card .group-table-title {
+  font-size: 0.75rem;
+}
