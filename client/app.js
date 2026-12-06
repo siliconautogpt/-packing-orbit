@@ -174,6 +174,7 @@ function switchTab(tab) {
   if (tab === 'inward') { loadInwardMeta(); loadInwardList(); }
   if (tab === 'outward') { loadOutwardMeta(); loadOutwardList(); }
   if (tab === 'packingOrders') loadPackingOrders();
+  if (tab === 'completeStatement') openCompleteStatement();
 
   installCardBackButtons();
 
@@ -3409,6 +3410,164 @@ async function loadQuickOutward() {
   }
 }
 
+// ===== REPORT PDF (A4, fixed margins) =====
+let activeReportUrl = '';
+let activeReportName = '';
+
+function showReportPdf(fileName) {
+  const modal = document.getElementById('reportPdfModal');
+  const frame = document.getElementById('reportPdfFrame');
+  if (!modal || !frame) return;
+  activeReportName = fileName || 'report.pdf';
+  activeReportUrl = URL.createObjectURL(document._reportBlob);
+  frame.src = activeReportUrl;
+  modal.classList.add('open');
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url, {
+    headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+  });
+  return res.json();
+}
+
+function pdfDrawTable(doc, startY, headers, rows, widths, endY) {
+  const M = 15;
+  let y = startY;
+  const drawHead = () => {
+    doc.setFillColor(31, 41, 55);
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    let x = M;
+    headers.forEach((h, idx) => {
+      doc.rect(x, y - 5, widths[idx], 8, 'F');
+      doc.text(String(h), x + 1.5, y, { maxWidth: widths[idx] - 3 });
+      x += widths[idx];
+    });
+    y += 10;
+    doc.setTextColor(17, 24, 39);
+    doc.setFont('helvetica', 'normal');
+  };
+  drawHead();
+
+  rows.forEach((row) => {
+    const cells = row.map((v, idx) => doc.splitTextToSize(String(v == null || v === '' ? '-' : v), widths[idx] - 3));
+    const lines = Math.max.apply(null, cells.map((c) => c.length));
+    const h = Math.max(7, lines * 3.6 + 2);
+    if (y + h > endY) {
+      doc.addPage();
+      y = M + 4;
+      drawHead();
+    }
+    let x = M;
+    cells.forEach((linesArr, idx) => {
+      doc.setFontSize(7);
+      doc.text(linesArr, x + 1.5, y - 2);
+      x += widths[idx];
+    });
+    y += h;
+    doc.setDrawColor(209, 213, 219);
+    doc.line(M, y - 2, M + widths.reduce((a, b) => a + b, 0), y - 2);
+  });
+  return y + 6;
+}
+
+async function openCompleteStatement() {
+  if (!(currentUser && currentUser.role === 'admin')) {
+    alert('Report sirf Admin ke liye hai.');
+    return;
+  }
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('PDF library load nahi hui.');
+    return;
+  }
+  try {
+    const [inwardData, outwardData, firmsData] = await Promise.all([
+      fetchJson('/api/inward/list'),
+      fetchJson('/api/outward/list'),
+      fetchJson('/api/admin/firms')
+    ]);
+    const inward = (inwardData.success && inwardData.data) ? inwardData.data : [];
+    const outward = (outwardData.success && outwardData.data) ? outwardData.data : [];
+    const firms = (firmsData.success && firmsData.data) ? firmsData.data : [];
+    const firm = firms.find((f) => f.id === (currentUser.firmId || 1)) || firms[0] || {};
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const M = 15, RIGHT = 195, BOTTOM = 282;
+    let y = M + 4;
+
+    // Page 1 header — license paid firm name + address
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, y);
+    y += 7;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    const addr = [firm.address, firm.city].filter(Boolean).join(', ') || '-';
+    doc.text('Address: ' + addr, M, y);
+    y += 5;
+    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, y);
+    y += 4;
+    doc.setDrawColor(6, 95, 70);
+    doc.setLineWidth(0.6);
+    doc.line(M, y, RIGHT, y);
+    y += 10;
+
+    // Report title
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('COMPLETE STATEMENT', 105, y, { align: 'center' });
+    y += 4;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text('Part 1: Inwarded Data   |   Part 2: Outwarded Data', 105, y, { align: 'center' });
+    y += 10;
+
+    // Part 1
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('PART 1 - INWARDED DATA', M, y);
+    y += 6;
+    const inHeaders = ['Date', 'Inward No', 'Customer', 'Quality', 'Takha', 'Bales', 'Godown', 'Bale Nos'];
+    const inWidths = [22, 28, 26, 34, 13, 13, 18, 26];
+    const inRows = inward.map((r) => [r.inward_at, r.inward_no, r.customer_name || r.mobile_number, r.quality,
+      r.total_takha, r.total_bales, r.godown_confirmed ? 'Confirmed' : 'Pending', r.bale_numbers]);
+    y = pdfDrawTable(doc, y, inHeaders, inRows, inWidths, BOTTOM);
+
+    // Part 2
+    if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('PART 2 - OUTWARDED DATA', M, y);
+    y += 6;
+    const outHeaders = ['Date', 'Outward No', 'Customer', 'Quality', 'Takha', 'Bales', 'Transport'];
+    const outWidths = [22, 28, 26, 36, 13, 13, 42];
+    const outRows = outward.map((r) => [r.outward_at, r.outward_no, r.customer_name, r.quality,
+      r.total_takha, r.total_bales, r.transport || '-']);
+    y = pdfDrawTable(doc, y, outHeaders, outRows, outWidths, BOTTOM);
+
+    // Page numbers
+    const pages = doc.getNumberOfPages();
+    for (let pg = 1; pg <= pages; pg++) {
+      doc.setPage(pg);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text('Page ' + pg + ' / ' + pages, 105, 290, { align: 'center' });
+    }
+
+    const d = new Date();
+    const ds = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+    const fileName = 'complete-statement-' + ds + '.pdf';
+    document._reportBlob = doc.output('blob');
+    showReportPdf(fileName);
+  } catch (err) {
+    console.error('Complete statement error:', err);
+    alert('Report nahi ban paya: ' + err.message);
+  }
+}
+
 function initAppUI() {
   const safe = (fn) => { try { fn(); } catch (err) { console.error('Init error:', fn && fn.name, err); } };
 
@@ -3447,6 +3606,24 @@ function initAppUI() {
   safe(loadQuickOutward);
   safe(installCardBackButtons);
   safe(wireBackButtons);
+
+  const reportClose = document.getElementById('reportPdfCloseBtn');
+  if (reportClose) reportClose.addEventListener('click', () => {
+    const modal = document.getElementById('reportPdfModal');
+    const frame = document.getElementById('reportPdfFrame');
+    if (frame) frame.src = '';
+    if (modal) modal.classList.remove('open');
+  });
+  const reportDownload = document.getElementById('reportPdfDownloadBtn');
+  if (reportDownload) reportDownload.addEventListener('click', () => {
+    if (!activeReportUrl) return;
+    const a = document.createElement('a');
+    a.href = activeReportUrl;
+    a.download = activeReportName || 'report.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
 
   const quickBtn = document.getElementById('dashboardQuickAccessBtn');
   if (quickBtn) quickBtn.addEventListener('click', () => {

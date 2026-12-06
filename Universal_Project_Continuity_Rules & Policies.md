@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.22.1` (Reports menu after login)
+- **Current Version:** `v1.23.0` (Complete Statement PDF)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 18:55:57 IST] - v1.23.0
+- **Session:** Complete Statement report — A4 PDF with fixed margins.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - jsPDF (UMD, 410KB) client me vendor kiya; `jspdf.umd.min.js` script tag add.
+  - `openCompleteStatement()`: admin-only; `/api/inward/list`, `/api/outward/list`, `/api/admin/firms` se data; A4 portrait, 15mm fixed margins all sides.
+  - Page 1 header: license paid firm name + address/city/mobile/GSTIN; title "COMPLETE STATEMENT".
+  - Part 1 = Inwarded Data (inward DB/table), Part 2 = Outwarded Data (outward DB/table) — dono merge, page breaks + page numbers.
+  - PDF app ke andar `#reportPdfFrame` iframe me open; **Download PDF** button se file download; Close button.
+  - Verify: served jspdf 200/420KB, app.js me loader, HTML me viewer, Node me jsPDF se test PDF `%PDF-1.3` 3284 bytes, `/api/info` 200, DB v1.23.0.
+  - Rule **Section 15.71** me record.
+  - Cache-busted `style.css?v=271` / `app.js?v=271`.
+  - Bumped version to `v1.23.0`.
 ### [2026-12-06 18:35:45 IST] - v1.22.1
 - **Session:** Reports menu login ke baad dikhne ka fix.
 - **Agent:** OpenCode AI Assistant
@@ -4826,3 +4839,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Reports ke do sub-menu hain: **Complete Statement** aur **Customer's Statement**.
 - Dono menu admin + employee ko dikhte hain; har sub-menu apna page kholta hai. `renderAppUI()` ke end me `syncReportsNavItem()` chalta hai — login ke turant baad menu dikhta hai.
 - Pages abhi structure/table ke saath taiyar hain — unka data aage develop hoga.
+
+### 15.71 MANDATORY — Report PDF format (v1.23.0)
+- Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
+- Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
+- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table).
+- PDF app ke andar iframe me open hoti hai aur **Download PDF** button se download bhi hoti hai.
+- Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.

@@ -3905,3 +3905,15 @@ select.form-input-plain {
   min-height: 0;
   overflow: auto;
 }
+
+/* ===== REPORT PDF VIEWER ===== */
+.report-pdf-modal {
+  width: min(960px, 96vw);
+  max-height: 94vh;
+  overflow: auto;
+}
+.report-pdf-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.3rem 0 0.7rem;
+}
