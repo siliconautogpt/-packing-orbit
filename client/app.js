@@ -3189,6 +3189,7 @@ function buildQuickAccessCard(cfg) {
   const action = document.getElementById(actionId);
   if (action) {
     action.innerHTML = '<span class="qa-blink-dot"></span><span>' + escapeHtml(cfg.actionLabel || '') + '</span>';
+    action.title = cfg.actionTitle || cfg.actionLabel || '';
     action.style.display = cfg.actionLabel ? '' : 'none';
     action.classList.toggle('blink', !!cfg.pending);
   }
@@ -3309,7 +3310,8 @@ async function loadQuickInward() {
       title: 'INWARD - Quick Access',
       subtitle: '',
       summary: '',
-      actionLabel: rows.length ? (rows.length + ' Confirm pending') : 'Waiting...',
+      actionLabel: rows.length ? String(rows.length) : '0',
+      actionTitle: rows.length ? (rows.length + ' Confirm pending') : 'Waiting...',
       pending: rows.length > 0,
       columns: ['Inward No.', 'Customer', 'Quality', 'Total Bales', 'Status', 'Godown'],
       rows: rows.map((r) => [r.inward_no, r.customer_name || r.mobile_number, r.quality,
@@ -3347,7 +3349,8 @@ async function loadQuickPacking() {
       title: 'PACKING ORDERS - Quick Access',
       subtitle: '',
       summary: '',
-      actionLabel: rows.length ? ('Pack Now (' + rows.length + ' pending)') : 'Waiting...',
+      actionLabel: rows.length ? String(rows.length) : '0',
+      actionTitle: rows.length ? ('Pack Now (' + rows.length + ' pending)') : 'Waiting...',
       pending: rows.length > 0,
       columns: ['Inward No.', 'Customer', 'Quality', 'Bales to Pack', 'Total'],
       rows: rows.map((r) => [r.inward_no, r.customer_name || r.mobile_number, r.quality,
@@ -3383,7 +3386,8 @@ async function loadQuickOutward() {
       title: 'OUTWARD - Quick Access',
       subtitle: '',
       summary: '',
-      actionLabel: pendingShare ? ('Share Badge (' + pendingShare + ' pending)') : 'Waiting...',
+      actionLabel: pendingShare ? String(pendingShare) : '0',
+      actionTitle: pendingShare ? ('Share Badge (' + pendingShare + ' pending)') : 'Waiting...',
       pending: pendingShare > 0,
       columns: ['Inward No.', 'Customer', 'Quality', 'Trips', 'Bales', 'Share Count'],
       rows: rows.map((r) => [r.inward_no, r.customer_name || '-', r.quality,

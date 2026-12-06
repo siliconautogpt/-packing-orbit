@@ -3984,3 +3984,10 @@ select.form-input-plain {
 .qa-color-purple .qa-blink-chip { background: #4c1d95; }
 .qa-color-orange .qa-blink-chip { background: #9a3412; }
 .qa-blink-chip:hover { filter: brightness(1.12); }
+
+/* Blink chip compact + left aligned */
+.quick-access-cards .qa-shell .qa-action {
+  align-self: flex-start;
+  margin-right: auto;
+  margin-left: 0;
+}
