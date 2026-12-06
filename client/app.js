@@ -3324,6 +3324,44 @@ async function loadQuickPacking() {
   }
 }
 
+async function loadQuickOutward() {
+  if (!(currentUser && currentUser.role === 'admin')) return;
+  try {
+    const res = await fetch('/api/outward/packed-orders', {
+      headers: { 'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session') }
+    });
+    const data = await res.json();
+    const all = (data.success && Array.isArray(data.data)) ? data.data : [];
+    // Sirf woh batches jin ka badge share abhi pending hai
+    const rows = all.filter((r) => !r.share_count && (r.trips || []).length);
+    buildQuickAccessCard({
+      id: 'quickOutwardCard',
+      label: 'Outward',
+      headerColor: 'orange',
+      title: 'OUTWARD - Quick Access',
+      subtitle: '',
+      summary: '',
+      actionLabel: rows.length ? ('Share Badge (' + rows.length + ' pending)') : 'Waiting...',
+      pending: rows.length > 0,
+      columns: ['Inward No.', 'Customer', 'Quality', 'Trips', 'Bales'],
+      rows: rows.map((r) => [r.inward_no, r.customer_name || '-', r.quality,
+        (r.trips || []).length, (r.bales || []).map((b) => b.number).join(', ')]),
+      rowAction: {
+        header: 'Action',
+        label: 'Share',
+        blink: rows.length > 0,
+        onClick: (row, idx) => {
+          outwardPackedOrdersCache = rows;
+          shareOutwardMergedBadge(idx);
+        }
+      },
+      emptyText: 'Sab badges share ho gaye — naya outward ka intezaar hai.'
+    });
+  } catch (err) {
+    console.error('Quick outward load error:', err);
+  }
+}
+
 function initAppUI() {
   const safe = (fn) => { try { fn(); } catch (err) { console.error('Init error:', fn && fn.name, err); } };
 
@@ -3358,6 +3396,7 @@ function initAppUI() {
   safe(initDeleteGroup);
   safe(loadQuickInward);
   safe(loadQuickPacking);
+  safe(loadQuickOutward);
   safe(installCardBackButtons);
   safe(wireBackButtons);
 
@@ -5122,6 +5161,7 @@ window.shareOutwardMergedBadge = async function(idx) {
       body: JSON.stringify({ sourceInwardId: Number(rec.id) })
     });
     loadOutwardPackedOrders();
+    loadQuickOutward();
   } catch (err) {
     console.warn('Badge share count error:', err);
   }
@@ -5307,6 +5347,7 @@ function renderAppUI(user) {
       loadAdminFirmList();
       loadQuickInward();
       loadQuickPacking();
+      loadQuickOutward();
     } else if (user.role === 'employee') {
       loadQuickPacking();
     }

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.4` (Packing card compact font)
+- **Current Version:** `v1.21.5` (Outward Quick card)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 17:05:49 IST] - v1.21.5
+- **Session:** Outward — Quick Access card (dark orange).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: isi tarah Outward Quick Access — dark orange colour.
+  - `loadQuickOutward()`: `/api/outward/packed-orders` se sirf woh batches jin ka badge share pending hai (`share_count=0` + trips); common shell se card (headerColor orange), title "OUTWARD - Quick Access", "Share Badge (N pending)" red blinking, per-row Share → merged badge share.
+  - Order: Inward → Packing Orders → Outward; admin login par; share ke baad refresh.
+  - CSS `.qa-head-orange` + compact font (Packing card jaisa).
+  - Verify: served JS title, CSS orange, `/api/info` 200, DB v1.21.5.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=263` / `app.js?v=263`.
+  - Bumped version to `v1.21.5`.
 ### [2026-12-06 16:36:40 IST] - v1.21.4
 - **Session:** Packing Orders Quick Access font chota.
 - **Agent:** OpenCode AI Assistant
@@ -4736,4 +4748,4 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
 - `setQuickCardSummary(cardId, text)` se summary live update hoti hai.
-- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), phir Outward. Har card me red blinking pending button + per-row action. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
+- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card me red blinking pending button + per-row action. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.

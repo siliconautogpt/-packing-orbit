@@ -3840,3 +3840,12 @@ select.form-input-plain {
 #quickPackingCard .data-table th { font-size: 0.62rem; }
 #quickPackingCard .data-table td { font-size: 0.7rem; padding: 0.4rem 0.45rem; }
 #quickPackingCard .btn-action-reinstate { font-size: 0.72rem; padding: 0.32rem 0.6rem; }
+
+.qa-head-orange { background: #9a3412; color: #ffffff; }
+.qa-head-orange .qa-toggle-btn.on { color: #9a3412; }
+#quickOutwardCard .qa-card-title { font-size: 0.82rem; }
+#quickOutwardCard .info-page-sub { font-size: 0.72rem; }
+#quickOutwardCard .data-table { font-size: 0.72rem; }
+#quickOutwardCard .data-table th { font-size: 0.62rem; }
+#quickOutwardCard .data-table td { font-size: 0.7rem; padding: 0.4rem 0.45rem; }
+#quickOutwardCard .btn-action-reinstate { font-size: 0.72rem; padding: 0.32rem 0.6rem; }
