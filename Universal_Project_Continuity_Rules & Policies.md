@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.20.6` (Inward Quick Access card)
+- **Current Version:** `v1.20.7` (Quick card visible after login)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 11:32:37 IST] - v1.20.7
+- **Session:** Inward Quick Access card login par dikhne ka fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: kuch bhi develop nahi hua — card screen par aa hi nahi raha.
+  - Root cause: `loadQuickInward()` sirf `initAppUI()` (boot) se chalata tha — us waqt `currentUser` null hota hai, isliye function early return karta hai. Login ke baad `renderAppUI()` me call nahi tha.
+  - Fix: `renderAppUI()` ke admin branch me `loadQuickInward()` add — ab login/session-restore ke turant baad card ban jata hai.
+  - Verify: served JS me 2 calls (confirm + login), `/api/info` 200, DB v1.20.7.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=255` / `app.js?v=255`.
+  - Bumped version to `v1.20.7`.
 ### [2026-12-06 11:19:42 IST] - v1.20.6
 - **Session:** Common shell par pehla card — Inward Quick Access (sirf pending).
 - **Agent:** OpenCode AI Assistant

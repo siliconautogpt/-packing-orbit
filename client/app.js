@@ -5254,6 +5254,7 @@ function renderAppUI(user) {
     if (user.role === 'admin') {
       loadAdminLoginLogs();
       loadAdminFirmList();
+      loadQuickInward();
     }
   } else {
     // Show Mandatory Login Gate, Hide Protected Content
