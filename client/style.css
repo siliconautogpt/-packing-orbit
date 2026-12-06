@@ -3884,3 +3884,24 @@ select.form-input-plain {
 .qa-shell.qa-color-orange .btn-action-reinstate.blink {
   animation: qaHeaderBlink 1s ease-in-out infinite;
 }
+
+/* Har Quick Access card apne fixed slot me — rows badalne par bhi shift nahi */
+.quick-access-cards .qa-shell {
+  height: 235px;
+  max-height: 235px;
+  min-height: 235px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.quick-access-cards .qa-shell > div[id$="Wrap"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.quick-access-cards .qa-shell > div[id$="Wrap"] .table-responsive {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}

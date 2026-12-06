@@ -3280,6 +3280,16 @@ function setQuickCardSummary(cardId, text) {
   if (el) el.textContent = String(text);
 }
 
+// Teeno cards ko pehle hi fixed order me banao — async loaders sirf update karenge
+function initQuickAccessCards() {
+  buildQuickAccessCard({ id: 'quickInwardCard', headerColor: 'green',
+    title: 'INWARD - Quick Access', columns: ['Inward No.', 'Customer', 'Quality', 'Total Bales', 'Status', 'Godown'], rows: [], emptyText: 'Koi pending record nahi.' });
+  buildQuickAccessCard({ id: 'quickPackingCard', headerColor: 'purple',
+    title: 'PACKING ORDERS - Quick Access', columns: ['Inward No.', 'Customer', 'Quality', 'Bales to Pack', 'Total'], rows: [], emptyText: 'Koi packing order nahi.' });
+  buildQuickAccessCard({ id: 'quickOutwardCard', headerColor: 'orange',
+    title: 'OUTWARD - Quick Access', columns: ['Inward No.', 'Customer', 'Quality', 'Trips', 'Bales', 'Share Count'], rows: [], emptyText: 'Koi outward record nahi.' });
+}
+
 async function loadQuickInward() {
   if (!(currentUser && currentUser.role === 'admin')) return;
   try {
@@ -3429,6 +3439,7 @@ function initAppUI() {
   safe(initOutwardEdit);
   safe(initInwardEdit);
   safe(initDeleteGroup);
+  safe(initQuickAccessCards);
   safe(loadQuickInward);
   safe(loadQuickPacking);
   safe(loadQuickOutward);

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.21.8` (Buttons match header colors)
+- **Current Version:** `v1.21.9` (Quick cards fixed order/position)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-06 17:55:08 IST] - v1.21.9
+- **Session:** Quick Access cards fixed order + fixed position.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: cards phir shift/move ho rahe hain — apne order me fix rahein.
+  - Root cause 1: teeno async loaders alag-alag time par card append karte the — order badal jata tha.
+  - Fix 1: `initQuickAccessCards()` pehle hi teeno cards ko **fixed order** me banata hai (Inward → Packing → Outward); loaders sirf maujooda card ko update karte hain.
+  - Root cause 2: rows badalne se card height badalti thi.
+  - Fix 2: har card ko fixed slot `height/min-height/max-height: 235px`; table apne andar scroll karti hai — position fix.
+  - Verify: served JS me init function, CSS me fixed height, `/api/info` 200, DB v1.21.9.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=268` / `app.js?v=268`.
+  - Bumped version to `v1.21.9`.
 ### [2026-12-06 17:47:49 IST] - v1.21.8
 - **Session:** Quick Access buttons header color ke according.
 - **Agent:** OpenCode AI Assistant
@@ -4782,5 +4795,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.69 MANDATORY — Common Quick Access shell (v1.20.5)
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
-- `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai, isliye position fix rehti hai. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
+- `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai. Teeno cards pehle hi `initQuickAccessCards()` se **fixed order** me bante hain aur har card ka fixed slot (235px) hota hai — isliye position/order kabhi shift nahi hote. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
 - Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke buttons (pending + row action) usi ke header color me hote hain (green / purple / orange) aur blink karte rahte hain. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
