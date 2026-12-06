@@ -3719,3 +3719,31 @@ select.form-input-plain {
   max-width: 760px;
   min-height: calc(100vh - 150px);
 }
+
+/* ===== QUICK CARD UX ===== */
+.quick-card .ledger-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.quick-card .quick-summary {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+}
+.quick-card .dash-toggle-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+}
+.quick-card .badge-inward { background: #065f46; color: #fff; }
+.quick-card .badge-packing { background: #1d4ed8; color: #fff; }
+.quick-card .badge-outward { background: #991b1b; color: #fff; }
+.quick-card.compact .btn-action-reinstate {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.8rem;
+}

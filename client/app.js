@@ -1666,6 +1666,8 @@ async function loadPackingOrders() {
       });
     });
     renderPackingBalePanel();
+    const pkSum = document.getElementById('packingQuickSummary');
+    if (pkSum) pkSum.textContent = rows.length ? (rows.length + ' to pack') : 'All packed';
     const packBtn = document.getElementById('quickPackBlinkBtn');
     if (packBtn) {
       packBtn.style.display = rows.length ? 'inline-block' : 'none';
@@ -1780,6 +1782,8 @@ async function loadQuickOutward() {
         });
       }
     }
+    const outSum = document.getElementById('outwardQuickSummary');
+    if (outSum) outSum.textContent = rows.length ? (rows.length + ' batches') : 'No outward';
     const pendingShare = currentUser && currentUser.role === 'admin'
       ? rows.filter((r) => !r.share_count && (r.trips || []).length).length : 0;
     const btn = document.getElementById('quickOutwardBlinkBtn');
@@ -1853,6 +1857,8 @@ async function loadDashboardInward(resetToggle) {
         });
       }
     }
+    const inSum = document.getElementById('inwardQuickSummary');
+    if (inSum) inSum.textContent = pendingRows.length ? (pendingRows.length + ' confirm pending') : 'All clear';
     const btn = document.getElementById('dashboardConfirmBlinkBtn');
     if (btn) {
       btn.style.display = 'inline-block';
