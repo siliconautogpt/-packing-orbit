@@ -3575,12 +3575,12 @@ async function openCompleteStatement() {
     doc.text('PACKING ORBIT', M, headerTop);
     doc.setTextColor(17, 24, 39);
     doc.setFontSize(14);
-    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 7);
+    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 3.5);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     const addr = [firm.address, firm.city].filter(Boolean).join(', ') || '-';
-    doc.text('Address: ' + addr, M, headerTop + 13);
-    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 18);
+    doc.text('Address: ' + addr, M, headerTop + 3.5);
+    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 9);
 
     const fmtPeriod = (v) => {
       if (!v) return 'All';
@@ -3594,14 +3594,14 @@ async function openCompleteStatement() {
     doc.text('E-Statement', RIGHT, headerTop, { align: 'right' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.text('Statement Period: ' + period, RIGHT, headerTop + 6, { align: 'right' });
-    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 12, { align: 'right' });
+    doc.text('Statement Period: ' + period, RIGHT, headerTop + 3, { align: 'right' });
+    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 6, { align: 'right' });
 
-    y = headerTop + 23;
+    y = headerTop + 12;
     doc.setDrawColor(6, 95, 70);
     doc.setLineWidth(0.25);
     doc.line(M, y, RIGHT, y);
-    y += 5;
+    y += 2.5;
 
     const num = (v) => Number(v || 0);
     const ddmmyyyy = (s) => String(s || '').slice(0, 10) || '-';
@@ -3613,7 +3613,7 @@ async function openCompleteStatement() {
     doc.setFontSize(8);
     doc.text('Inwarded Data', M, y);
     doc.setTextColor(17, 24, 39);
-    y += 3;
+    y += 1.5;
     const inHeaders = ['Inward Date', 'Inward No.', 'Customer Name', 'Customer Code', 'Customer Token', 'Quality', 'Bale Numbers'];
     const inWidths = [20, 26, 26, 22, 24, 34, 28];
     const inRows = inward.map((r) => [ddmmyyyy(r.inward_at), r.inward_no,
@@ -3629,7 +3629,7 @@ async function openCompleteStatement() {
     doc.setFontSize(8);
     doc.text('Outwarded Data', M, y);
     doc.setTextColor(17, 24, 39);
-    y += 3;
+    y += 1.5;
     const tripByNo = {};
     const packedRows = (packedData.success && packedData.data) ? packedData.data : [];
     packedRows.forEach((pr) => {
@@ -3650,19 +3650,19 @@ async function openCompleteStatement() {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.text('BALANCE', M, y);
-    y += 7;
+    y += 3.5;
     const totalInBales = inward.reduce((a, r) => a + num(r.total_bales), 0);
     const totalOutBales = outward.reduce((a, r) => a + num(r.total_bales), 0);
     const balanceBales = totalInBales - totalOutBales;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.text('Total Inwarded Bales : ' + totalInBales, M, y);
-    y += 6;
+    y += 3;
     doc.text('Total Outward Bales (Tripwise) : ' + totalOutBales, M, y);
-    y += 6;
+    y += 3;
     doc.setFont('helvetica', 'bold');
     doc.text('Balance Bales : ' + balanceBales, M, y);
-    y += 8;
+    y += 4;
     // Page numbers
     const pages = doc.getNumberOfPages();
     for (let pg = 1; pg <= pages; pg++) {
