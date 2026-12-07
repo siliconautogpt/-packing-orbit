@@ -3580,12 +3580,12 @@ async function openCompleteStatement() {
     doc.text('PACKING ORBIT', M, headerTop);
     doc.setTextColor(17, 24, 39);
     doc.setFontSize(14);
-    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 6);
+    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 5);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     const addr = [firm.address, firm.city].filter(Boolean).join(', ') || '-';
-    doc.text('Address: ' + addr, M, headerTop + 12);
-    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 17);
+    doc.text('Address: ' + addr, M, headerTop + 10);
+    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 12.5);
 
     const fmtPeriod = (v) => {
       if (!v) return 'All';
@@ -3596,13 +3596,13 @@ async function openCompleteStatement() {
     doc.setTextColor(17, 24, 39);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
-    doc.text('E-Statement', RIGHT, headerTop, { align: 'right' });
+    doc.text('E-Statement', RIGHT, headerTop + 5, { align: 'right' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.text('Statement Period: ' + period, RIGHT, headerTop + 6, { align: 'right' });
-    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 12, { align: 'right' });
+    doc.text('Statement Period: ' + period, RIGHT, headerTop + 8, { align: 'right' });
+    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 10.5, { align: 'right' });
 
-    y = headerTop + 24;
+    y = headerTop + 18;
     doc.setDrawColor(6, 95, 70);
     doc.setLineWidth(0.25);
     doc.line(M, y, RIGHT, y);
