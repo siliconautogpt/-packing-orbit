@@ -3693,9 +3693,9 @@ async function openCompleteStatement() {
       if (lineAfter) {
         doc.setDrawColor(100, 116, 139);
         doc.setLineWidth(0.3);
-        doc.line(M + 55, y + 4.2, M + 75, y + 4.2);
+        doc.line(M + 55, y + 3, M + 75, y + 3);
       }
-      y += 4.5;
+      y += lineAfter ? 7 : 4.5;
     };
     balanceLine('Opening Balance Bales:', openingBales, false, false);
     balanceLine('Total Inwarded Bales:', totalInBales, false, false);
