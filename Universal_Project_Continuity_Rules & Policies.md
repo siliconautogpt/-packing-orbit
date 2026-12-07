@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.24.7` (Statement two parts + balance)
+- **Current Version:** `v1.24.8` (Statement rebuild)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,9 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 11:05 IST] - v1.24.8
+- Session: v1.24.7 GitHub Actions build failure ke baad fresh rebuild.
+- Code same (statement do parts + balance); version/cache bump for new tag.
 ### [2026-12-07 10:49:28 IST] - v1.24.7
 - **Session:** Complete Statement do parts + balance + clear headings.
 - **Agent:** OpenCode AI Assistant
