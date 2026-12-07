@@ -3569,32 +3569,41 @@ async function openCompleteStatement() {
     const M = 15, RIGHT = 195, BOTTOM = 282;
     let y = M + 4;
 
-    // Page 1 header — license paid firm name + address
+    // Header — left: brand + firm, right: E-Statement + period + sections
+    const headerTop = y;
+    doc.setTextColor(156, 163, 175);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, y);
-    y += 7;
+    doc.setFontSize(8);
+    doc.text('PACKING ORBIT', M, headerTop);
+    doc.setTextColor(17, 24, 39);
+    doc.setFontSize(14);
+    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 7);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(8);
     const addr = [firm.address, firm.city].filter(Boolean).join(', ') || '-';
-    doc.text('Address: ' + addr, M, y);
-    y += 5;
-    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, y);
-    y += 4;
+    doc.text('Address: ' + addr, M, headerTop + 13);
+    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 18);
+
+    const fmtPeriod = (v) => {
+      if (!v) return 'All';
+      const p = String(v).split('-');
+      return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : String(v);
+    };
+    const period = (from ? fmtPeriod(from) : 'All') + '  to  ' + (to ? fmtPeriod(to) : 'All');
+    doc.setTextColor(17, 24, 39);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('E-Statement', RIGHT, headerTop, { align: 'right' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text('Statement Period: ' + period, RIGHT, headerTop + 6, { align: 'right' });
+    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 12, { align: 'right' });
+
+    y = headerTop + 23;
     doc.setDrawColor(6, 95, 70);
     doc.setLineWidth(0.6);
     doc.line(M, y, RIGHT, y);
-    y += 10;
-
-    // Report title
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14);
-    doc.text('COMPLETE STATEMENT', 105, y, { align: 'center' });
-    y += 4;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text('PART 1 - INWARDED DATA    |    PART 2 - OUTWARDED DATA    |    BALANCE', 105, y, { align: 'center' });
-    y += 10;
+    y += 5;
 
     const num = (v) => Number(v || 0);
     const ddmmyyyy = (s) => String(s || '').slice(0, 10) || '-';
