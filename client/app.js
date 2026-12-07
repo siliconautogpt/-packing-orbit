@@ -3437,18 +3437,25 @@ async function fetchJson(url) {
   return res.json();
 }
 
-function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
+function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns, headColor) {
   const M = 15;
   const TOP = 9;
   const totalW = widths.reduce((a, b) => a + b, 0);
   let y = startY;
 
   const drawHead = () => {
-    doc.setTextColor(17, 24, 39);
-    doc.setDrawColor(71, 85, 105);
+    if (headColor) {
+      doc.setFillColor(headColor[0], headColor[1], headColor[2]);
+      doc.setTextColor(255, 255, 255);
+      doc.setDrawColor(headColor[0], headColor[1], headColor[2]);
+    } else {
+      doc.setTextColor(17, 24, 39);
+      doc.setDrawColor(71, 85, 105);
+    }
     doc.setLineWidth(0.25);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7);
+    if (headColor) doc.rect(M, y, totalW, 7, 'F');
     let x = M;
     headers.forEach((h, idx) => {
       doc.text(String(h), x + widths[idx] / 2, y + 4.75, { maxWidth: widths[idx] - 2, align: 'center' });
@@ -3634,7 +3641,7 @@ async function openCompleteStatement() {
       r.customer_name || r.mobile_number || '-', r.customer_code || '-', r.customer_token || '-',
       r.quality || '-', String(r.bale_numbers || '-')]);
     y = pdfBankTable(doc, y, inHeaders, inRows, inWidths, BOTTOM,
-      ['left', 'left', 'left', 'left', 'left', 'left', 'left']);
+      ['left', 'left', 'left', 'left', 'left', 'left', 'left'], [6, 95, 70]);
 
     // ---- PART 2 : OUTWARDED DATA ----
     if (y + 30 > BOTTOM) { doc.addPage(); y = TOP + 4; }
@@ -3657,7 +3664,7 @@ async function openCompleteStatement() {
       r.customer_name || '-', r.transport || '-',
       tripByNo[r.outward_no] || ('Bales: ' + String(r.bale_numbers || '-'))]);
     y = pdfBankTable(doc, y, outHeaders, outRows, outWidths, BOTTOM,
-      ['left', 'left', 'left', 'left', 'left']);
+      ['left', 'left', 'left', 'left', 'left'], [153, 27, 27]);
 
     // ---- BALANCE ----
     if (y + 24 > BOTTOM) { doc.addPage(); y = TOP + 4; }
