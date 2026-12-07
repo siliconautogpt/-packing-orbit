@@ -3605,13 +3605,13 @@ async function openCompleteStatement() {
     doc.setFontSize(11);
     doc.text('PART 1 - INWARDED DATA', M, y);
     y += 6;
-    const inHeaders = ['Inward Date', 'Inward No.', 'Customer Name', 'Customer Code', 'Quality', 'Bale Numbers'];
-    const inWidths = [22, 30, 30, 26, 42, 30];
+    const inHeaders = ['Inward Date', 'Inward No.', 'Customer Name', 'Customer Code', 'Customer Token', 'Quality', 'Bale Numbers'];
+    const inWidths = [20, 26, 26, 22, 24, 34, 28];
     const inRows = inward.map((r) => [ddmmyyyy(r.inward_at), r.inward_no,
-      r.customer_name || r.mobile_number || '-', r.customer_code || '-', r.quality || '-',
-      String(r.bale_numbers || '-')]);
+      r.customer_name || r.mobile_number || '-', r.customer_code || '-', r.customer_token || '-',
+      r.quality || '-', String(r.bale_numbers || '-')]);
     y = pdfBankTable(doc, y, inHeaders, inRows, inWidths, BOTTOM,
-      ['left', 'left', 'left', 'left', 'left', 'left']);
+      ['left', 'left', 'left', 'left', 'left', 'left', 'left']);
 
     // ---- PART 2 : OUTWARDED DATA ----
     if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
