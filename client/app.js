@@ -3610,10 +3610,10 @@ async function openCompleteStatement() {
     if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
     doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
+    doc.setFontSize(8);
     doc.text('Inwarded Data', M, y);
     doc.setTextColor(17, 24, 39);
-    y += 7;
+    y += 3;
     const inHeaders = ['Inward Date', 'Inward No.', 'Customer Name', 'Customer Code', 'Customer Token', 'Quality', 'Bale Numbers'];
     const inWidths = [20, 26, 26, 22, 24, 34, 28];
     const inRows = inward.map((r) => [ddmmyyyy(r.inward_at), r.inward_no,
@@ -3626,10 +3626,10 @@ async function openCompleteStatement() {
     if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
     doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
+    doc.setFontSize(8);
     doc.text('Outwarded Data', M, y);
     doc.setTextColor(17, 24, 39);
-    y += 7;
+    y += 3;
     const tripByNo = {};
     const packedRows = (packedData.success && packedData.data) ? packedData.data : [];
     packedRows.forEach((pr) => {

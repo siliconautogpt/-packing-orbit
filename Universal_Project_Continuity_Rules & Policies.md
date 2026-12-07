@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.25.1` (PDF headings centered)
+- **Current Version:** `v1.25.2` (8pt section titles)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 17:18:28 IST] - v1.25.2
+- **Session:** Section titles 8pt + table se tight spacing.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - "Inwarded Data" / "Outwarded Data" ab font 8pt bold (pehle 12pt).
+  - Title ke baad gap 7mm se 3mm kiya — table ab heading ke turant neeche.
+  - Verify: served JS me naya font/gap, `/api/info` 200, DB v1.25.2.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=291` / `app.js?v=291`.
+  - Bumped version to `v1.25.2`.
 ### [2026-12-07 16:36:14 IST] - v1.25.1
 - **Session:** PDF header line + section titles + centered column headings.
 - **Agent:** OpenCode AI Assistant
@@ -5037,6 +5047,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.71 MANDATORY — Report PDF format (v1.23.0)
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
-- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement ke **do parts** hote hain: **Part 1 Inward** (Date dd-mm-yyyy, Inward No, Customer Name, Customer Code, **Customer Token**, Quality, Bale Numbers) aur **Part 2 Outward** (Date dd-mm-yyyy, Outward No, Customer Name, Transport, Trips detail — kaunsi trip mein kaunse bales). Aakhri me **Balance**: Total Inwarded Bales - Total Outward Bales (tripwise count). Header line patli (0.25mm); section titles **Inwarded Data** / **Outwarded Data** dark grey, font 12; column headings apne cell me **center aligned**; widths A4 usable 180mm me fit.
+- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement ke **do parts** hote hain: **Part 1 Inward** (Date dd-mm-yyyy, Inward No, Customer Name, Customer Code, **Customer Token**, Quality, Bale Numbers) aur **Part 2 Outward** (Date dd-mm-yyyy, Outward No, Customer Name, Transport, Trips detail — kaunsi trip mein kaunse bales). Aakhri me **Balance**: Total Inwarded Bales - Total Outward Bales (tripwise count). Header line patli (0.25mm); section titles **Inwarded Data** / **Outwarded Data** dark grey, font 8 bold; table heading ke turant neeche (3mm gap); column headings apne cell me **center aligned**; widths A4 usable 180mm me fit.
 - Header: left light-grey **PACKING ORBIT** upar, firm name/address neeche; right **E-Statement**, uske neeche **Statement Period** (user selection) aur **Inwarded Data | Outwarded Data | Balance**. User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. Quick Access ke blinking buttons chhote aur professional hote hain (soft opacity pulse). PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.
