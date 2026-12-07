@@ -3451,7 +3451,7 @@ function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
     doc.setFontSize(7);
     let x = M;
     headers.forEach((h, idx) => {
-      doc.text(String(h), x + widths[idx] / 2, y + 5, { maxWidth: widths[idx] - 2, align: 'center' });
+      doc.text(String(h), x + widths[idx] / 2, y + 4.75, { maxWidth: widths[idx] - 2, align: 'center' });
       x += widths[idx];
     });
     doc.setDrawColor(55, 65, 81);
