@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.26.2` (Balance block format)
+- **Current Version:** `v1.26.3` (Balance overlap fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 23:15:47 IST] - v1.26.3
+- **Session:** BALANCE section line overlap fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: balance lines overlap ho rahi hain — proper line spacing chahiye.
+  - 9pt font ke liye 2.5mm gap kam tha; ab har line ke baad 4.5mm, title ke baad 5mm, underline line ke andar shift.
+  - Verify: served JS me `y += 4.5`, `/api/info` 200, DB v1.26.3.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=302` / `app.js?v=302`.
+  - Bumped version to `v1.26.3`.
 ### [2026-12-07 23:06:49 IST] - v1.26.2
 - **Session:** BALANCE block formatting + opening balance logic.
 - **Agent:** OpenCode AI Assistant

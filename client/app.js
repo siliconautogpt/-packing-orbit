@@ -3674,7 +3674,7 @@ async function openCompleteStatement() {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
     doc.text('BALANCE', M, y);
-    y += 3;
+    y += 5;
 
     const totalInBales = inward.reduce((a, r) => a + num(r.total_bales), 0);
     const totalOutBales = outward.reduce((a, r) => a + num(r.total_bales), 0);
@@ -3693,9 +3693,9 @@ async function openCompleteStatement() {
       if (lineAfter) {
         doc.setDrawColor(100, 116, 139);
         doc.setLineWidth(0.3);
-        doc.line(M + 55, y + 1.5, M + 75, y + 1.5);
+        doc.line(M + 55, y + 4.2, M + 75, y + 4.2);
       }
-      y += 2.5;
+      y += 4.5;
     };
     balanceLine('Opening Balance Bales:', openingBales, false, false);
     balanceLine('Total Inwarded Bales:', totalInBales, false, false);
