@@ -3437,9 +3437,11 @@ async function fetchJson(url) {
   return res.json();
 }
 
-function pdfDrawTable(doc, startY, headers, rows, widths, endY) {
+function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
   const M = 15;
+  const totalW = widths.reduce((a, b) => a + b, 0);
   let y = startY;
+
   const drawHead = () => {
     doc.setFillColor(31, 41, 55);
     doc.setTextColor(255, 255, 255);
@@ -3447,38 +3449,47 @@ function pdfDrawTable(doc, startY, headers, rows, widths, endY) {
     doc.setFontSize(7);
     let x = M;
     headers.forEach((h, idx) => {
-      doc.rect(x, y - 5, widths[idx], 8, 'F');
-      doc.text(String(h), x + 1.5, y, { maxWidth: widths[idx] - 3 });
+      doc.rect(x, y, widths[idx], 8, 'F');
+      const align = (aligns && aligns[idx]) || 'left';
+      const tx = align === 'right' ? x + widths[idx] - 1.5 : x + 1.5;
+      doc.text(String(h), tx, y + 5, { maxWidth: widths[idx] - 3, align });
       x += widths[idx];
     });
-    y += 10;
     doc.setTextColor(17, 24, 39);
     doc.setFont('helvetica', 'normal');
+    y += 8;
   };
   drawHead();
 
-  rows.forEach((row) => {
-    const cells = row.map((v, idx) => doc.splitTextToSize(String(v == null || v === '' ? '-' : v), widths[idx] - 3));
+  rows.forEach((row, ri) => {
+    const cells = (row || []).map((v, idx) => doc.splitTextToSize(String(v == null || v === '' ? '-' : v), widths[idx] - 3));
     const lines = Math.max.apply(null, cells.map((c) => c.length));
-    const h = Math.max(7, lines * 3.6 + 2);
+    const h = Math.max(8, lines * 3.4 + 3);
     if (y + h > endY) {
       doc.addPage();
       y = M + 4;
       drawHead();
     }
+    doc.setFillColor(ri % 2 ? 244 : 255, ri % 2 ? 247 : 255, ri % 2 ? 250 : 255);
+    doc.rect(M, y, totalW, h, 'F');
     let x = M;
     cells.forEach((linesArr, idx) => {
+      const align = (aligns && aligns[idx]) || 'left';
+      const tx = align === 'right' ? x + widths[idx] - 1.5 : x + 1.5;
       doc.setFontSize(7);
-      doc.text(linesArr, x + 1.5, y - 2);
+      doc.text(linesArr, tx, y + 4.5, { maxWidth: widths[idx] - 3, align });
       x += widths[idx];
     });
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.15);
+    doc.line(M, y + h, M + totalW, y + h);
+    let cx = M;
+    widths.forEach((w) => { doc.line(cx, y, cx, y + h); cx += w; });
+    doc.line(cx, y, cx, y + h);
     y += h;
-    doc.setDrawColor(209, 213, 219);
-    doc.line(M, y - 2, M + widths.reduce((a, b) => a + b, 0), y - 2);
   });
   return y + 6;
 }
-
 function blobToDataUrl(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -3583,28 +3594,40 @@ async function openCompleteStatement() {
     doc.text('Part 1: Inwarded Data   |   Part 2: Outwarded Data', 105, y, { align: 'center' });
     y += 10;
 
-    // Part 1
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('PART 1 - INWARDED DATA', M, y);
-    y += 6;
-    const inHeaders = ['Date', 'Inward No', 'Customer', 'Quality', 'Takha', 'Bales', 'Godown', 'Bale Nos'];
-    const inWidths = [22, 28, 26, 34, 13, 13, 18, 26];
-    const inRows = inward.map((r) => [r.inward_at, r.inward_no, r.customer_name || r.mobile_number, r.quality,
-      r.total_takha, r.total_bales, r.godown_confirmed ? 'Confirmed' : 'Pending', r.bale_numbers]);
-    y = pdfDrawTable(doc, y, inHeaders, inRows, inWidths, BOTTOM);
+    // Bank-style single statement table: Inward (Dr) + Outward (Cr) with running balance
+    const num = (v) => Number(v || 0);
+    const toIso = (s) => {
+      const m = String(s || '').match(/^(\d{2})-(\d{2})-(\d{4})/);
+      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '';
+    };
+    const entries = [];
+    inward.forEach((r) => entries.push({
+      date: toIso(r.inward_at), ref: r.inward_no, type: 'INWARD',
+      customer: r.customer_name || r.mobile_number || '-', quality: r.quality || '-',
+      bales: num(r.total_bales), takha: num(r.total_takha), dr: num(r.total_takha), cr: 0,
+      extra: r.godown_confirmed ? 'Confirmed' : 'Pending'
+    }));
+    outward.forEach((r) => entries.push({
+      date: toIso(r.outward_at), ref: r.outward_no, type: 'OUTWARD',
+      customer: r.customer_name || '-', quality: r.quality || '-',
+      bales: num(r.total_bales), takha: num(r.total_takha), dr: 0, cr: num(r.total_takha),
+      extra: r.transport || '-'
+    }));
+    entries.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-    // Part 2
-    if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('PART 2 - OUTWARDED DATA', M, y);
-    y += 6;
-    const outHeaders = ['Date', 'Outward No', 'Customer', 'Quality', 'Takha', 'Bales', 'Transport'];
-    const outWidths = [22, 28, 26, 36, 13, 13, 42];
-    const outRows = outward.map((r) => [r.outward_at, r.outward_no, r.customer_name, r.quality,
-      r.total_takha, r.total_bales, r.transport || '-']);
-    y = pdfDrawTable(doc, y, outHeaders, outRows, outWidths, BOTTOM);
+    let balance = 0;
+    const stmtRows = [['-', 'OPENING BALANCE', '-', '-', '-', '-', '-', '0', '0', '0']];
+    entries.forEach((e) => {
+      balance += e.dr - e.cr;
+      stmtRows.push([e.date, e.type + ' - ' + e.customer, e.ref, e.customer, e.quality,
+        String(e.bales), String(e.takha), String(e.dr), String(e.cr), String(balance)]);
+    });
+    stmtRows.push(['-', 'CLOSING BALANCE', '-', '-', '-', '-', '-', '-', '-', String(balance)]);
+
+    const headers = ['Date', 'Particulars', 'Ref No', 'Customer', 'Quality', 'Bales', 'Takha', 'Inward (Dr)', 'Outward (Cr)', 'Balance'];
+    const widths = [20, 34, 24, 24, 28, 12, 12, 16, 16, 14];
+    const aligns = ['left', 'left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'right'];
+    y = pdfBankTable(doc, y, headers, stmtRows, widths, BOTTOM, aligns);
 
     // Page numbers
     const pages = doc.getNumberOfPages();

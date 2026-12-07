@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.24.4` (Card collapse toggle)
+- **Current Version:** `v1.24.5` (Bank-style statement table)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 08:20:45 IST] - v1.24.5
+- **Session:** Complete Statement ko proper bank-statement table banaya.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: sirf A4 par data tha — koi column headings/table formatting nahi; bank statement jaisa chahiye.
+  - Naya `pdfBankTable()`: dark header, saare column headings, har cell ke around grid lines, alternating row shading, right-aligned numeric columns, wrapped text, page breaks par header repeat.
+  - Single unified statement table: Date, Particulars, Ref No, Customer, Quality, Bales, Takha, Inward (Dr), Outward (Cr), Balance.
+  - Opening Balance + sorted transactions + Closing Balance, running balance calculate.
+  - Verify: Node me naya table renderer se valid `%PDF-1.3` 9702 bytes ban gaya, `/api/info` 200, DB v1.24.5.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=284` / `app.js?v=284`.
+  - Bumped version to `v1.24.5`.
 ### [2026-12-07 08:08:33 IST] - v1.24.4
 - **Session:** ON/OFF toggle ab poore card ko collapse/expand karta hai.
 - **Agent:** OpenCode AI Assistant
@@ -4965,6 +4977,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.71 MANDATORY — Report PDF format (v1.23.0)
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
-- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table).
+- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement **bank-style grid table** me hota hai — saare column headings, cell borders, alternating rows, numeric right-align, Opening/Closing balance aur running balance.
 - User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. Quick Access ke blinking buttons chhote aur professional hote hain (soft opacity pulse). PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.
