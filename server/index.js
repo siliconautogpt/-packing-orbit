@@ -33,6 +33,7 @@ function syncInwardDeliveryStatus() {
   }
 }
 syncInwardDeliveryStatus();
+renumberRecordsToFinancialYear();
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -129,40 +130,62 @@ function getOriginalBrandName() {
 
 // Inward numbers are generated ONLY on the server (unique per inward entry)
 // Format: IN-DDMMYYYY-0001 (serial restarts at 0001 each day)
-function generateInwardNo() {
-  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
-  const dd = String(ist.getUTCDate()).padStart(2, '0');
-  const mm = String(ist.getUTCMonth() + 1).padStart(2, '0');
-  const yyyy = ist.getUTCFullYear();
-  const prefix = `IN-${dd}${mm}${yyyy}-`;
+// Indian Financial Year (April - March) label e.g. 2026-27
+function financialYearLabel(dateStr) {
+  let y, m;
+  if (dateStr) {
+    const parts = String(dateStr).match(/^(\d{2})-(\d{2})-(\d{4})/);
+    if (parts) { y = parseInt(parts[3], 10); m = parseInt(parts[2], 10); }
+  }
+  if (!y || !m) {
+    const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    y = now.getUTCFullYear();
+    m = now.getUTCMonth() + 1;
+  }
+  const start = m >= 4 ? y : y - 1;
+  return String(start) + '-' + String((start + 1) % 100).padStart(2, '0');
+}
 
-  const existing = db.prepare('SELECT inward_no FROM inward_entries WHERE inward_no LIKE ?').all(prefix + '%');
+function nextFySerial(table, column, prefix) {
+  const rows = db.prepare('SELECT ' + column + ' AS no FROM ' + table + ' WHERE ' + column + ' LIKE ?').all(prefix + '%');
   let maxSerial = 0;
-  existing.forEach((row) => {
-    const tail = String(row.inward_no).split('-').pop();
+  rows.forEach((row) => {
+    const tail = String(row.no || '').split('-').pop();
     if (!/^\d+$/.test(tail)) return;
     const n = parseInt(tail, 10);
     if (n > maxSerial) maxSerial = n;
   });
+  return String(maxSerial + 1).padStart(4, '0');
+}
 
-  return prefix + String(maxSerial + 1).padStart(4, '0');
+function generateInwardNo() {
+  const prefix = 'IN-' + financialYearLabel() + '-';
+  return prefix + nextFySerial('inward_entries', 'inward_no', prefix);
 }
 
 function generateOutwardNo() {
-  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
-  const dd = String(ist.getUTCDate()).padStart(2, '0');
-  const mm = String(ist.getUTCMonth() + 1).padStart(2, '0');
-  const yyyy = ist.getUTCFullYear();
-  const prefix = `OUT-${dd}${mm}${yyyy}-`;
-  const existing = db.prepare('SELECT outward_no FROM outward_entries WHERE outward_no LIKE ?').all(prefix + '%');
-  let maxSerial = 0;
-  existing.forEach((row) => {
-    const tail = String(row.outward_no).split('-').pop();
-    if (!/^\d+$/.test(tail)) return;
-    const n = parseInt(tail, 10);
-    if (n > maxSerial) maxSerial = n;
-  });
-  return prefix + String(maxSerial + 1).padStart(4, '0');
+  const prefix = 'OUT-' + financialYearLabel() + '-';
+  return prefix + nextFySerial('outward_entries', 'outward_no', prefix);
+}
+
+// One-time migration: purane date-based numbers ko FY-based sequence me badlo
+function renumberRecordsToFinancialYear() {
+  const fix = (table, column, dateColumn, prefix) => {
+    const rows = db.prepare('SELECT id, ' + dateColumn + ' AS dt FROM ' + table + ' ORDER BY id').all();
+    const counters = {};
+    const plans = [];
+    rows.forEach((r) => {
+      const fy = financialYearLabel(r.dt);
+      counters[fy] = (counters[fy] || 0) + 1;
+      plans.push({ id: r.id, no: prefix + fy + '-' + String(counters[fy]).padStart(4, '0') });
+    });
+    // phase 1: temporary values (unique index safe)
+    plans.forEach((p, i) => db.prepare('UPDATE ' + table + ' SET ' + column + ' = ? WHERE id = ?').run('TMP-' + prefix + i, p.id));
+    // phase 2: final FY numbers
+    plans.forEach((p) => db.prepare('UPDATE ' + table + ' SET ' + column + ' = ? WHERE id = ?').run(p.no, p.id));
+  };
+  fix('inward_entries', 'inward_no', 'inward_at', 'IN-');
+  fix('outward_entries', 'outward_no', 'outward_at', 'OUT-');
 }
 
 // Financial context — Indian FY (April-March) + Monday-Saturday week
