@@ -3157,7 +3157,7 @@ function buildQuickAccessCard(cfg) {
   const isNew = !card;
   if (isNew) {
     card = document.createElement('div');
-    card.className = 'info-page-card ledger-create-card quick-card qa-shell compact';
+    card.className = 'info-page-card ledger-create-card quick-card qa-shell compact collapsed';
     card.id = cfg.id;
     card.innerHTML =
       '<div class="qa-card-head">' +
@@ -3211,6 +3211,7 @@ function buildQuickAccessCard(cfg) {
         toggle.textContent = on ? 'ON' : 'OFF';
         toggle.classList.toggle('on', on);
         wrap.style.display = on ? '' : 'none';
+        card.classList.toggle('collapsed', !on);
       });
     }
     if (action) {

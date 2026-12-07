@@ -4007,3 +4007,16 @@ select.form-input-plain {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
 }
+
+/* OFF = card collapse to heading only; heading + toggle stay visible */
+.quick-access-cards .qa-shell.collapsed {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding-bottom: 0.5rem !important;
+}
+.quick-access-cards .qa-shell.collapsed .qa-action,
+.quick-access-cards .qa-shell.collapsed .info-page-sub,
+.quick-access-cards .qa-shell.collapsed > div[id$="Wrap"] {
+  display: none !important;
+}

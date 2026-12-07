@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.24.3` (Action labels restored)
+- **Current Version:** `v1.24.4` (Card collapse toggle)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 08:08:33 IST] - v1.24.4
+- **Session:** ON/OFF toggle ab poore card ko collapse/expand karta hai.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: toggle sirf records hide karta hai, card khali jagah ke saath waise hi rehta hai — heading ke saath ON/OFF chahiye.
+  - Toggle handler ab card par `collapsed` class toggle karta hai. OFF par card sirf header (heading + toggle) tak collapse, action/table/subtitle hide, fixed height hata diya. ON par wapas expand.
+  - Cards default `collapsed` ban rahe hain.
+  - Verify: served CSS me collapse rules, `/api/info` 200, DB v1.24.4.
+  - Rule **Section 15.69** update.
+  - Cache-busted `style.css?v=283` / `app.js?v=283`.
+  - Bumped version to `v1.24.4`.
 ### [2026-12-07 07:53:48 IST] - v1.24.3
 - **Session:** Confirm / Pack Now / Share Badge text wapas.
 - **Agent:** OpenCode AI Assistant
@@ -4943,7 +4954,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Blue Quick Access button ke neeche `#quickAccessCards` container hota hai.
 - Saare Quick Access cards ek hi reusable `buildQuickAccessCard(cfg)` builder se bante hain: badge, summary pill, toggle (default OFF) + Show label, title, subtitle, optional blinking action button, aur common `.table-responsive/.data-table` table (full transaction tables jaisi UI).
 - `setQuickCardSummary(cardId, text)` se summary live update hoti hai. Card refresh par **remove/recreate nahi** hota — same jagah update hota hai. Teeno cards pehle hi `initQuickAccessCards()` se **fixed order** me bante hain aur har card ka fixed slot (235px) hota hai — isliye position/order kabhi shift nahi hote. Outward card saare records dikhata hai; sirf pending share par blink. Row Share ab record object seedha bhejta hai (`shareOutwardRecord`) — cache index mismatch nahi; jiska abhi trip nahi hua uska Share button chhupa hota hai.
-- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke pending + row action buttons ab chhote `qa-blink-chip` pills hain — top-right **Logout button ke exact size** (padding 0.35rem 0.75rem, radius 6px, font 0.75rem/600) — text `Confirm (N)` / `Pack Now (N)` / `Share Badge (N)`, header color background, soft opacity blink. Chip **left aligned**. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
+- Cards is order me: **Inward Quick Access** (green header), **Packing Orders Quick Access** (dark purple header), **Outward Quick Access** (dark orange header). Har card ke pending + row action buttons ab chhote `qa-blink-chip` pills hain — top-right **Logout button ke exact size** (padding 0.35rem 0.75rem, radius 6px, font 0.75rem/600) — text `Confirm (N)` / `Pack Now (N)` / `Share Badge (N)`, header color background, soft opacity blink. Chip **left aligned**. ON/OFF toggle heading ke saath rehta hai aur **poora card** collapse/expand karta hai — OFF par sirf heading + toggle dikhte hain, khali jagah nahi. — sirf confirmation-pending records; per-row Confirm button; summary/action blink. Future cards (Packing Orders / Outward) isi shell par ek-ek karke develop honge — alag styling nahi.
 
 ### 15.70 MANDATORY — Reports menu (v1.22.0)
 - Left sidebar me **Transactions** aur **Admin Control Panel** ke beech **Reports** parent menu hota hai.
