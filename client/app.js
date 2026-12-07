@@ -3450,9 +3450,7 @@ function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
     doc.setFontSize(7);
     let x = M;
     headers.forEach((h, idx) => {
-      const align = (aligns && aligns[idx]) || 'left';
-      const tx = align === 'right' ? x + widths[idx] - 1 : x + 1;
-      doc.text(String(h), tx, y + 5, { maxWidth: widths[idx] - 2, align });
+      doc.text(String(h), x + widths[idx] / 2, y + 5, { maxWidth: widths[idx] - 2, align: 'center' });
       x += widths[idx];
     });
     doc.line(M, y + 7, M + totalW, y + 7);
@@ -3601,7 +3599,7 @@ async function openCompleteStatement() {
 
     y = headerTop + 23;
     doc.setDrawColor(6, 95, 70);
-    doc.setLineWidth(0.6);
+    doc.setLineWidth(0.25);
     doc.line(M, y, RIGHT, y);
     y += 5;
 
@@ -3610,10 +3608,12 @@ async function openCompleteStatement() {
 
     // ---- PART 1 : INWARDED DATA ----
     if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('PART 1 - INWARDED DATA', M, y);
-    y += 6;
+    doc.setFontSize(12);
+    doc.text('Inwarded Data', M, y);
+    doc.setTextColor(17, 24, 39);
+    y += 7;
     const inHeaders = ['Inward Date', 'Inward No.', 'Customer Name', 'Customer Code', 'Customer Token', 'Quality', 'Bale Numbers'];
     const inWidths = [20, 26, 26, 22, 24, 34, 28];
     const inRows = inward.map((r) => [ddmmyyyy(r.inward_at), r.inward_no,
@@ -3624,10 +3624,12 @@ async function openCompleteStatement() {
 
     // ---- PART 2 : OUTWARDED DATA ----
     if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text('PART 2 - OUTWARDED DATA', M, y);
-    y += 6;
+    doc.setFontSize(12);
+    doc.text('Outwarded Data', M, y);
+    doc.setTextColor(17, 24, 39);
+    y += 7;
     const tripByNo = {};
     const packedRows = (packedData.success && packedData.data) ? packedData.data : [];
     packedRows.forEach((pr) => {
