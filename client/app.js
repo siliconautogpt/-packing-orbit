@@ -3439,6 +3439,7 @@ async function fetchJson(url) {
 
 function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
   const M = 15;
+  const TOP = 9;
   const totalW = widths.reduce((a, b) => a + b, 0);
   let y = startY;
 
@@ -3453,6 +3454,9 @@ function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
       doc.text(String(h), x + widths[idx] / 2, y + 5, { maxWidth: widths[idx] - 2, align: 'center' });
       x += widths[idx];
     });
+    doc.setDrawColor(55, 65, 81);
+    doc.setLineWidth(0.4);
+    doc.line(M, y, M + totalW, y);
     doc.line(M, y + 7, M + totalW, y + 7);
     doc.setTextColor(17, 24, 39);
     doc.setFont('helvetica', 'normal');
@@ -3466,7 +3470,7 @@ function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
     const h = Math.max(8, lines * 3.4 + 3);
     if (y + h > endY) {
       doc.addPage();
-      y = M + 4;
+      y = TOP + 4;
       drawHead();
     }
     doc.setFillColor(ri % 2 ? 244 : 255, ri % 2 ? 247 : 255, ri % 2 ? 250 : 255);
@@ -3565,7 +3569,8 @@ async function openCompleteStatement() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     const M = 15, RIGHT = 195, BOTTOM = 282;
-    let y = M + 4;
+    const TOP = 9;
+    let y = TOP;
 
     // Header — left: brand + firm, right: E-Statement + period + sections
     const headerTop = y;
@@ -3575,12 +3580,12 @@ async function openCompleteStatement() {
     doc.text('PACKING ORBIT', M, headerTop);
     doc.setTextColor(17, 24, 39);
     doc.setFontSize(14);
-    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 3.5);
+    doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 6);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     const addr = [firm.address, firm.city].filter(Boolean).join(', ') || '-';
-    doc.text('Address: ' + addr, M, headerTop + 3.5);
-    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 9);
+    doc.text('Address: ' + addr, M, headerTop + 12);
+    doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 17);
 
     const fmtPeriod = (v) => {
       if (!v) return 'All';
@@ -3594,10 +3599,10 @@ async function openCompleteStatement() {
     doc.text('E-Statement', RIGHT, headerTop, { align: 'right' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.text('Statement Period: ' + period, RIGHT, headerTop + 3, { align: 'right' });
-    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 6, { align: 'right' });
+    doc.text('Statement Period: ' + period, RIGHT, headerTop + 6, { align: 'right' });
+    doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 12, { align: 'right' });
 
-    y = headerTop + 12;
+    y = headerTop + 24;
     doc.setDrawColor(6, 95, 70);
     doc.setLineWidth(0.25);
     doc.line(M, y, RIGHT, y);
@@ -3607,7 +3612,7 @@ async function openCompleteStatement() {
     const ddmmyyyy = (s) => String(s || '').slice(0, 10) || '-';
 
     // ---- PART 1 : INWARDED DATA ----
-    if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    if (y + 30 > BOTTOM) { doc.addPage(); y = TOP + 4; }
     doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
@@ -3623,7 +3628,7 @@ async function openCompleteStatement() {
       ['left', 'left', 'left', 'left', 'left', 'left', 'left']);
 
     // ---- PART 2 : OUTWARDED DATA ----
-    if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    if (y + 30 > BOTTOM) { doc.addPage(); y = TOP + 4; }
     doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
@@ -3646,7 +3651,7 @@ async function openCompleteStatement() {
       ['left', 'left', 'left', 'left', 'left']);
 
     // ---- BALANCE ----
-    if (y + 24 > BOTTOM) { doc.addPage(); y = M + 4; }
+    if (y + 24 > BOTTOM) { doc.addPage(); y = TOP + 4; }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.text('BALANCE', M, y);
