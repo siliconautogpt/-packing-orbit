@@ -3443,21 +3443,23 @@ function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
   let y = startY;
 
   const drawHead = () => {
-    doc.setFillColor(31, 41, 55);
-    doc.setTextColor(255, 255, 255);
+    doc.setFillColor(229, 231, 235);
+    doc.setTextColor(17, 24, 39);
+    doc.setDrawColor(148, 163, 184);
+    doc.setLineWidth(0.2);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
+    doc.setFontSize(6.5);
     let x = M;
     headers.forEach((h, idx) => {
-      doc.rect(x, y, widths[idx], 8, 'F');
+      doc.rect(x, y, widths[idx], 10, 'FD');
       const align = (aligns && aligns[idx]) || 'left';
-      const tx = align === 'right' ? x + widths[idx] - 1.5 : x + 1.5;
-      doc.text(String(h), tx, y + 5, { maxWidth: widths[idx] - 3, align });
+      const tx = align === 'right' ? x + widths[idx] - 1.2 : x + 1.2;
+      doc.text(String(h), tx, y + 6, { maxWidth: widths[idx] - 2.4, align });
       x += widths[idx];
     });
     doc.setTextColor(17, 24, 39);
     doc.setFont('helvetica', 'normal');
-    y += 8;
+    y += 10;
   };
   drawHead();
 
@@ -3605,28 +3607,30 @@ async function openCompleteStatement() {
       date: toIso(r.inward_at), ref: r.inward_no, type: 'INWARD',
       customer: r.customer_name || r.mobile_number || '-', quality: r.quality || '-',
       bales: num(r.total_bales), takha: num(r.total_takha), dr: num(r.total_takha), cr: 0,
+      baleNos: String(r.bale_numbers || '-'),
       extra: r.godown_confirmed ? 'Confirmed' : 'Pending'
     }));
     outward.forEach((r) => entries.push({
       date: toIso(r.outward_at), ref: r.outward_no, type: 'OUTWARD',
       customer: r.customer_name || '-', quality: r.quality || '-',
       bales: num(r.total_bales), takha: num(r.total_takha), dr: 0, cr: num(r.total_takha),
+      baleNos: String(r.bale_numbers || '-'),
       extra: r.transport || '-'
     }));
     entries.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
     let balance = 0;
-    const stmtRows = [['-', 'OPENING BALANCE', '-', '-', '-', '-', '-', '0', '0', '0']];
+    const stmtRows = [['-', 'OPENING BALANCE', '-', '-', '-', '-', '-', '0', '0', '0', '-']];
     entries.forEach((e) => {
       balance += e.dr - e.cr;
       stmtRows.push([e.date, e.type + ' - ' + e.customer, e.ref, e.customer, e.quality,
-        String(e.bales), String(e.takha), String(e.dr), String(e.cr), String(balance)]);
+        String(e.bales), String(e.takha), String(e.dr), String(e.cr), String(balance), e.baleNos]);
     });
-    stmtRows.push(['-', 'CLOSING BALANCE', '-', '-', '-', '-', '-', '-', '-', String(balance)]);
+    stmtRows.push(['-', 'CLOSING BALANCE', '-', '-', '-', '-', '-', '-', '-', String(balance), '-']);
 
-    const headers = ['Date', 'Particulars', 'Ref No', 'Customer', 'Quality', 'Bales', 'Takha', 'Inward (Dr)', 'Outward (Cr)', 'Balance'];
-    const widths = [20, 34, 24, 24, 28, 12, 12, 16, 16, 14];
-    const aligns = ['left', 'left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'right'];
+    const headers = ['Date', 'Particulars', 'Ref No', 'Customer', 'Quality', 'Bales', 'Takha', 'Inward (Dr)', 'Outward (Cr)', 'Balance', 'Bale Numbers'];
+    const widths = [16, 26, 20, 20, 22, 8, 8, 12, 12, 10, 26];
+    const aligns = ['left', 'left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'right', 'left'];
     y = pdfBankTable(doc, y, headers, stmtRows, widths, BOTTOM, aligns);
 
     // Page numbers
@@ -3635,7 +3639,7 @@ async function openCompleteStatement() {
       doc.setPage(pg);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
-      doc.text('Page ' + pg + ' / ' + pages, 105, 290, { align: 'center' });
+      doc.text('Page ' + pg + ' / ' + pages, 105, 288, { align: 'center' });
     }
 
     const d = new Date();
