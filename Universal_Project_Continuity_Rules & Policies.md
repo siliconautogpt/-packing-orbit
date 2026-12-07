@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.26.1` (Coloured table headers)
+- **Current Version:** `v1.26.2` (Balance block format)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 23:06:49 IST] - v1.26.2
+- **Session:** BALANCE block formatting + opening balance logic.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - BALANCE ab proper rows me: Opening Balance Bales, Total Inwarded Bales, Total Outwarded Bales, underline, Closing/Balance Bales — values right aligned, 0.75 line spacing.
+  - Opening Balance = selected period se pehle ki saari inward bales − outward bales (previous date ka closing).
+  - Closing = Opening + Total Inward − Total Outward.
+  - Verify: served JS me naya block, `/api/info` 200, DB v1.26.2.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=301` / `app.js?v=301`.
+  - Bumped version to `v1.26.2`.
 ### [2026-12-07 22:27:08 IST] - v1.26.1
 - **Session:** Coloured header patches in E-Statement tables.
 - **Agent:** OpenCode AI Assistant

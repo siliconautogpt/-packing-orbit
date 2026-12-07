@@ -3568,8 +3568,10 @@ async function openCompleteStatement() {
       if (!iso) return true;
       return (!from || iso >= from) && (!to || iso <= to);
     };
-    const inward = ((inwardData.success && inwardData.data) ? inwardData.data : []).filter((r) => inRange(r.inward_at));
-    const outward = ((outwardData.success && outwardData.data) ? outwardData.data : []).filter((r) => inRange(r.outward_at));
+    const allInward = (inwardData.success && inwardData.data) ? inwardData.data : [];
+    const allOutward = (outwardData.success && outwardData.data) ? outwardData.data : [];
+    const inward = allInward.filter((r) => inRange(r.inward_at));
+    const outward = allOutward.filter((r) => inRange(r.outward_at));
     const firms = (firmsData.success && firmsData.data) ? firmsData.data : [];
     const firm = firms.find((f) => f.id === (currentUser.firmId || 1)) || firms[0] || {};
 
@@ -3666,23 +3668,39 @@ async function openCompleteStatement() {
     y = pdfBankTable(doc, y, outHeaders, outRows, outWidths, BOTTOM,
       ['left', 'left', 'left', 'left', 'left'], [153, 27, 27]);
 
-    // ---- BALANCE ----
-    if (y + 24 > BOTTOM) { doc.addPage(); y = TOP + 4; }
+    // ---- BALANCE (0.75 line spacing) ----
+    if (y + 26 > BOTTOM) { doc.addPage(); y = TOP + 4; }
+    doc.setTextColor(75, 85, 99);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(8);
     doc.text('BALANCE', M, y);
-    y += 3.5;
+    y += 3;
+
     const totalInBales = inward.reduce((a, r) => a + num(r.total_bales), 0);
     const totalOutBales = outward.reduce((a, r) => a + num(r.total_bales), 0);
-    const balanceBales = totalInBales - totalOutBales;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.text('Total Inwarded Bales : ' + totalInBales, M, y);
-    y += 3;
-    doc.text('Total Outward Bales (Tripwise) : ' + totalOutBales, M, y);
-    y += 3;
-    doc.setFont('helvetica', 'bold');
-    doc.text('Balance Bales : ' + balanceBales, M, y);
+    // Opening = closing balance of the date before the selected period
+    const openingIn = allInward.filter((r) => from && isoDate(r.inward_at) < from).reduce((a, r) => a + num(r.total_bales), 0);
+    const openingOut = allOutward.filter((r) => from && isoDate(r.outward_at) < from).reduce((a, r) => a + num(r.total_bales), 0);
+    const openingBales = openingIn - openingOut;
+    const balanceBales = openingBales + totalInBales - totalOutBales;
+
+    const balanceLine = (label, value, bold, lineAfter) => {
+      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(17, 24, 39);
+      doc.text(label, M, y);
+      doc.text(String(value), M + 75, y, { align: 'right' });
+      if (lineAfter) {
+        doc.setDrawColor(100, 116, 139);
+        doc.setLineWidth(0.3);
+        doc.line(M + 55, y + 1.5, M + 75, y + 1.5);
+      }
+      y += 2.5;
+    };
+    balanceLine('Opening Balance Bales:', openingBales, false, false);
+    balanceLine('Total Inwarded Bales:', totalInBales, false, false);
+    balanceLine('Total Outwarded Bales:', totalOutBales, false, true);
+    balanceLine('Closing/Balance Bales:', balanceBales, true, false);
     y += 4;
     // Page numbers
     const pages = doc.getNumberOfPages();
