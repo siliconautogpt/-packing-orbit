@@ -3443,23 +3443,22 @@ function pdfBankTable(doc, startY, headers, rows, widths, endY, aligns) {
   let y = startY;
 
   const drawHead = () => {
-    doc.setFillColor(229, 231, 235);
     doc.setTextColor(17, 24, 39);
-    doc.setDrawColor(148, 163, 184);
-    doc.setLineWidth(0.2);
+    doc.setDrawColor(71, 85, 105);
+    doc.setLineWidth(0.25);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.5);
+    doc.setFontSize(7);
     let x = M;
     headers.forEach((h, idx) => {
-      doc.rect(x, y, widths[idx], 10, 'FD');
       const align = (aligns && aligns[idx]) || 'left';
-      const tx = align === 'right' ? x + widths[idx] - 1.2 : x + 1.2;
-      doc.text(String(h), tx, y + 6, { maxWidth: widths[idx] - 2.4, align });
+      const tx = align === 'right' ? x + widths[idx] - 1 : x + 1;
+      doc.text(String(h), tx, y + 5, { maxWidth: widths[idx] - 2, align });
       x += widths[idx];
     });
+    doc.line(M, y + 7, M + totalW, y + 7);
     doc.setTextColor(17, 24, 39);
     doc.setFont('helvetica', 'normal');
-    y += 10;
+    y += 9;
   };
   drawHead();
 
@@ -3541,10 +3540,11 @@ async function openCompleteStatement() {
     return;
   }
   try {
-    const [inwardData, outwardData, firmsData] = await Promise.all([
+    const [inwardData, outwardData, firmsData, packedData] = await Promise.all([
       fetchJson('/api/inward/list'),
       fetchJson('/api/outward/list'),
-      fetchJson('/api/admin/firms')
+      fetchJson('/api/admin/firms'),
+      fetchJson('/api/outward/packed-orders')
     ]);
     const fromEl = document.getElementById('completeFromDate');
     const toEl = document.getElementById('completeToDate');
@@ -3593,46 +3593,65 @@ async function openCompleteStatement() {
     y += 4;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.text('Part 1: Inwarded Data   |   Part 2: Outwarded Data', 105, y, { align: 'center' });
+    doc.text('PART 1 - INWARDED DATA    |    PART 2 - OUTWARDED DATA    |    BALANCE', 105, y, { align: 'center' });
     y += 10;
 
-    // Bank-style single statement table: Inward (Dr) + Outward (Cr) with running balance
     const num = (v) => Number(v || 0);
-    const toIso = (s) => {
-      const m = String(s || '').match(/^(\d{2})-(\d{2})-(\d{4})/);
-      return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '';
-    };
-    const entries = [];
-    inward.forEach((r) => entries.push({
-      date: toIso(r.inward_at), ref: r.inward_no, type: 'INWARD',
-      customer: r.customer_name || r.mobile_number || '-', quality: r.quality || '-',
-      bales: num(r.total_bales), takha: num(r.total_takha), dr: num(r.total_takha), cr: 0,
-      baleNos: String(r.bale_numbers || '-'),
-      extra: r.godown_confirmed ? 'Confirmed' : 'Pending'
-    }));
-    outward.forEach((r) => entries.push({
-      date: toIso(r.outward_at), ref: r.outward_no, type: 'OUTWARD',
-      customer: r.customer_name || '-', quality: r.quality || '-',
-      bales: num(r.total_bales), takha: num(r.total_takha), dr: 0, cr: num(r.total_takha),
-      baleNos: String(r.bale_numbers || '-'),
-      extra: r.transport || '-'
-    }));
-    entries.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const ddmmyyyy = (s) => String(s || '').slice(0, 10) || '-';
 
-    let balance = 0;
-    const stmtRows = [['-', 'OPENING BALANCE', '-', '-', '-', '-', '-', '0', '0', '0', '-']];
-    entries.forEach((e) => {
-      balance += e.dr - e.cr;
-      stmtRows.push([e.date, e.type + ' - ' + e.customer, e.ref, e.customer, e.quality,
-        String(e.bales), String(e.takha), String(e.dr), String(e.cr), String(balance), e.baleNos]);
+    // ---- PART 1 : INWARDED DATA ----
+    if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('PART 1 - INWARDED DATA', M, y);
+    y += 6;
+    const inHeaders = ['Inward Date', 'Inward No.', 'Customer Name', 'Customer Code', 'Quality', 'Bale Numbers'];
+    const inWidths = [22, 30, 30, 26, 42, 30];
+    const inRows = inward.map((r) => [ddmmyyyy(r.inward_at), r.inward_no,
+      r.customer_name || r.mobile_number || '-', r.customer_code || '-', r.quality || '-',
+      String(r.bale_numbers || '-')]);
+    y = pdfBankTable(doc, y, inHeaders, inRows, inWidths, BOTTOM,
+      ['left', 'left', 'left', 'left', 'left', 'left']);
+
+    // ---- PART 2 : OUTWARDED DATA ----
+    if (y + 30 > BOTTOM) { doc.addPage(); y = M + 4; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('PART 2 - OUTWARDED DATA', M, y);
+    y += 6;
+    const tripByNo = {};
+    const packedRows = (packedData.success && packedData.data) ? packedData.data : [];
+    packedRows.forEach((pr) => {
+      (pr.trips || []).forEach((trip, idx) => {
+        tripByNo[trip.outward_no] = 'Trip ' + (idx + 1) + ' (' + ddmmyyyy(trip.outward_at) + '): ' + (trip.bale_numbers || '-');
+      });
     });
-    stmtRows.push(['-', 'CLOSING BALANCE', '-', '-', '-', '-', '-', '-', '-', String(balance), '-']);
+    const outHeaders = ['Outward Date', 'Outward No.', 'Customer Name', 'Transport', 'Trips (bales delivered)'];
+    const outWidths = [22, 28, 30, 34, 66];
+    const outRows = outward.map((r) => [ddmmyyyy(r.outward_at), r.outward_no,
+      r.customer_name || '-', r.transport || '-',
+      tripByNo[r.outward_no] || ('Bales: ' + String(r.bale_numbers || '-'))]);
+    y = pdfBankTable(doc, y, outHeaders, outRows, outWidths, BOTTOM,
+      ['left', 'left', 'left', 'left', 'left']);
 
-    const headers = ['Date', 'Particulars', 'Ref No', 'Customer', 'Quality', 'Bales', 'Takha', 'Inward (Dr)', 'Outward (Cr)', 'Balance', 'Bale Numbers'];
-    const widths = [16, 26, 20, 20, 22, 8, 8, 12, 12, 10, 26];
-    const aligns = ['left', 'left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'right', 'left'];
-    y = pdfBankTable(doc, y, headers, stmtRows, widths, BOTTOM, aligns);
-
+    // ---- BALANCE ----
+    if (y + 24 > BOTTOM) { doc.addPage(); y = M + 4; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('BALANCE', M, y);
+    y += 7;
+    const totalInBales = inward.reduce((a, r) => a + num(r.total_bales), 0);
+    const totalOutBales = outward.reduce((a, r) => a + num(r.total_bales), 0);
+    const balanceBales = totalInBales - totalOutBales;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Total Inwarded Bales : ' + totalInBales, M, y);
+    y += 6;
+    doc.text('Total Outward Bales (Tripwise) : ' + totalOutBales, M, y);
+    y += 6;
+    doc.setFont('helvetica', 'bold');
+    doc.text('Balance Bales : ' + balanceBales, M, y);
+    y += 8;
     // Page numbers
     const pages = doc.getNumberOfPages();
     for (let pg = 1; pg <= pages; pg++) {

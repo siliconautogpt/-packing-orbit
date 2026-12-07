@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.24.6` (PDF header + bale column fix)
+- **Current Version:** `v1.24.7` (Statement two parts + balance)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,19 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 10:49:28 IST] - v1.24.7
+- **Session:** Complete Statement do parts + balance + clear headings.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ki detail spec ke mutabiq: Part 1 Inward table (Date dd-mm-yyyy, Inward No, Customer Name, Code, Quality, Bale Numbers); Part 2 Outward table (Date dd-mm-yyyy, Outward No, Customer Name, Transport, Trips — kaunsi trip mein kaunse bales).
+  - `/api/outward/packed-orders` se trip detail map kiya gaya (trip no, date, bale numbers).
+  - Balance section: Total Inwarded Bales - Total Outward Bales (tripwise count) = Balance Bales.
+  - Header se **dark patch remove** — ab sirf bold dark text + underline line; headings clearly visible (text colour dark, patch nahi).
+  - Dono tables ki widths 180mm me fit (A4 usable).
+  - Verify: Node me valid `%PDF-1.3`, width sum 180, `/api/info` 200, DB v1.24.7.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=286` / `app.js?v=286`.
+  - Bumped version to `v1.24.7`.
 ### [2026-12-07 08:31:09 IST] - v1.24.6
 - **Session:** PDF header visibility, Bale Numbers column, page overflow fix.
 - **Agent:** OpenCode AI Assistant
@@ -4989,6 +5002,6 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 ### 15.71 MANDATORY — Report PDF format (v1.23.0)
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
-- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement **bank-style grid table** me hota hai — saare column headings, cell borders, alternating rows, numeric right-align, Opening/Closing balance aur running balance. **Bale Numbers** column bhi hota hai. Header light background + dark text me hota hai aur column widths A4 usable 180mm me fit hote hain — koi column bahar nahi jata.
+- Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement ke **do parts** hote hain: **Part 1 Inward** (Date dd-mm-yyyy, Inward No, Customer Name, Customer Code, Quality, Bale Numbers) aur **Part 2 Outward** (Date dd-mm-yyyy, Outward No, Customer Name, Transport, Trips detail — kaunsi trip mein kaunse bales). Aakhri me **Balance**: Total Inwarded Bales - Total Outward Bales (tripwise count). Header me **dark patch nahi** — sirf bold column headings + underline; widths A4 usable 180mm me fit.
 - User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. Quick Access ke blinking buttons chhote aur professional hote hain (soft opacity pulse). PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.
