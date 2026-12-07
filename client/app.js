@@ -3577,7 +3577,16 @@ async function openCompleteStatement() {
     doc.setTextColor(156, 163, 175);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.text('PACKING ORBIT', M, headerTop);
+    // Dark red brand icon with "PO" initials
+    doc.setFillColor(127, 29, 29);
+    doc.roundedRect(M, headerTop - 4, 8, 5.5, 1.2, 1.2, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(5);
+    doc.text('PO', M + 4, headerTop - 0.2, { align: 'center' });
+    doc.setTextColor(156, 163, 175);
+    doc.setFontSize(8);
+    doc.text('PACKING ORBIT', M + 11, headerTop);
     doc.setTextColor(17, 24, 39);
     doc.setFontSize(14);
     doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 8);
