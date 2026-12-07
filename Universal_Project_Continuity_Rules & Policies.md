@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.25.7` (Dark red brand icon)
+- **Current Version:** `v1.25.8` (PO centered + spacing)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-07 21:23:07 IST] - v1.25.8
+- **Session:** PO icon branding + header spacing.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - "PO" icon box me font 5 → 7, bold, horizontally/vertically center.
+  - "PACKING ORBIT" text icon ke qareeb (M+11 → M+9).
+  - Header line aur "Inwarded Data" ke beech spacing 2.5mm → 5mm (double).
+  - Verify: Node me valid `%PDF-1.3`, `/api/info` 200, DB v1.25.8.
+  - Rule **Section 15.71** update.
+  - Cache-busted `style.css?v=297` / `app.js?v=297`.
+  - Bumped version to `v1.25.8`.
 ### [2026-12-07 21:09:55 IST] - v1.25.7
 - **Session:** Report me dark red Packing Orbit brand icon.
 - **Agent:** OpenCode AI Assistant
@@ -5103,5 +5114,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
 - Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement ke **do parts** hote hain: **Part 1 Inward** (Date dd-mm-yyyy, Inward No, Customer Name, Customer Code, **Customer Token**, Quality, Bale Numbers) aur **Part 2 Outward** (Date dd-mm-yyyy, Outward No, Customer Name, Transport, Trips detail — kaunsi trip mein kaunse bales). Aakhri me **Balance**: Total Inwarded Bales - Total Outward Bales (tripwise count). Header line patli (0.25mm); section titles **Inwarded Data** / **Outwarded Data** dark grey, font 8 bold; table heading ke turant neeche (1.5mm gap); table ke bahar saari line spacing aadhi (0.5); top margin 0.35 inch; PACKING ORBIT aur E-Statement top level, Firm Name + E-Statement 1.0 line neeche, Mobile/GSTIN aur subtitle 0.50 line spacing par — font height ke hisaab se clear baselines taaki text overlap na ho; table header ke upar/neeche horizontal line; column headings apne cell me **center aligned**; widths A4 usable 180mm me fit.
-- Header: left dark red brand icon (PO) + light-grey **PACKING ORBIT** upar, firm name/address neeche; right **E-Statement**, uske neeche **Statement Period** (user selection) aur **Inwarded Data | Outwarded Data | Balance**. User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. Quick Access ke blinking buttons chhote aur professional hote hain (soft opacity pulse). PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
+- Header: left dark red brand icon (PO bold, box me centre) + light-grey **PACKING ORBIT** icon ke qareeb, firm name/address neeche; header line ke baad double spacing; right **E-Statement**, uske neeche **Statement Period** (user selection) aur **Inwarded Data | Outwarded Data | Balance**. User pehle **From Date / To Date** fill karta hai phir **Generate & Download** dabata hai (banking-style) — seedha PDF download hoti hai aur **"Statement download Completed"** browser alert (Ok button) dikta hai — alag custom modal ya PDF page nahi khulta. Quick Access ke blinking buttons chhote aur professional hote hain (soft opacity pulse). PDF app ke iframe me open hoti hai aur **Generate & Download** native bridge se seedha mobile ke **Downloads** folder me save hoti hai. File name: `e-statment-<firmslug>-<mmyyyy>.pdf` (jaise `e-statment-hanspackingfirm-122026.pdf`).
 - Pehla report: **Complete Statement**. Baaki reports user ki instruction ke hisaab se ek-ek karke.

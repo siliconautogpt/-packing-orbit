@@ -3582,11 +3582,11 @@ async function openCompleteStatement() {
     doc.roundedRect(M, headerTop - 4, 8, 5.5, 1.2, 1.2, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(5);
-    doc.text('PO', M + 4, headerTop - 0.2, { align: 'center' });
+    doc.setFontSize(7);
+    doc.text('PO', M + 4, headerTop - 0.3, { align: 'center' });
     doc.setTextColor(156, 163, 175);
     doc.setFontSize(8);
-    doc.text('PACKING ORBIT', M + 11, headerTop);
+    doc.text('PACKING ORBIT', M + 9, headerTop);
     doc.setTextColor(17, 24, 39);
     doc.setFontSize(14);
     doc.text(String(firm.firm_name || currentUser.firmName || '-'), M, headerTop + 8);
@@ -3615,7 +3615,7 @@ async function openCompleteStatement() {
     doc.setDrawColor(6, 95, 70);
     doc.setLineWidth(0.25);
     doc.line(M, y, RIGHT, y);
-    y += 2.5;
+    y += 5;
 
     const num = (v) => Number(v || 0);
     const ddmmyyyy = (s) => String(s || '').slice(0, 10) || '-';
