@@ -3916,9 +3916,30 @@ async function bootPackingOrbit() {
   serverBooting = false;
 
   if (!ready) {
-    if (msg) msg.textContent = 'Local server start nahi hua. Pehle Termux kholein → Settings me "Allow External Apps" ON karein. Phir yahan Retry dabayein (ya Termux me server manually start karke Retry).';
+    if (msg) msg.textContent = 'Local server nahi mila. Cloud server URL daal kar Connect karein (ya Termux me local server start karein).';
     if (retry) retry.style.display = 'inline-block';
     if (openTermux) openTermux.style.display = 'inline-block';
+    const cloudBox = document.getElementById('serverBootCloud');
+    const bootUrl = document.getElementById('bootServerUrl');
+    if (cloudBox) cloudBox.style.display = '';
+    if (bootUrl) {
+      let saved = '';
+      try { saved = localStorage.getItem('packing_orbit_server_url') || ''; } catch (err) { /* ignore */ }
+      if (!saved && window.PackingOrbitNative && typeof window.PackingOrbitNative.getServerUrl === 'function') {
+        saved = window.PackingOrbitNative.getServerUrl() || '';
+      }
+      bootUrl.value = saved;
+      const connect = document.getElementById('bootConnectBtn');
+      if (connect) connect.onclick = () => {
+        const clean = String(bootUrl.value || '').trim().replace(/\/$/, '');
+        try { localStorage.setItem('packing_orbit_server_url', clean); } catch (err) { /* ignore */ }
+        if (window.PackingOrbitNative && typeof window.PackingOrbitNative.setServerUrl === 'function') {
+          window.PackingOrbitNative.setServerUrl(clean);
+          return;
+        }
+        location.reload();
+      };
+    }
     return;
   }
   if (overlay) overlay.style.display = 'none';

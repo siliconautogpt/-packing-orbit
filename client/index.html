@@ -15,6 +15,11 @@
     <div class="server-boot-card">
       <h2>Packing Orbit</h2>
       <p id="serverBootMsg">Server start ho raha hai...</p>
+      <div class="server-boot-cloud" id="serverBootCloud" style="display:none; margin:0.7rem 0; text-align:left;">
+        <label class="form-label" style="font-size:0.78rem;">Cloud Server URL</label>
+        <input type="url" id="bootServerUrl" class="form-input-plain" placeholder="https://your-domain.com" style="width:100%; margin-bottom:0.4rem;">
+        <button type="button" id="bootConnectBtn" class="btn-primary" style="width:100%;">Connect</button>
+      </div>
       <div class="server-boot-actions">
         <button type="button" id="serverBootRetry" style="display:none;">Retry</button>
         <button type="button" id="serverBootOpenTermux" style="display:none;">Open Termux Settings</button>

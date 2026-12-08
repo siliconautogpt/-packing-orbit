@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.28.0` (Cloud-ready APK)
+- **Current Version:** `v1.28.1` (Boot cloud connect)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 12:16:21 IST] - v1.28.1
+- **Session:** Boot screen me Cloud Server URL connect option.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Doosre phone par APK local mode me `127.0.0.1` dhundti hai aur boot screen login page ko block kar deta tha — Cloud URL daalne ka mauka nahi milta tha.
+  - Boot overlay me ab **Cloud Server URL** input + **Connect** button (sirf local fail par dikhta hai) — yahan se URL save karke app reload.
+  - Retry/Termux buttons bhi rahe.
+  - Verify: served HTML me boot cloud box, local 200, tunnel 200, DB v1.28.1.
+  - Rule **Section 15.75** update.
+  - Cache-busted `style.css?v=313` / `app.js?v=313`.
+  - Bumped version to `v1.28.1`.
 ### [2026-12-08 10:29:26 IST] - v1.28.0
 - **Session:** Cloud-ready APK — configurable server URL.
 - **Agent:** OpenCode AI Assistant
@@ -5284,7 +5295,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Customer E-Statement ke header me bhi yahi address firm/customer ke saath use ho sakta hai.
 
 ### 15.75 MANDATORY — Cloud-ready APK (v1.28.0)
-- APK kisi bhi cloud server URL par chal sakti hai: Login page par **Cloud Server URL** daal kar "Set & Reload" dabayein.
+- APK kisi bhi cloud server URL par chal sakti hai: Login page par **Cloud Server URL** daal kar "Set & Reload" dabayein — agar local server na mile to boot screen par bhi URL + Connect button dikta hai.
 - URL SharedPreferences me save hoti hai; agle launch par app usi hosted app ko load karti hai — **UI/JS changes server se turant aate hain, APK rebuild ki zarurat nahi**.
 - Native bridge `setServerUrl()` / `getServerUrl()` MainActivity me hai; WhatsApp badge share aur native PDF download hosted app me bhi kaam karte hain.
 - URL khali = purana local Termux server mode.
