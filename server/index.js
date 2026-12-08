@@ -1991,7 +1991,10 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ success: false, message: 'Customer record nahi mila.' }));
       return;
     }
-    const inward = db.prepare('SELECT * FROM inward_entries WHERE customer_id = ? ORDER BY id').all(customer.id);
+    const inward = db.prepare(`
+      SELECT i.*, (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM inward_bales b WHERE b.inward_id = i.id) AS bale_numbers
+      FROM inward_entries i WHERE i.customer_id = ? ORDER BY i.id
+    `).all(customer.id);
     const outward = db.prepare(`
       SELECT o.*, (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
       FROM outward_entries o WHERE o.customer_id = ? ORDER BY o.id
