@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.27.3` (Customer address edit)
+- **Current Version:** `v1.27.4` (Customer details in statement header)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 09:12:52 IST] - v1.27.4
+- **Session:** Customer E-Statement header me customer details.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Customer ke E-Statement header me Packing Firm details ke baad left side par: `Customer Name:`, `Address:`, `Mobile:` (registered customer ke data se).
+  - Header line aur report start uske neeche shift kiye taaki overlap na ho (admin header waise hi).
+  - Verify: served JS me customer block, `/api/info` 200, DB v1.27.4.
+  - Rule **Section 15.73** update.
+  - Cache-busted `style.css?v=309` / `app.js?v=309`.
+  - Bumped version to `v1.27.4`.
 ### [2026-12-08 08:59:52 IST] - v1.27.3
 - **Session:** Customer Edit/Alter me Address field.
 - **Agent:** OpenCode AI Assistant
@@ -5242,7 +5252,7 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.73 MANDATORY — Customer E-Statement (v1.27.0)
 - Har **Registered Customer** apne login se **Reports → E-Statement** haasil kar sakta hai — bilkul bank ki tarah.
-- Customer ko **sirf uska apna** Inward/Outward data aur trips dikhte hain; doosre customer ka data kabhi nahi.
+- Customer ko **sirf uska apna** Inward/Outward data aur trips dikhte hain; doosre customer ka data kabhi nahi. Header me Packing Firm details ke baad `Customer Name:`, `Address:`, `Mobile:` (registered customer) bhi left side par dikhte hain.
 - API `GET /api/customer/statement` customer-only hai (admin par 403) — isme inward records ke saath `bale_numbers` bhi include hote hain (table me - nahi dikhte).
 - PDF format/heading/balance rules wahi hain jo overall E-Statement ke liye hain (Section 15.71).
 

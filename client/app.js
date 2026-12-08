@@ -3558,10 +3558,12 @@ async function openCompleteStatement() {
   }
   try {
     let allInward, allOutward, firms, packedRows;
+    let statementCustomer = null;
     if (currentUser.role === 'customer') {
       // Customer sirf apna hi statement — bank-style
       const res = await fetchJson('/api/customer/statement');
       if (!res.success) throw new Error(res.message || 'Statement nahi mila.');
+      statementCustomer = res.data.customer || null;
       allInward = res.data.inward || [];
       allOutward = res.data.outward || [];
       firms = [res.data.firm || {}];
@@ -3625,6 +3627,15 @@ async function openCompleteStatement() {
     const addr = [firm.address, firm.city].filter(Boolean).join(', ') || '-';
     doc.text('Address: ' + addr, M, headerTop + 13);
     doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 17);
+    let headerBottom = headerTop + 17;
+    if (statementCustomer) {
+      headerBottom = headerTop + 21;
+      doc.text('Customer Name: ' + (statementCustomer.customer_name || '-'), M, headerBottom);
+      headerBottom += 3.5;
+      doc.text('Address: ' + (statementCustomer.address || '-'), M, headerBottom);
+      headerBottom += 3.5;
+      doc.text('Mobile: ' + (statementCustomer.mobile_number || '-'), M, headerBottom);
+    }
 
     const fmtPeriod = (v) => {
       if (!v) return 'All';
@@ -3641,7 +3652,7 @@ async function openCompleteStatement() {
     doc.text('Statement Period: ' + period, RIGHT, headerTop + 13, { align: 'right' });
     doc.text('Inwarded Data | Outwarded Data | Balance', RIGHT, headerTop + 17, { align: 'right' });
 
-    y = headerTop + 23;
+    y = headerBottom + 6;
     doc.setDrawColor(6, 95, 70);
     doc.setLineWidth(0.25);
     doc.line(M, y, RIGHT, y);
