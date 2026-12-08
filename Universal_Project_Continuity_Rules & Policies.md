@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.26.4` (Closing below underline)
+- **Current Version:** `v1.26.5` (Ascending date mandatory)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 07:41:22 IST] - v1.26.5
+- **Session:** E-Statement tables hamesha ascending date wise.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: report tables always ascending date me rahein, rule mandatory mark karo.
+  - `byDateAsc()` se inward aur outward dono arrays ko date (dd-mm-yyyy → yyyy-mm-dd) ke hisaab se sort; tie par id ascending.
+  - Rule **Section 15.71** me MANDATORY mark kiya gaya.
+  - Verify: served JS me sort helper, `/api/info` 200, DB v1.26.5.
+  - Cache-busted `style.css?v=304` / `app.js?v=304`.
+  - Bumped version to `v1.26.5`.
 ### [2026-12-07 23:25:11 IST] - v1.26.4
 - **Session:** Closing/Balance line underline ke neeche.
 - **Agent:** OpenCode AI Assistant
@@ -5172,7 +5182,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Dono menu admin + employee ko dikhte hain; har sub-menu apna page kholta hai. `renderAppUI()` ke end me `syncReportsNavItem()` chalta hai — login ke turant baad menu dikhta hai.
 - Pages abhi structure/table ke saath taiyar hain — unka data aage develop hoga.
 
-### 15.71 MANDATORY — Report PDF format (v1.23.0)
+### 15.71 MANDATORY — Report PDF format (v1.26.5)
+- **MANDATORY:** E-Statement ki dono tables (Inwarded / Outwarded) hamesha **Ascending Date** wise sorted hoti hain — purani date upar, nayi date neeche; same date par record id ascending.
 - Saare reports **A4 size** par bante hain with **15mm fixed margins** chaaron taraf.
 - Report ke **pahele page** ke header me **license paid firm ka naam + address** (city/mobile/GSTIN) hota hai.
 - Har report do parts ko merge karta hai: **Part 1 — Inwarded Data** (inward DB/table) aur **Part 2 — Outwarded Data** (outward DB/table). Statement ke **do parts** hote hain: **Part 1 Inward** (Date dd-mm-yyyy, Inward No, Customer Name, Customer Code, **Customer Token**, Quality, Bale Numbers) aur **Part 2 Outward** (Date dd-mm-yyyy, Outward No, Customer Name, Transport, Trips detail — kaunsi trip mein kaunse bales). Aakhri me **Balance**: Total Inwarded Bales - Total Outward Bales (tripwise count). Header line patli (0.25mm); section titles **Inwarded Data** / **Outwarded Data** dark grey, font 8 bold; table heading ke turant neeche (1.5mm gap); table ke bahar saari line spacing aadhi (0.5); top margin 0.35 inch; PACKING ORBIT aur E-Statement top level, Firm Name + E-Statement 1.0 line neeche, Mobile/GSTIN aur subtitle 0.50 line spacing par — font height ke hisaab se clear baselines taaki text overlap na ho; table header ke upar/neeche horizontal line; column headings apne cell me **center aligned** (horizontal + vertical); **Inwarded Data header = dark green patch + white text, Outwarded Data header = dark red patch + white text**; widths A4 usable 180mm me fit.

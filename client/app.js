@@ -3570,8 +3570,9 @@ async function openCompleteStatement() {
     };
     const allInward = (inwardData.success && inwardData.data) ? inwardData.data : [];
     const allOutward = (outwardData.success && outwardData.data) ? outwardData.data : [];
-    const inward = allInward.filter((r) => inRange(r.inward_at));
-    const outward = allOutward.filter((r) => inRange(r.outward_at));
+    const byDateAsc = (a, b, key) => isoDate(a[key]).localeCompare(isoDate(b[key])) || Number(a.id || 0) - Number(b.id || 0);
+    const inward = allInward.filter((r) => inRange(r.inward_at)).sort((a, b) => byDateAsc(a, b, 'inward_at'));
+    const outward = allOutward.filter((r) => inRange(r.outward_at)).sort((a, b) => byDateAsc(a, b, 'outward_at'));
     const firms = (firmsData.success && firmsData.data) ? firmsData.data : [];
     const firm = firms.find((f) => f.id === (currentUser.firmId || 1)) || firms[0] || {};
 
