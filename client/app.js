@@ -1,9 +1,17 @@
 // Dynamic client logic for Packing Orbit
-// APK (Capacitor) me web assets local hote hain — API calls phone par chal rahe Node server par bhejein
+// API base: cloud URL (saved) > local phone server > same origin (hosted browser)
+function packingApiBase() {
+  try { return (localStorage.getItem('packing_orbit_server_url') || '').replace(/\/$/, ''); }
+  catch (err) { return ''; }
+}
 const nativeFetch = window.fetch.bind(window);
 window.fetch = function (input, init) {
-  if (typeof input === 'string' && input.startsWith('/api/') && window.PackingOrbitNative) {
-    return nativeFetch('http://127.0.0.1:3000' + input, init);
+  if (typeof input === 'string' && input.startsWith('/api/')) {
+    const base = packingApiBase();
+    if (base) return nativeFetch(base + input, init);
+    if (window.PackingOrbitNative && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      return nativeFetch('http://127.0.0.1:3000' + input, init);
+    }
   }
   return nativeFetch(input, init);
 };
@@ -3845,6 +3853,28 @@ function initAppUI() {
     document.body.appendChild(a);
     a.click();
     a.remove();
+  });
+
+  const cloudUrlInput = document.getElementById('cloudServerUrl');
+  if (cloudUrlInput) {
+    try {
+      let current = '';
+      if (window.PackingOrbitNative && typeof window.PackingOrbitNative.getServerUrl === 'function') {
+        current = window.PackingOrbitNative.getServerUrl() || '';
+      }
+      cloudUrlInput.value = current || localStorage.getItem('packing_orbit_server_url') || '';
+    } catch (err) { /* ignore */ }
+  }
+  const cloudSave = document.getElementById('cloudServerSaveBtn');
+  if (cloudSave) cloudSave.addEventListener('click', () => {
+    const url = (document.getElementById('cloudServerUrl') || {}).value || '';
+    const clean = url.trim().replace(/\/$/, '');
+    try { localStorage.setItem('packing_orbit_server_url', clean); } catch (err) { /* ignore */ }
+    if (window.PackingOrbitNative && typeof window.PackingOrbitNative.setServerUrl === 'function') {
+      window.PackingOrbitNative.setServerUrl(clean);
+      return;
+    }
+    location.reload();
   });
 
   const quickBtn = document.getElementById('dashboardQuickAccessBtn');

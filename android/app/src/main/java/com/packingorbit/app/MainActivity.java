@@ -1,7 +1,9 @@
 package com.packingorbit.app;
 
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -10,6 +12,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 import java.io.File;
@@ -18,14 +21,42 @@ import java.io.OutputStream;
 
 public class MainActivity extends BridgeActivity {
 
+    // Final Play Store build me yahan cloud URL set karein; empty = local phone server
+    private static final String DEFAULT_SERVER_URL = "";
+
+    private String getSavedServerUrl() {
+        SharedPreferences p = getSharedPreferences("packing_orbit_prefs", Context.MODE_PRIVATE);
+        String saved = p.getString("server_url", "");
+        return saved != null && !saved.trim().isEmpty() ? saved.trim() : DEFAULT_SERVER_URL;
+    }
+
+    private void saveServerUrl(String url) {
+        getSharedPreferences("packing_orbit_prefs", Context.MODE_PRIVATE)
+            .edit().putString("server_url", url == null ? "" : url.trim()).apply();
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getBridge().getWebView().addJavascriptInterface(new WhatsAppBridge(), "PackingOrbitNative");
-        // Termux:Tasker (optional) se pehle direct Termux RUN_COMMAND try karein
-        if (!startServerViaTermuxRunCommand()) {
-            startServerViaTermux();
+        String serverUrl = getSavedServerUrl();
+        if (!serverUrl.isEmpty()) {
+            // Cloud app — UI/API dono hosted server se; code update ke liye APK rebuild nahi
+            getBridge().getWebView().loadUrl(serverUrl);
+        } else {
+            // Local phone server (Termux)
+            if (!startServerViaTermuxRunCommand()) {
+                startServerViaTermux();
+            }
         }
+    }
+
+    private void reloadApp() {
+        runOnUiThread(() -> {
+            String u = getSavedServerUrl();
+            WebView wv = getBridge().getWebView();
+            wv.loadUrl(u.isEmpty() ? getBridge().getLocalUrl() : u);
+        });
     }
 
     /**
@@ -82,6 +113,18 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class WhatsAppBridge {
+        /** Cloud server URL set karna (empty = local phone server) */
+        @JavascriptInterface
+        public void setServerUrl(String url) {
+            saveServerUrl(url);
+            reloadApp();
+        }
+
+        @JavascriptInterface
+        public String getServerUrl() {
+            return getSavedServerUrl();
+        }
+
         /** JS se server auto-start dobara trigger karna (Retry button) */
         @JavascriptInterface
         public boolean startServer() {

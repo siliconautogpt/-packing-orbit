@@ -213,6 +213,15 @@
               </div>
             </div>
 
+            <div class="form-group">
+              <label for="cloudServerUrl" class="form-label">Cloud Server URL (testing / online)</label>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="url" id="cloudServerUrl" class="form-input-plain" placeholder="https://your-domain.com" style="flex:1;">
+                <button type="button" id="cloudServerSaveBtn" class="btn-secondary">Set &amp; Reload</button>
+              </div>
+              <p class="form-hint" style="margin:0.3rem 0 0;">Khali chhodne par local phone server use hoga.</p>
+            </div>
+
             <div class="login-error-msg" id="mainLoginErrorMsg"></div>
 
             <button type="submit" class="btn-primary-block" id="mainLoginSubmitBtn">

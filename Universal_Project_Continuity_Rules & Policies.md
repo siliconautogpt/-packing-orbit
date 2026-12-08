@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.27.5` (Wrapped customer address)
+- **Current Version:** `v1.28.0` (Cloud-ready APK)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 10:29:26 IST] - v1.28.0
+- **Session:** Cloud-ready APK — configurable server URL.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - MainActivity: SharedPreferences `server_url`, native bridge `setServerUrl/getServerUrl`; saved URL par app hosted web assets load karta hai (UI updates bina APK rebuild ke). Empty = local Termux server.
+  - Login page me **Cloud Server URL** input + "Set & Reload" — URL save karke app reload.
+  - Fetch wrapper: saved cloud URL > local 127.0.0.1 > same-origin (hosted browser).
+  - Is se ek APK admins/employees/customers/subscribers sab ke liye cloud server par chal sakti hai; final Play Store build me DEFAULT_SERVER_URL set karna hai.
+  - Verify: served HTML me cloud field, JS base logic, `/api/info` 200, DB v1.28.0.
+  - Rule **Section 15.75** me record.
+  - Cache-busted `style.css?v=312` / `app.js?v=312`.
+  - Bumped version to `v1.28.0`.
 ### [2026-12-08 09:25:13 IST] - v1.27.5
 - **Session:** Customer header details font + address wrap.
 - **Agent:** OpenCode AI Assistant
@@ -5270,3 +5282,10 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Admin Control Panel → **Customer Registration** me **Address** field hota hai — complete address type karne ke liye textarea, **Under** group ke turant baad.
 - Address `customers.address` me save aur list/detail me available hota hai. **Edit/Alter modal** me bhi address field hoti hai — existing customers ka address badla ja sakta hai.
 - Customer E-Statement ke header me bhi yahi address firm/customer ke saath use ho sakta hai.
+
+### 15.75 MANDATORY — Cloud-ready APK (v1.28.0)
+- APK kisi bhi cloud server URL par chal sakti hai: Login page par **Cloud Server URL** daal kar "Set & Reload" dabayein.
+- URL SharedPreferences me save hoti hai; agle launch par app usi hosted app ko load karti hai — **UI/JS changes server se turant aate hain, APK rebuild ki zarurat nahi**.
+- Native bridge `setServerUrl()` / `getServerUrl()` MainActivity me hai; WhatsApp badge share aur native PDF download hosted app me bhi kaam karte hain.
+- URL khali = purana local Termux server mode.
+- Final Play Store build me `DEFAULT_SERVER_URL` me production cloud URL set karna hota hai.
