@@ -2758,12 +2758,14 @@ function openEditCustomer(customer) {
   const idEl = document.getElementById('editCustomerId');
   const nameEl = document.getElementById('editCustomerName');
   const mobileEl = document.getElementById('editCustomerMobile');
+  const addressEl = document.getElementById('editCustomerAddress');
   const pwEl = document.getElementById('editCustomerPassword');
   const errBox = document.getElementById('editCustomerErrorMsg');
 
   if (idEl) idEl.value = String(customer.id);
   if (nameEl) nameEl.value = customer.customer_name || '';
   if (mobileEl) mobileEl.value = customer.mobile_number || '';
+  if (addressEl) addressEl.value = customer.address || '';
   if (pwEl) pwEl.value = '';
   if (errBox) errBox.style.display = 'none';
 
@@ -2819,7 +2821,8 @@ function initCustomerEdit() {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + sessionStorage.getItem('packing_orbit_session')
           },
-          body: JSON.stringify({ customerId, customerName, mobileNumber, underGroupId: Number(underGroupId), password })
+          body: JSON.stringify({ customerId, customerName, mobileNumber, underGroupId: Number(underGroupId), password,
+            address: (document.getElementById('editCustomerAddress') || {}).value || '' })
         });
         const data = await res.json();
         if (data.success) {

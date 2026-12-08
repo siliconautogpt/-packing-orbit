@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.27.2` (Customer address field)
+- **Current Version:** `v1.27.3` (Customer address edit)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,16 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 08:59:52 IST] - v1.27.3
+- **Session:** Customer Edit/Alter me Address field.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: existing customers ke liye Address Edit modal me bhi hona chahiye.
+  - Edit Customer modal me Address textarea (Under ke baad), open par current address populate, save par update API ko bheja jata hai (server pehle se handle karta hai).
+  - Verify: served JS me editCustomerAddress (populate + submit), `/api/info` 200, DB v1.27.3.
+  - Rule **Section 15.74** update.
+  - Cache-busted `style.css?v=308` / `app.js?v=308`.
+  - Bumped version to `v1.27.3`.
 ### [2026-12-08 08:35:21 IST] - v1.27.2
 - **Session:** Customer Registration me Address field.
 - **Agent:** OpenCode AI Assistant
@@ -5238,5 +5248,5 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 
 ### 15.74 MANDATORY — Customer Address (v1.27.2)
 - Admin Control Panel → **Customer Registration** me **Address** field hota hai — complete address type karne ke liye textarea, **Under** group ke turant baad.
-- Address `customers.address` me save aur list/detail me available hota hai.
+- Address `customers.address` me save aur list/detail me available hota hai. **Edit/Alter modal** me bhi address field hoti hai — existing customers ka address badla ja sakta hai.
 - Customer E-Statement ke header me bhi yahi address firm/customer ke saath use ho sakta hai.
