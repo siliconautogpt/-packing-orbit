@@ -945,7 +945,8 @@ function initCustomerRegistration() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${sessionStorage.getItem('packing_orbit_session')}`
         },
-        body: JSON.stringify({ customerName, mobileNumber: mobile, underGroupId: Number(underGroupId), password })
+        body: JSON.stringify({ customerName, mobileNumber: mobile, underGroupId: Number(underGroupId), password,
+          address: (document.getElementById('customerAddressInput') || {}).value || '' })
       });
       const data = await res.json();
       if (data.success) {

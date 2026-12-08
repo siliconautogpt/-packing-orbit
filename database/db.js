@@ -100,6 +100,7 @@ db.exec(`
     password_hash TEXT NOT NULL,
     pin TEXT NOT NULL,
     is_active INTEGER NOT NULL DEFAULT 1,
+    address TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(under_group_id) REFERENCES groups(id)
   );
@@ -219,6 +220,7 @@ ensureColumn('login_logs', 'week_end', 'TEXT DEFAULT NULL');
 ensureColumn('firms', 'payment_status', "TEXT DEFAULT 'unpaid'");
 ensureColumn('ledgers', 'customer_id', 'INTEGER DEFAULT NULL');
 ensureColumn('customers', 'customer_name', 'TEXT DEFAULT NULL');
+ensureColumn('customers', 'address', 'TEXT DEFAULT NULL');
 ensureColumn('inward_entries', 'customer_name', 'TEXT DEFAULT NULL');
 ensureColumn('outward_entries', 'transport', 'TEXT DEFAULT NULL');
 ensureColumn('outward_entries', 'tempo_number', 'TEXT DEFAULT NULL');

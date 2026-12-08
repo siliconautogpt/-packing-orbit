@@ -490,7 +490,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       const rows = db.prepare(`
-        SELECT c.id, c.customer_name, c.mobile_number, c.pin, c.is_active, c.created_at,
+        SELECT c.id, c.customer_name, c.mobile_number, c.pin, c.is_active, c.created_at, c.address,
                g.id AS group_id, g.group_name AS under_group, g.default_master AS under_master
         FROM customers c
         LEFT JOIN groups g ON g.id = c.under_group_id
@@ -506,6 +506,7 @@ const server = http.createServer(async (req, res) => {
       const customerName = String(body.customerName || '').trim();
       const mobile = String(body.mobileNumber || '').trim();
       const password = String(body.password || '').trim();
+      const address = String(body.address || '').trim();
       const underGroupId = parseInt(body.underGroupId, 10);
 
       if (!customerName) {
@@ -546,9 +547,9 @@ const server = http.createServer(async (req, res) => {
       `).run(mobile, customerName, pin, pin);
 
       const result = db.prepare(`
-        INSERT INTO customers (customer_name, mobile_number, under_group_id, password_hash, pin, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `).run(customerName, mobile, underGroupId, password, pin, createdAt);
+        INSERT INTO customers (customer_name, mobile_number, under_group_id, password_hash, pin, address, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(customerName, mobile, underGroupId, password, pin, address || null, createdAt);
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
@@ -2050,6 +2051,7 @@ const server = http.createServer(async (req, res) => {
       const mobile = String(body.mobileNumber || '').trim();
       const underGroupId = parseInt(body.underGroupId, 10);
       const password = String(body.password || '').trim();
+      const address = String(body.address || '').trim();
 
       if (!id || !customerName || !/^\d{10}$/.test(mobile)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -2078,15 +2080,15 @@ const server = http.createServer(async (req, res) => {
       if (password) {
         db.prepare(`
           UPDATE customers
-          SET customer_name = ?, mobile_number = ?, under_group_id = ?, password_hash = ?
+          SET customer_name = ?, mobile_number = ?, under_group_id = ?, password_hash = ?, address = ?
           WHERE id = ?
-        `).run(customerName, mobile, underGroupId, password, id);
+        `).run(customerName, mobile, underGroupId, password, address || null, id);
       } else {
         db.prepare(`
           UPDATE customers
-          SET customer_name = ?, mobile_number = ?, under_group_id = ?
+          SET customer_name = ?, mobile_number = ?, under_group_id = ?, address = ?
           WHERE id = ?
-        `).run(customerName, mobile, underGroupId, id);
+        `).run(customerName, mobile, underGroupId, address || null, id);
       }
 
       res.writeHead(200, { 'Content-Type': 'application/json' });

@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.27.1` (Customer bale numbers)
+- **Current Version:** `v1.27.2` (Customer address field)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,17 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 08:35:21 IST] - v1.27.2
+- **Session:** Customer Registration me Address field.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Admin Control Panel → Customer Registration me **Address** textarea (complete address) **Under** ke turant baad add.
+  - DB `customers.address TEXT` (fresh schema + migration).
+  - Server POST/PUT customer me address save; GET me address return.
+  - Verify: served HTML/JS me field, DB column `TEXT`, `/api/info` 200, v1.27.2.
+  - Rule **Section 15.74** me record.
+  - Cache-busted `style.css?v=307` / `app.js?v=307`.
+  - Bumped version to `v1.27.2`.
 ### [2026-12-08 08:09:38 IST] - v1.27.1
 - **Session:** Customer E-Statement me Bale Numbers fix.
 - **Agent:** OpenCode AI Assistant
@@ -5224,3 +5235,8 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Customer ko **sirf uska apna** Inward/Outward data aur trips dikhte hain; doosre customer ka data kabhi nahi.
 - API `GET /api/customer/statement` customer-only hai (admin par 403) — isme inward records ke saath `bale_numbers` bhi include hote hain (table me - nahi dikhte).
 - PDF format/heading/balance rules wahi hain jo overall E-Statement ke liye hain (Section 15.71).
+
+### 15.74 MANDATORY — Customer Address (v1.27.2)
+- Admin Control Panel → **Customer Registration** me **Address** field hota hai — complete address type karne ke liye textarea, **Under** group ke turant baad.
+- Address `customers.address` me save aur list/detail me available hota hai.
+- Customer E-Statement ke header me bhi yahi address firm/customer ke saath use ho sakta hai.
