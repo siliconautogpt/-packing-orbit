@@ -3629,12 +3629,15 @@ async function openCompleteStatement() {
     doc.text('Mobile: ' + (firm.mobile || '-') + '   GSTIN: ' + (firm.gstin || '-'), M, headerTop + 17);
     let headerBottom = headerTop + 17;
     if (statementCustomer) {
+      doc.setFontSize(7);
       headerBottom = headerTop + 21;
       doc.text('Customer Name: ' + (statementCustomer.customer_name || '-'), M, headerBottom);
-      headerBottom += 3.5;
-      doc.text('Address: ' + (statementCustomer.address || '-'), M, headerBottom);
-      headerBottom += 3.5;
+      headerBottom += 3;
+      const addressLines = doc.splitTextToSize('Address: ' + (statementCustomer.address || '-'), 90);
+      doc.text(addressLines, M, headerBottom);
+      headerBottom += addressLines.length * 3 + 1;
       doc.text('Mobile: ' + (statementCustomer.mobile_number || '-'), M, headerBottom);
+      doc.setFontSize(8);
     }
 
     const fmtPeriod = (v) => {
