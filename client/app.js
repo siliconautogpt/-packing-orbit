@@ -442,9 +442,14 @@ async function loadLicenseStatus() {
   const msgEl = document.getElementById('pricingFirmLicenseMsg');
   const btn = document.getElementById('pricingCreateFirmBtn');
   try {
-    const res = await fetch('/api/license/status');
-    const result = await res.json();
-    if (!result.success || !result.data) return;
+    const boot = window.__PACKING_BOOTSTRAP__;
+    let result = null;
+    if (boot && boot.license) result = { success: true, data: boot.license };
+    else {
+      const res = await fetch('/api/license/status');
+      result = await res.json();
+    }
+    if (!result || !result.success || !result.data) return;
     licenseStatusCache = result.data;
     if (msgEl) {
       msgEl.textContent = result.data.message;
@@ -2964,10 +2969,14 @@ async function loadFinancialContext() {
   const startEl = document.getElementById('loginWeekStart');
   const endEl = document.getElementById('loginWeekEnd');
   try {
-    const res = await fetch('/api/financial/context');
-    const result = await res.json();
-    if (!result.success || !result.data) return;
-    const ctx = result.data;
+    const boot = window.__PACKING_BOOTSTRAP__;
+    let ctx = (boot && boot.financial) ? boot.financial : null;
+    if (!ctx) {
+      const res = await fetch('/api/financial/context');
+      const result = await res.json();
+      if (!result.success || !result.data) return;
+      ctx = result.data;
+    }
 
     const years = (ctx.financialYears || []).map((fy) => ({ value: fy, label: shortFinancialYear(fy) }));
     setFieldDropdown('financialYear', years, ctx.financialYear, (chosen) => {
@@ -2989,18 +2998,25 @@ let refreshLoginRole = null;
 
 async function loadQuickLoginOptions() {
   try {
-    const [adminsRes, employeesRes, customersRes] = await Promise.all([
-      fetch('/api/public/admins'),
-      fetch('/api/public/employees'),
-      fetch('/api/public/customers')
-    ]);
-    const adminsData = await adminsRes.json();
-    const employeesData = await employeesRes.json();
-    const customersData = await customersRes.json();
-    const admins = adminsData.success ? (adminsData.data || []) : [];
-    const employees = employeesData.success ? (employeesData.data || []) : [];
-
-    const customers = customersData.success ? (customersData.data || []) : [];
+    const boot = window.__PACKING_BOOTSTRAP__;
+    let admins = [], employees = [], customers = [];
+    if (boot && boot.admins) {
+      admins = boot.admins || [];
+      employees = boot.employees || [];
+      customers = boot.customers || [];
+    } else {
+      const [adminsRes, employeesRes, customersRes] = await Promise.all([
+        fetch('/api/public/admins'),
+        fetch('/api/public/employees'),
+        fetch('/api/public/customers')
+      ]);
+      const adminsData = await adminsRes.json();
+      const employeesData = await employeesRes.json();
+      const customersData = await customersRes.json();
+      admins = adminsData.success ? (adminsData.data || []) : [];
+      employees = employeesData.success ? (employeesData.data || []) : [];
+      customers = customersData.success ? (customersData.data || []) : [];
+    }
 
     const options = [
       ...admins.map((a) => ({
@@ -3139,9 +3155,13 @@ function initFirmSelection() {
 
 async function loadFirmOptions() {
   try {
-    const res = await fetch('/api/firms/active');
-    const result = await res.json();
-    const firms = (result.success && Array.isArray(result.data)) ? result.data : [];
+    const boot = window.__PACKING_BOOTSTRAP__;
+    let firms = (boot && Array.isArray(boot.firms)) ? boot.firms : null;
+    if (!firms) {
+      const res = await fetch('/api/firms/active');
+      const result = await res.json();
+      firms = (result.success && Array.isArray(result.data)) ? result.data : [];
+    }
 
     const options = firms.map((firm) => {
       const typeLabel = firm.license_type === 'owner' ? 'Owner'
@@ -3942,6 +3962,11 @@ async function bootPackingOrbit() {
     }
     return;
   }
+  try {
+    const bootRes = await fetch('/api/bootstrap', { cache: 'no-store' });
+    const bootJson = await bootRes.json();
+    if (bootJson.success) window.__PACKING_BOOTSTRAP__ = bootJson.data;
+  } catch (err) { console.warn('Bootstrap preload skipped:', err.message); }
   if (overlay) overlay.style.display = 'none';
   initAppUI();
 }
@@ -3973,12 +3998,16 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. Fetch system information from backend API
 async function initSystemInfo() {
   try {
-    const res = await fetch('/api/info');
-    if (!res.ok) throw new Error('API network response error');
-    
-    const result = await res.json();
-    if (result.success && result.data) {
-      const data = result.data;
+    const boot = window.__PACKING_BOOTSTRAP__;
+    let data = null;
+    if (boot && boot.info) data = boot.info;
+    else {
+      const res = await fetch('/api/info');
+      if (!res.ok) throw new Error('API network response error');
+      const result = await res.json();
+      data = (result.success && result.data) ? result.data : null;
+    }
+    if (data) {
       if (data.app_name) {
         document.getElementById('appName').textContent = data.app_name;
         const footerName = document.getElementById('brandFooterName');
@@ -4005,6 +4034,11 @@ async function initSystemInfo() {
 // 2. Load Nav Menus dynamically
 async function initNavigation() {
   try {
+    const boot = window.__PACKING_BOOTSTRAP__;
+    if (boot && Array.isArray(boot.menus)) {
+      renderNavMenus(boot.menus);
+      return;
+    }
     const res = await fetch('/api/menus');
     if (!res.ok) throw new Error('Failed to load navigation menus');
 

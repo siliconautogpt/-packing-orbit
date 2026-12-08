@@ -569,6 +569,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API: PUBLIC bootstrap — ek hi call me saara login data (slow tunnel ke liye) ---
+  if (pathname === '/api/bootstrap' && req.method === 'GET') {
+    const safeAll = (sql) => { try { return db.prepare(sql).all(); } catch (err) { return []; } };
+    const safeGet = (sql) => { try { return db.prepare(sql).get() || null; } catch (err) { return null; } };
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      data: {
+        info: safeGet('SELECT * FROM system_info ORDER BY id DESC LIMIT 1'),
+        firms: safeAll("SELECT id, firm_name, license_type FROM firms WHERE status='active' ORDER BY firm_name ASC"),
+        admins: safeAll("SELECT identifier, full_name FROM users WHERE role='admin' AND is_active=1 ORDER BY id ASC"),
+        employees: safeAll("SELECT u.identifier, u.full_name, g.group_name AS under_group FROM users u LEFT JOIN employees e ON e.mobile_number=u.identifier LEFT JOIN groups g ON g.id=e.under_group_id WHERE u.role='employee' AND u.is_active=1 ORDER BY u.id ASC"),
+        customers: safeAll("SELECT u.identifier, u.full_name, g.group_name AS under_group FROM users u LEFT JOIN customers c ON c.mobile_number=u.identifier LEFT JOIN groups g ON g.id=c.under_group_id WHERE u.role='customer' AND u.is_active=1 ORDER BY u.id ASC"),
+        license: (function () { try { return getLicenseStatus(getAuthUser(req)); } catch (err) { return null; } })(),
+        financial: (function () { try { return getFinancialContext(); } catch (err) { return null; } })(),
+        menus: safeAll('SELECT * FROM nav_menus WHERE is_active = 1 ORDER BY sort_order ASC')
+      }
+    }));
+    return;
+  }
+
   // --- API: Public customer list for Login quick-account (no PIN exposed) ---
   if (pathname === '/api/public/customers' && req.method === 'GET') {
     const rows = db.prepare(`

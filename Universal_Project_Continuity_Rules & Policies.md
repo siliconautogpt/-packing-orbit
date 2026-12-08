@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.28.1` (Boot cloud connect)
+- **Current Version:** `v1.28.2` (Bootstrap API + firms fix)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 12:41:33 IST] - v1.28.2
+- **Session:** Slow tunnel ke liye single bootstrap API + firms bug fix.
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - User ne kaha: doosre phone par login IDs/firm nahi aa rahe (slow tunnel, 6-7 alag API calls).
+  - Naya public `GET /api/bootstrap` — ek hi call me info, firms, admins, employees, customers, license, financial, menus.
+  - Client boot ke baad bootstrap preload; `loadFirmOptions`, `loadQuickLoginOptions`, `loadFinancialContext`, `initSystemInfo`, `loadLicenseStatus`, `initNavigation` ab bootstrap cache use karte hain (fallback purani API).
+  - Bug fix: bootstrap firms query `is_active=1` galat tha (firms table me wo column nahi) — `status='active'` kiya; ab Hans Packing Firm + 6 admins + 1 employee + 5 customers ek hi response me.
+  - Verify: local + tunnel dono par bootstrap sahi, DB v1.28.2.
+  - Rule **Section 15.75** update.
+  - Cache-busted `style.css?v=314` / `app.js?v=314`.
+  - Bumped version to `v1.28.2`.
 ### [2026-12-08 12:16:21 IST] - v1.28.1
 - **Session:** Boot screen me Cloud Server URL connect option.
 - **Agent:** OpenCode AI Assistant
@@ -5299,4 +5311,4 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - URL SharedPreferences me save hoti hai; agle launch par app usi hosted app ko load karti hai — **UI/JS changes server se turant aate hain, APK rebuild ki zarurat nahi**.
 - Native bridge `setServerUrl()` / `getServerUrl()` MainActivity me hai; WhatsApp badge share aur native PDF download hosted app me bhi kaam karte hain.
 - URL khali = purana local Termux server mode.
-- Final Play Store build me `DEFAULT_SERVER_URL` me production cloud URL set karna hota hai.
+- Slow tunnel par login data ek hi `GET /api/bootstrap` call me aata hai (firms, admins, employees, customers, info, license, financial, menus) — 6-7 round trips nahi. Final Play Store build me `DEFAULT_SERVER_URL` me production cloud URL set karna hota hai.
