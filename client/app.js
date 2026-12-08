@@ -99,8 +99,12 @@ function switchTab(tab) {
   if (tab.startsWith('ledger') && !(currentUser && currentUser.role === 'admin')) {
     tab = 'home';
   }
-  if ((tab === 'inward' || tab === 'outward' || tab === 'packingOrders' || tab === 'completeStatement' || tab === 'customerStatement') &&
+  if ((tab === 'inward' || tab === 'outward' || tab === 'packingOrders' || tab === 'customerStatement') &&
       !(currentUser && ['admin', 'employee'].includes(currentUser.role))) {
+    tab = 'home';
+  }
+  if (tab === 'completeStatement' &&
+      !(currentUser && ['admin', 'employee', 'customer'].includes(currentUser.role))) {
     tab = 'home';
   }
   if (tab === 'adminControlPanel' && !(currentUser && currentUser.role === 'admin')) {
@@ -3540,8 +3544,8 @@ function showStatementDone() {
 }
 
 async function openCompleteStatement() {
-  if (!(currentUser && currentUser.role === 'admin')) {
-    alert('Report sirf Admin ke liye hai.');
+  if (!(currentUser && ['admin', 'employee', 'customer'].includes(currentUser.role))) {
+    alert('Report access nahi hai.');
     return;
   }
   if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -3549,12 +3553,27 @@ async function openCompleteStatement() {
     return;
   }
   try {
-    const [inwardData, outwardData, firmsData, packedData] = await Promise.all([
-      fetchJson('/api/inward/list'),
-      fetchJson('/api/outward/list'),
-      fetchJson('/api/admin/firms'),
-      fetchJson('/api/outward/packed-orders')
-    ]);
+    let allInward, allOutward, firms, packedRows;
+    if (currentUser.role === 'customer') {
+      // Customer sirf apna hi statement — bank-style
+      const res = await fetchJson('/api/customer/statement');
+      if (!res.success) throw new Error(res.message || 'Statement nahi mila.');
+      allInward = res.data.inward || [];
+      allOutward = res.data.outward || [];
+      firms = [res.data.firm || {}];
+      packedRows = res.data.trips || [];
+    } else {
+      const [inwardData, outwardData, firmsData, packedData] = await Promise.all([
+        fetchJson('/api/inward/list'),
+        fetchJson('/api/outward/list'),
+        fetchJson('/api/admin/firms'),
+        fetchJson('/api/outward/packed-orders')
+      ]);
+      allInward = (inwardData.success && inwardData.data) ? inwardData.data : [];
+      allOutward = (outwardData.success && outwardData.data) ? outwardData.data : [];
+      firms = (firmsData.success && firmsData.data) ? firmsData.data : [];
+      packedRows = (packedData.success && packedData.data) ? packedData.data : [];
+    }
     const fromEl = document.getElementById('completeFromDate');
     const toEl = document.getElementById('completeToDate');
     const from = fromEl ? fromEl.value : '';
@@ -3568,12 +3587,9 @@ async function openCompleteStatement() {
       if (!iso) return true;
       return (!from || iso >= from) && (!to || iso <= to);
     };
-    const allInward = (inwardData.success && inwardData.data) ? inwardData.data : [];
-    const allOutward = (outwardData.success && outwardData.data) ? outwardData.data : [];
     const byDateAsc = (a, b, key) => isoDate(a[key]).localeCompare(isoDate(b[key])) || Number(a.id || 0) - Number(b.id || 0);
     const inward = allInward.filter((r) => inRange(r.inward_at)).sort((a, b) => byDateAsc(a, b, 'inward_at'));
     const outward = allOutward.filter((r) => inRange(r.outward_at)).sort((a, b) => byDateAsc(a, b, 'outward_at'));
-    const firms = (firmsData.success && firmsData.data) ? firmsData.data : [];
     const firm = firms.find((f) => f.id === (currentUser.firmId || 1)) || firms[0] || {};
 
     const { jsPDF } = window.jspdf;
@@ -3655,11 +3671,13 @@ async function openCompleteStatement() {
     doc.setTextColor(17, 24, 39);
     y += 1.5;
     const tripByNo = {};
-    const packedRows = (packedData.success && packedData.data) ? packedData.data : [];
+    const flatTrips = [];
     packedRows.forEach((pr) => {
-      (pr.trips || []).forEach((trip, idx) => {
-        tripByNo[trip.outward_no] = 'Trip ' + (idx + 1) + ' (' + ddmmyyyy(trip.outward_at) + '): ' + (trip.bale_numbers || '-');
-      });
+      if (Array.isArray(pr.trips)) pr.trips.forEach((t) => flatTrips.push(t));
+      else flatTrips.push(pr);
+    });
+    flatTrips.forEach((trip, idx) => {
+      tripByNo[trip.outward_no] = 'Trip ' + (idx + 1) + ' (' + ddmmyyyy(trip.outward_at) + '): ' + (trip.bale_numbers || '-');
     });
     const outHeaders = ['Outward Date', 'Outward No.', 'Customer Name', 'Transport', 'Trips (bales delivered)'];
     const outWidths = [22, 28, 30, 34, 66];
@@ -3983,10 +4001,16 @@ function renderNavMenus(menus) {
 function syncReportsNavItem() {
   const navList = document.getElementById('navList');
   if (!navList) return;
-  const canAccess = !!(currentUser && ['admin', 'employee'].includes(currentUser.role));
+  const canAccess = !!(currentUser && ['admin', 'employee', 'customer'].includes(currentUser.role));
   const existing = navList.querySelector('.nav-item[data-menu="reports"]');
   if (!canAccess) { if (existing) existing.remove(); return; }
   if (existing) return;
+
+  const isCustomer = currentUser.role === 'customer';
+  const statementSubs = isCustomer
+    ? '<li class="nav-subitem" data-sub-menu="completeStatement"><a href="#completeStatement" class="nav-link"><span class="nav-label">E-Statement</span></a></li>'
+    : '<li class="nav-subitem" data-sub-menu="completeStatement"><a href="#completeStatement" class="nav-link"><span class="nav-label">Complete Statement</span></a></li>' +
+      '<li class="nav-subitem" data-sub-menu="customerStatement"><a href="#customerStatement" class="nav-link"><span class="nav-label">Customer\'s Statement</span></a></li>';
 
   const li = document.createElement('li');
   li.className = 'nav-item ledger-parent';
@@ -4004,8 +4028,7 @@ function syncReportsNavItem() {
       </svg>
     </a>
     <ul class="nav-sublist">
-      <li class="nav-subitem" data-sub-menu="completeStatement"><a href="#completeStatement" class="nav-link"><span class="nav-label">Complete Statement</span></a></li>
-      <li class="nav-subitem" data-sub-menu="customerStatement"><a href="#customerStatement" class="nav-link"><span class="nav-label">Customer's Statement</span></a></li>
+      ${statementSubs}
     </ul>
   `;
 

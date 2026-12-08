@@ -113,7 +113,7 @@ Packing Orbit/
 
 ## 8. Current Project State & Resume Point
 
-- **Current Version:** `v1.26.5` (Ascending date mandatory)
+- **Current Version:** `v1.27.0` (Customer E-Statement)
 - **Canonical UI spec:** **SECTION 15** — READ BEFORE ANY UI / FORMATTING CHANGE. **DB model: SECTION 15.34 (Default Group = Tally-style Head — sab records Head ke under). Table scope: SECTION 15.33 (har card ke neeche fields ki table; group-wise tables sirf Ledger → Create). Final state: SECTION 15.22 (Login + Subscription developed, baaki placeholder). Dropdown rule: SECTION 15.30 (inline field-dropdown list — native picker/full-screen nahi; 15.29 override).**
 - **Status:** Paused / Awaiting Next User Instructions
 - **Active Phase:** Phase 5 - Core Grey Cloth Production & Packing Workflow
@@ -335,6 +335,18 @@ Packing Orbit/
 
 ## 10. Changelog & Activity Log (IST)
 
+### [2026-12-08 07:56:39 IST] - v1.27.0
+- **Session:** Customer ke liye apna E-Statement (bank-style).
+- **Agent:** OpenCode AI Assistant
+- **Action:**
+  - Registered Customer apne login se Reports → E-Statement khol sakta hai; sirf uska apna data.
+  - Naya API `GET /api/customer/statement` — customer-only; mobile number se customer record, uske inward/outward/trips + firm name/address. Admin call par 403.
+  - `getAuthUser()` ab `firm_id` bhi deta hai.
+  - Client: customer ke liye alag data branch; Reports menu customer ko dikhta hai (sirf E-Statement submenu), switchTab access customer ke liye.
+  - Verify: Rajkamal login se API: 4 inward, 5 outward, 5 trips, firm Hans Packing Firm; admin 403; `/api/info` 200, DB v1.27.0.
+  - Rule **Section 15.71** me customer scope add.
+  - Cache-busted `style.css?v=305` / `app.js?v=305`.
+  - Bumped version to `v1.27.0`.
 ### [2026-12-08 07:41:22 IST] - v1.26.5
 - **Session:** E-Statement tables hamesha ascending date wise.
 - **Agent:** OpenCode AI Assistant
@@ -5195,3 +5207,9 @@ Har active menu/sub-menu ki **left 3px vertical bar** ka colour alag hoga — pe
 - Indian FY April–March: 1 April ko naya series 0001 se shuru, 31 March tak continuous; agle FY me wapas 0001.
 - Date badalne par serial **reset nahi** hota — poore FY ka max serial dekha jata hai.
 - Purane date-based records ko startup migration FY sequence me renumber karta hai (DB data delete nahi).
+
+### 15.73 MANDATORY — Customer E-Statement (v1.27.0)
+- Har **Registered Customer** apne login se **Reports → E-Statement** haasil kar sakta hai — bilkul bank ki tarah.
+- Customer ko **sirf uska apna** Inward/Outward data aur trips dikhte hain; doosre customer ka data kabhi nahi.
+- API `GET /api/customer/statement` customer-only hai (admin par 403).
+- PDF format/heading/balance rules wahi hain jo overall E-Statement ke liye hain (Section 15.71).

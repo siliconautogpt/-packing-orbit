@@ -245,7 +245,7 @@ function getAuthUser(req) {
   if (!token) return null;
 
   return db.prepare(`
-    SELECT u.id, u.identifier, u.full_name, u.role, u.party_name, u.is_active, s.token
+    SELECT u.id, u.identifier, u.full_name, u.role, u.party_name, u.is_active, u.firm_id, s.token
     FROM auth_sessions s 
     JOIN users u ON s.user_id = u.id 
     WHERE s.token = ? AND datetime(s.expires_at) > datetime('now')
@@ -1974,6 +1974,36 @@ const server = http.createServer(async (req, res) => {
     `).all();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, data: rows }));
+    return;
+  }
+
+  // --- API: CUSTOMER — apna hi E-Statement (bank-style) ---
+  if (pathname === '/api/customer/statement' && req.method === 'GET') {
+    const authUser = getAuthUser(req);
+    if (!authUser || authUser.role !== 'customer') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Sirf Registered Customer apna statement dekh sakta hai.' }));
+      return;
+    }
+    const customer = db.prepare('SELECT * FROM customers WHERE mobile_number = ?').get(authUser.identifier);
+    if (!customer) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Customer record nahi mila.' }));
+      return;
+    }
+    const inward = db.prepare('SELECT * FROM inward_entries WHERE customer_id = ? ORDER BY id').all(customer.id);
+    const outward = db.prepare(`
+      SELECT o.*, (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
+      FROM outward_entries o WHERE o.customer_id = ? ORDER BY o.id
+    `).all(customer.id);
+    const trips = db.prepare(`
+      SELECT o.outward_no, o.outward_at,
+             (SELECT GROUP_CONCAT(b.bale_number, ', ') FROM outward_bales b WHERE b.outward_id = o.id) AS bale_numbers
+      FROM outward_entries o WHERE o.customer_id = ? ORDER BY o.id
+    `).all(customer.id);
+    const firm = db.prepare('SELECT * FROM firms WHERE id = ?').get(authUser.firm_id || 1) || db.prepare('SELECT * FROM firms ORDER BY id LIMIT 1').get() || {};
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, data: { customer, firm, inward, outward, trips } }));
     return;
   }
 
